@@ -25,7 +25,10 @@ export type Deal = {
   terms: string;
 };
 
-/** Black Friday weekend: hazelaar hekwerk and poorten, 5%, 7% from € 350, until Sunday 29 Nov 2026 midnight. */
+/**
+ * Black Friday weekend: hazelaar hekwerk and poorten, 5%, 7% from € 350, until
+ * Sunday 29 Nov 2026 midnight. Ended; kept as the example the tests use.
+ */
 export const BLACK_FRIDAY_HAZELAAR: Deal = {
   id: "black-friday-hazelaar-2026",
   name: "Black Friday hazelaar deal",
@@ -40,7 +43,8 @@ export const BLACK_FRIDAY_HAZELAAR: Deal = {
     "Actie geldig t.e.m. zondag 29 november 2026 (23:59) op hazelaar hekwerk en hazelaar poorten: 5% korting, 7% vanaf € 350 aan hazelaar hekwerk en poorten in één bestelling (incl. btw, vóór korting). Niet op leveringskosten, niet cumuleerbaar met andere promo's. De korting staat in het winkelmandje en bij het afrekenen.",
 };
 
-export const DEALS: Deal[] = [BLACK_FRIDAY_HAZELAAR];
+/** The deals on the site (add one here; it shows and applies only between from and until). */
+export const DEALS: Deal[] = [];
 
 export const dealRunning = (deal: Deal, now = Date.now()) => now >= Date.parse(deal.from) && now < Date.parse(deal.until);
 
@@ -61,9 +65,9 @@ export function dealPercent(deal: Deal, lines: { handle: string; qty: number; un
  * Lines with the deal price applied (unit, rounded to the cent), with the
  * price they had (dealWas) and the percentage (deal) where it changed.
  */
-export function withDealPrices<T extends { handle: string; qty: number; unit: number }>(lines: T[], now = Date.now()): (T & { dealWas?: number; deal?: number })[] {
+export function withDealPrices<T extends { handle: string; qty: number; unit: number }>(lines: T[], now = Date.now(), deals: Deal[] = DEALS): (T & { dealWas?: number; deal?: number })[] {
   let out: (T & { dealWas?: number; deal?: number })[] = lines;
-  for (const deal of DEALS) {
+  for (const deal of deals) {
     const percent = dealPercent(deal, out, now);
     if (!percent) continue;
     out = out.map((l) => (deal.handles.includes(l.handle) && l.dealWas === undefined ? { ...l, unit: round2(l.unit * (1 - percent / 100)), dealWas: l.unit, deal: percent } : l));

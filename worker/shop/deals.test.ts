@@ -18,7 +18,7 @@ test("5%, 7% from € 350 of hazelaar, only on hazelaar lines", () => {
   assert.equal(dealPercent(BF, [hek(2), palen], during), 5, "€ 500 palen do not count for the threshold");
   assert.equal(dealPercent(BF, [hek(7)], during), 5); // € 343
   assert.equal(dealPercent(BF, [hek(7), { handle: "hazelaar-poort", qty: 1, unit: 79 }], during), 7); // € 422
-  const lines = withDealPrices([hek(2), palen], during);
+  const lines = withDealPrices([hek(2), palen], during, [BF]);
   assert.equal(lines[0].unit, 46.55);
   assert.equal(lines[0].dealWas, 49);
   assert.equal(lines[1].unit, 10);
@@ -26,7 +26,7 @@ test("5%, 7% from € 350 of hazelaar, only on hazelaar lines", () => {
 });
 
 test("nothing before or after", () => {
-  const after = withDealPrices([hek(10)], Date.parse("2026-11-30T00:00:01+01:00"));
+  const after = withDealPrices([hek(10)], Date.parse("2026-11-30T00:00:01+01:00"), [BF]);
   assert.equal(after[0].unit, 49);
   assert.equal(after[0].deal, undefined);
 });
