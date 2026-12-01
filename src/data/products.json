@@ -2368,14 +2368,14 @@
     "title": "300cm / 6-8cm",
     "price": "12.50",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176453439819,
     "title": "300cm / 8-10cm",
     "price": "15.50",
     "compare_at": null,
-    "available": true
+    "available": false
    }
   ],
   "priceFrom": "5.00",
@@ -3171,7 +3171,7 @@
     "title": "6-8cm / 300cm",
     "price": "18.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176440136011,
@@ -3220,7 +3220,7 @@
     "title": "8-10cm / 300cm",
     "price": "19.50",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176440365387,

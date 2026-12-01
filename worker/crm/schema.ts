@@ -336,11 +336,21 @@ const MIGRATIONS: string[][] = [
     `CREATE TABLE visit_days (day TEXT PRIMARY KEY, visitors INTEGER NOT NULL, views INTEGER NOT NULL)`,
     `CREATE TABLE visit_salt (day TEXT PRIMARY KEY, salt TEXT NOT NULL)`,
   ],
+  // 17: all kastanje palen of 300cm sold out, 1 December 2026 (0 = op bestelling), also with postsaver.
+  [
+    ...stockCount("palen", "telling 2026-12-01", {
+      51176453210443: 0, // 300cm / 6-8cm
+      51176453439819: 0, // 300cm / 8-10cm
+    }, "2026-12-01T00:00:00.000Z"),
+    ...stockCount("kastanje-palen-copy", "telling 2026-12-01", {
+      51176440103243: 0, // 6-8cm / 300cm, met postsaver
+      51176440332619: 0, // 8-10cm / 300cm, met postsaver
+    }, "2026-12-01T00:00:00.000Z"),
+  ],
 ];
 
-/** SQL for a one-time stock count (see migrations 7 to 14). Counts are integers from code, never user input. */
-function stockCount(handle: string, author: string, counts: Record<number, number>): string[] {
-  const at = "2026-11-20T00:00:00.000Z";
+/** SQL for a one-time stock count (see migrations 7 to 14 and 17). Counts are integers from code, never user input. */
+function stockCount(handle: string, author: string, counts: Record<number, number>, at = "2026-11-20T00:00:00.000Z"): string[] {
   return [
     ...Object.entries(counts).flatMap(([id, stock]) => [
       `INSERT INTO stock_moves (variant_id, delta, reason, author, created_at)
