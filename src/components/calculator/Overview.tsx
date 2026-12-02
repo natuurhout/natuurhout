@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Clock, Copy, Loader2, Mail, ShoppingCart, Truck } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Clock, Copy, Loader2, Mail, ShoppingCart, Truck } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
-import { addToCart } from "@/lib/cart";
+import { addToCart, CHECKOUT_REMARKS_KEY } from "@/lib/cart";
 import { FITTED_SAVER, contactErrors, deliveryBasket, lineDetail, orderLines, quoteText, total, type Line, type State } from "@/components/calculator/model";
 import { DeliveryEstimator, DeliveryLine, DeliveryMinimum, useDeliveryQuote, withExtra } from "@/components/DeliveryCheck";
 import { Chip, Field, Question, inputClass } from "@/components/calculator/ui";
@@ -119,7 +119,21 @@ function DeliveryTerms({ lines }: { lines: Line[] }) {
  * a surcharge or something out of stock (other than what is made for the
  * customer anyway, see orderLines) are sent as an offerteaanvraag.
  */
-function OrderNow({ lines, place, onPostcode }: { lines: Line[]; place: { postcode: string; city: string }; onPostcode: (postcode: string, city: string) => void }) {
+function OrderNow({
+  lines,
+  place,
+  onPostcode,
+  remarks,
+  onRemarks,
+  onQuote,
+}: {
+  lines: Line[];
+  place: { postcode: string; city: string };
+  onPostcode: (postcode: string, city: string) => void;
+  remarks: string;
+  onRemarks: (remarks: string) => void;
+  onQuote: () => void;
+}) {
   const { cart, blocked } = orderLines(lines);
   const forDelivery = deliveryBasket(lines);
   const [ready, setReady] = useState<boolean | null>(null);
@@ -136,6 +150,12 @@ function OrderNow({ lines, place, onPostcode }: { lines: Line[]; place: { postco
     if (!canOrder) return;
     setGoing(true);
     addToCart(cart);
+    // The remark goes with the order: /afrekenen/ fills it in (CHECKOUT_REMARKS_KEY).
+    try {
+      if (remarks.trim()) window.sessionStorage.setItem(CHECKOUT_REMARKS_KEY, remarks.trim());
+    } catch {
+      // storage blocked: the customer can still type it at checkout
+    }
     const pc = place.postcode.trim();
     const query = /^\d{4}$/.test(pc) ? `?postcode=${pc}${place.city.trim() ? `&gemeente=${encodeURIComponent(place.city.trim())}` : ""}` : "";
     window.location.href = `${ready ? "/afrekenen/" : "/winkelmandje/"}${query}`;
@@ -143,58 +163,88 @@ function OrderNow({ lines, place, onPostcode }: { lines: Line[]; place: { postco
 
   return (
     <div className="border-t border-line pt-8">
-      <h2 className="font-display text-2xl font-semibold">Bestellen of offerte aanvragen</h2>
-      <p className="mt-1 text-sm text-ink/65">
-        Bestel deze materiaallijst meteen, of vraag er eerst een offerte voor aan per mail. Bereken hieronder alvast wat levering kost.
-      </p>
+      <h2 className="font-display text-2xl font-semibold">Bestellen of offerte</h2>
 
-      <DeliveryEstimator
-        lines={forDelivery.lines}
-        extra={forDelivery.extra}
-        initialPostcode={place.postcode}
-        initialCity={place.city}
-        onPostcode={onPostcode}
-        intro="Vul uw postcode in: u ziet meteen wat levering van deze materiaallijst kost en of er een minimumbedrag geldt."
-      />
+      <label className="mt-4 block">
+        <span className="text-sm font-semibold text-ink">
+          Opmerkingen <span className="font-normal text-ink/50">(optioneel)</span>
+        </span>
+        <textarea
+          value={remarks}
+          onChange={(e) => onRemarks(e.target.value)}
+          rows={3}
+          placeholder="Bv. de ondergrond, plaatsing, of iets wat u in de calculator niet vond."
+          className={`${inputClass} mt-1.5 min-h-20 resize-y`}
+        />
+      </label>
 
-      <div className="mt-4 rounded-card border border-accent/40 bg-white p-4 sm:p-5">
-        <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-          <ShoppingCart aria-hidden className="h-5 w-5 text-accent" /> Meteen bestellen
-        </h3>
-        {canOrder ? (
-          <>
-            <p className="mt-1 text-sm leading-6 text-ink/65">
-              We zetten deze materiaallijst in uw winkelmandje. Daarna kiest u afhalen in Zele of laten leveren
-              {ready ? " en betaalt u online of via overschrijving" : " en verstuurt u uw bestelling"}.
-            </p>
-            <OrderTermsNote lines={lines} />
-            <button
-              type="button"
-              onClick={order}
-              disabled={going}
-              className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-70"
-            >
-              {going ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
-              Meteen bestellen ({formatPrice(total(lines))})
-              <ArrowRight aria-hidden className="h-4 w-4" />
-            </button>
-          </>
-        ) : blocked.length === 0 ? (
-          <p className="mt-1 text-sm leading-6 text-ink/65">Kies eerst wat u nodig hebt in de vorige stappen.</p>
-        ) : (
-          <div className="mt-1 text-sm leading-6 text-ink/65">
-            <p>Deze materiaallijst kunt u niet meteen bestellen, door deze posten:</p>
-            <ul className="mt-1 list-disc pl-5">
-              {blocked.map(({ line, why }, i) => (
-                <li key={`${line.label}-${i}`}>
-                  {line.label}: <span className="text-ink/80">{why === "voorraad" ? "nu niet op voorraad" : "prijs op maat"}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1">Vraag hieronder uw offerte aan, of pas uw keuze aan in de vorige stappen.</p>
-          </div>
-        )}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col rounded-card border-2 border-accent/60 bg-white p-4 sm:p-5">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+            <ShoppingCart aria-hidden className="h-5 w-5 text-accent" /> Meteen bestellen
+          </h3>
+          {canOrder ? (
+            <>
+              <p className="mt-1 text-sm text-ink/65">Afhalen of laten leveren{ready ? ", online of per overschrijving betalen" : ""}.</p>
+              <OrderTermsNote lines={lines} />
+              <button
+                type="button"
+                onClick={order}
+                disabled={going}
+                className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-deep disabled:opacity-70"
+              >
+                {going ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
+                Bestellen · {formatPrice(total(lines))}
+              </button>
+            </>
+          ) : blocked.length === 0 ? (
+            <p className="mt-1 text-sm text-ink/65">Kies eerst wat u nodig hebt in de vorige stappen.</p>
+          ) : (
+            <div className="mt-1 text-sm text-ink/65">
+              <p>Niet meteen te bestellen door:</p>
+              <ul className="mt-1 list-disc pl-5">
+                {blocked.map(({ line, why }, i) => (
+                  <li key={`${line.label}-${i}`}>
+                    {line.label}: <span className="text-ink/80">{why === "voorraad" ? "niet op voorraad" : "prijs op maat"}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1">Vraag een offerte aan.</p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col rounded-card border border-line bg-white p-4 sm:p-5">
+          <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+            <Mail aria-hidden className="h-5 w-5 text-accent" /> Offerte per mail
+          </h3>
+          <p className="mt-1 text-sm text-ink/65">We mailen u een offerte met deze lijst.</p>
+          <button
+            type="button"
+            onClick={onQuote}
+            className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-full border border-brand/30 bg-white px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent hover:text-accent-deep"
+          >
+            Offerte aanvragen <ArrowRight aria-hidden className="h-4 w-4" />
+          </button>
+        </div>
       </div>
+
+      <details className="group mt-4 rounded-card border border-line bg-white">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium text-ink/75 hover:text-accent-deep sm:px-5 [&::-webkit-details-marker]:hidden">
+          <Truck aria-hidden className="h-4 w-4 text-accent" /> Wat kost levering? Bereken het met uw postcode
+          <ChevronDown aria-hidden className="ml-auto h-4 w-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="px-4 pb-4 sm:px-5">
+          <DeliveryEstimator
+            compact
+            lines={forDelivery.lines}
+            extra={forDelivery.extra}
+            initialPostcode={place.postcode}
+            initialCity={place.city}
+            onPostcode={onPostcode}
+          />
+        </div>
+      </details>
     </div>
   );
 }
@@ -251,6 +301,17 @@ export function OverviewStep({ state, update, lines }: StepProps & { lines: Line
   const [confirmed, setConfirmed] = useState(false);
   const [copied, setCopied] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
+  // The quote form opens on "Offerte aanvragen", or at once when the list cannot be ordered online.
+  const orderable = (() => {
+    const { cart, blocked } = orderLines(lines);
+    return cart.length > 0 && blocked.length === 0;
+  })();
+  const [quoteChosen, setQuoteChosen] = useState(false);
+  const quoteOpen = quoteChosen || !orderable;
+  function openQuote() {
+    setQuoteChosen(true);
+    window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
   const [agreed, setAgreed] = useState(false);
   const c = state.contact;
   const errors: Record<string, string> = {
@@ -350,26 +411,17 @@ export function OverviewStep({ state, update, lines }: StepProps & { lines: Line
         lines={lines}
         place={{ postcode: c.postcode, city: c.city }}
         onPostcode={fromEstimator}
+        remarks={c.remarks}
+        onRemarks={(remarks) => set({ remarks })}
+        onQuote={openQuote}
       />
 
-      <div ref={formRef} className="relative space-y-7 border-t border-line pt-8">
+      {quoteOpen && (
+      <div ref={formRef} id="offerte" className="relative scroll-mt-28 space-y-7 border-t border-line pt-8">
         <div>
-          <h2 className="font-display text-2xl font-semibold">Liever eerst een offerte?</h2>
-          <p className="mt-1 text-sm text-ink/65">
-            We sturen u een offerte per mail met deze materiaallijst. Voor een offerte volstaat uw e-mailadres; wilt u levering, dan
-            vragen we ook uw naam, telefoonnummer en adres.
-          </p>
+          <h2 className="font-display text-2xl font-semibold">Uw offerteaanvraag</h2>
+          <p className="mt-1 text-sm text-ink/65">Uw e-mailadres volstaat; voor levering ook naam, telefoon en adres.</p>
         </div>
-
-        <Question title="Opmerkingen" hint="Bijvoorbeeld de ondergrond, plaatsing, of iets wat u in de calculator niet vond.">
-          <textarea
-            value={c.remarks}
-            onChange={(e) => set({ remarks: e.target.value })}
-            rows={4}
-            className={`${inputClass} min-h-28 resize-y`}
-            aria-label="Opmerkingen"
-          />
-        </Question>
 
         <Question title="Levering" hint="We leveren zelf in heel België (Nederland op aanvraag: neem contact op); wat op voorraad is binnen de week.">
           <div className="flex flex-wrap gap-2">
@@ -498,6 +550,7 @@ export function OverviewStep({ state, update, lines }: StepProps & { lines: Line
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

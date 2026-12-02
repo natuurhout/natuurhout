@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Building2, CreditCard, Landmark, Lock, ShoppingCart, Store, Trash2, Truck } from "lucide-react";
 import { DeliveryLine, DeliveryMinimum, PriceError, PriceFailure, postPrice, useDeliveryQuote, type DeliveryResult } from "@/components/DeliveryCheck";
-import { setCartQty, useCart } from "@/lib/cart";
+import { CHECKOUT_REMARKS_KEY, setCartQty, useCart } from "@/lib/cart";
 import { orderTerm } from "@/lib/made-to-order";
 import { formatPrice } from "@/lib/catalog";
 import { ADDRESS, PHONE } from "@/lib/contact";
@@ -88,6 +88,18 @@ function Choice({
 export default function Checkout() {
   const cart = useCart();
   const [f, setF] = useState({ email: "", phone: "", name: "", company: "", vat: "", street: "", postcode: "", city: "", remarks: "" });
+  // A remark the customer typed in the calculator before "Bestellen".
+  useEffect(() => {
+    try {
+      const remark = window.sessionStorage.getItem(CHECKOUT_REMARKS_KEY);
+      if (remark) {
+        setF((v) => (v.remarks ? v : { ...v, remarks: remark }));
+        window.sessionStorage.removeItem(CHECKOUT_REMARKS_KEY);
+      }
+    } catch {
+      // storage blocked
+    }
+  }, []);
   const [delivery, setDelivery] = useState(true);
   const [method, setMethod] = useState<"online" | "overschrijving">("online");
   const [business, setBusiness] = useState(false);

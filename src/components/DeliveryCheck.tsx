@@ -224,6 +224,7 @@ export function DeliveryEstimator({
   initialPostcode = "",
   initialCity = "",
   intro = "Vul uw postcode in: u ziet meteen wat levering kost en of er een minimumbedrag geldt.",
+  compact = false,
 }: {
   lines: { id: number; qty: number }[];
   onPostcode?: (postcode: string, city: string) => void;
@@ -232,6 +233,8 @@ export function DeliveryEstimator({
   initialPostcode?: string;
   initialCity?: string;
   intro?: string;
+  /** Without its own card, heading and intro (inside a fold-out). */
+  compact?: boolean;
 }) {
   const [postcode, setPostcode] = useState(initialPostcode);
   const [city, setCity] = useState(initialCity);
@@ -254,11 +257,15 @@ export function DeliveryEstimator({
   }, [ready, answered, postcode, resolved, onPostcode]);
 
   return (
-    <section aria-labelledby="leveringskost" className="mt-4 rounded-card border border-line bg-white p-4 sm:p-5">
-      <h2 id="leveringskost" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-        <Truck aria-hidden className="h-5 w-5 text-accent" /> Leveringskost berekenen
-      </h2>
-      <p className="mt-1 text-sm text-ink/60">{intro}</p>
+    <section aria-labelledby={compact ? undefined : "leveringskost"} aria-label={compact ? "Leveringskost berekenen" : undefined} className={compact ? "" : "mt-4 rounded-card border border-line bg-white p-4 sm:p-5"}>
+      {!compact && (
+        <>
+          <h2 id="leveringskost" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+            <Truck aria-hidden className="h-5 w-5 text-accent" /> Leveringskost berekenen
+          </h2>
+          <p className="mt-1 text-sm text-ink/60">{intro}</p>
+        </>
+      )}
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-2.5">
         <label className="block text-sm">
           <span className="mb-1 block font-medium text-ink">Postcode</span>

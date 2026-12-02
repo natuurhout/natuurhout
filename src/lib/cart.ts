@@ -24,6 +24,9 @@ export type CartLine = {
 };
 
 const KEY = "natuurhout-winkelmandje-v1";
+
+/** A remark typed before going to /afrekenen/ (the calculator), filled in there once (sessionStorage). */
+export const CHECKOUT_REMARKS_KEY = "nh-afrekenen-opmerking";
 const EVENT = "natuurhout-winkelmandje";
 const EMPTY: CartLine[] = [];
 
