@@ -3,7 +3,7 @@
 // Run after changing the logo: node scripts/build-logo-light.mjs
 import sharp from "sharp";
 
-const source = "public/wp-content/uploads/2016/01/logo-natuurhout-new-1.png";
+const source = "public/logo-natuurhout.png"; // scripts/build-logo.mjs
 const target = "public/logo-natuurhout-licht.png";
 
 const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

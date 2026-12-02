@@ -9,7 +9,7 @@ import sharp from "sharp";
 
 const root = process.cwd();
 const sources = {
-  logo: { file: "public/wp-content/uploads/2016/01/logo-natuurhout-new-1.png", width: 400 }, // shown at 200 px
+  logo: { file: "public/logo-natuurhout.png", width: 400 }, // shown at 200 px
   mascot: { file: "public/mascotte-natuurhout.webp", width: 128 }, // shown at 64 px
 };
 
@@ -24,7 +24,18 @@ async function whiten(input) {
 }
 
 const out = {};
+// An image whose source file is no longer in public/ keeps what the module already has.
+const current = fs.readFileSync(path.join(root, "src/lib/email-assets.ts"), "utf8");
+function kept(name) {
+  const m = new RegExp(`export const ${name}Image: EmailImage = \\{[^}]*?width: (\\d+),\\s*height: (\\d+),\\s*base64: "([^"]+)"`).exec(current);
+  return m ? { base64: m[3], width: Number(m[1]), height: Number(m[2]), bytes: Buffer.from(m[3], "base64").length } : null;
+}
 for (const [name, { file, width }] of Object.entries(sources)) {
+  if (!fs.existsSync(path.join(root, file)) && kept(name)) {
+    out[name] = kept(name);
+    console.log(`${name}: ${file} not found, kept the current image`);
+    continue;
+  }
   const input = name === "mascot" ? await whiten(path.join(root, file)) : path.join(root, file);
   const buffer = await sharp(input)
     .resize({ width, height: name === "mascot" ? width : undefined, fit: "contain", background: "#ffffff" })

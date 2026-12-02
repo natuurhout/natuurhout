@@ -289,7 +289,7 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
             below 400px the call button goes (the numbers are in the menu). */}
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-1.5 px-4 min-[380px]:gap-2 sm:px-6">
           <Link href="/" aria-label="Natuurhout home" className="mr-auto shrink-0">
-            <Image src="/wp-content/uploads/2016/01/logo-natuurhout-new-1.png" alt="Natuurhout" width={557} height={107} className="h-auto w-[108px] min-[380px]:w-[128px] min-[400px]:w-[150px] sm:w-[190px]" preload />
+            <Image src="/logo-natuurhout.png" alt="Natuurhout" width={557} height={107} className="h-auto w-[108px] min-[380px]:w-[128px] min-[400px]:w-[150px] sm:w-[190px]" preload />
           </Link>
           <button
             type="button"

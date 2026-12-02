@@ -64,7 +64,7 @@ export default function Navbar() {
         <div className="mx-auto flex h-[84px] max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Natuurhout home" className="shrink-0">
             <Image
-              src="/wp-content/uploads/2016/01/logo-natuurhout-new-1.png"
+              src="/logo-natuurhout.png"
               alt="Natuurhout"
               width={557}
               height={107}
