@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, ChevronDown, Mail, Menu, Phone, Search, ShoppingCart, Smartphone, Store, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Mail, Menu, Phone, Search, ShoppingCart, Smartphone, X } from "lucide-react";
 import OpeningStatus from "@/components/OpeningStatus";
 import SearchBox from "@/components/SearchBox";
 import { cartCount, useCart } from "@/lib/cart";
@@ -207,15 +207,6 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
             <Link href={QUOTE_HREF} className={`${primaryButton} h-10 px-3.5 text-[14px] xl:px-5`}>
               Offerte aanvragen
             </Link>
-            <Link
-              href="/shop/"
-              className="inline-flex h-10 items-center gap-2 rounded-sm border border-white/45 px-3.5 text-[14px] font-bold text-white transition-colors hover:border-white hover:bg-white hover:text-brand-dark xl:px-5"
-            >
-              <Store aria-hidden className="h-4 w-4" />
-              {/* Below 1280px the compact bar also holds the logo: the label shortens to fit. */}
-              <span className={stuck ? "hidden xl:inline" : undefined}>Naar de shop</span>
-              {stuck && <span className="xl:hidden">Shop</span>}
-            </Link>
             <CartLink className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-white/45 text-white transition-colors hover:border-white hover:bg-white hover:text-brand-dark" />
           </div>
         </div>
@@ -412,13 +403,9 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
               ))}
             </ul>
 
-            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <div className="mt-4 grid gap-2.5">
               <Link href={QUOTE_HREF} onClick={() => closeMobile()} className={`${primaryButton} h-12 px-5 text-[15px]`}>
                 Offerte aanvragen
-              </Link>
-              <Link href="/shop/" onClick={() => closeMobile()} className="inline-flex h-12 items-center justify-center gap-2 rounded-sm border border-brand-dark px-5 text-[15px] font-bold text-brand-dark hover:bg-brand-dark hover:text-white">
-                <Store aria-hidden className="h-4 w-4" />
-                Naar de shop
               </Link>
             </div>
 
