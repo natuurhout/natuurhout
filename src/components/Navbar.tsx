@@ -74,7 +74,7 @@ export default function Navbar() {
           </Link>
           <SearchBox items={searchIndex} className="w-full max-w-[420px]" />
 
-          {/* Contact: phone and mobile, and a small mail link (Xander, Dec 2026). */}
+          {/* Contact boxes: phone and mobile, email (Xander, Dec 2026: no WhatsApp box). */}
           <div className="flex shrink-0 items-center gap-2.5">
             <div className={`${box} pr-3.5`}>
               <span aria-hidden className={`${iconCircle} bg-accent/10 text-accent-deep`}>
@@ -90,15 +90,12 @@ export default function Navbar() {
                 </a>
               </span>
             </div>
-            {/* Email, small: WhatsApp has its own button on every page (WhatsAppFloat). */}
-            <a
-              href={EMAIL.href}
-              title={EMAIL.label}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-ink/70 transition-colors hover:bg-accent/10 hover:text-accent-deep"
-            >
-              <Mail aria-hidden className="h-4 w-4 text-accent-deep" />
-              Mail ons
-              <span className="sr-only">: {EMAIL.label}</span>
+            {/* Email: an envelope in the same box as the phone (WhatsApp has its own button on every page). */}
+            <a href={EMAIL.href} title={`Mail ons: ${EMAIL.label}`} className={`${box} hover:border-accent`}>
+              <span aria-hidden className={`${iconCircle} bg-accent/10 text-accent-deep`}>
+                <Mail className="h-[18px] w-[18px]" />
+              </span>
+              <span className="sr-only">Mail ons: {EMAIL.label}</span>
             </a>
           </div>
         </div>
