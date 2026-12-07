@@ -16,7 +16,7 @@ import {
   type ProductVariant,
 } from "@/lib/catalog";
 import { addToCart, cartCount, useCart } from "@/lib/cart";
-import { orderTerm } from "@/lib/made-to-order";
+import { bulkNote, orderTerm } from "@/lib/made-to-order";
 import { volumeUnits } from "@/lib/volume-pricing";
 import { backorderNote } from "@/lib/order-limits";
 import { useStock } from "@/lib/stock";
@@ -361,6 +361,12 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
                     <strong className="font-semibold text-ink/80">{allOnProductOrder(product) || orderTerm(product.handle).short ? orderTerm(product.handle).badge : "* Op aanvraag"}:</strong>{" "}
                     {orderTerm(product.handle).note}
                   </span>
+                </p>
+              )}
+              {bulkNote(product.handle, product.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0)) && (
+                <p className="flex items-start gap-2 border-t border-line bg-accent/5 px-4 py-2.5 text-xs font-medium leading-5 text-accent-deep sm:px-5">
+                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>{bulkNote(product.handle, product.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0))}</span>
                 </p>
               )}
               {(NOTES[product.handle] ?? rentNote(product.handle)) && (

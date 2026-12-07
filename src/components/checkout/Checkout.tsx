@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Building2, CreditCard, Landmark, Lock, ShoppingCart, Store, Trash2, Truck } from "lucide-react";
 import { DeliveryLine, DeliveryMinimum, PriceError, PriceFailure, postPrice, useDeliveryQuote, type DeliveryResult } from "@/components/DeliveryCheck";
 import { CHECKOUT_REMARKS_KEY, setCartQty, useCart } from "@/lib/cart";
-import { orderTerm } from "@/lib/made-to-order";
+import { bulkNote, orderTerm } from "@/lib/made-to-order";
 import { formatPrice } from "@/lib/catalog";
 import { ADDRESS, PHONE } from "@/lib/contact";
 import PaymentLogos, { SecuredBy } from "@/components/PaymentLogos";
@@ -318,6 +318,9 @@ export default function Checkout() {
                   <span className="block text-xs text-amber-700">
                     {priced.note === "op bestelling" ? orderTerm(line.handle).note : priced.note}
                   </span>
+                )}
+                {cart.filter((l) => l.handle === line.handle).at(-1)?.id === line.id && bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0)) && (
+                  <span className="block text-xs text-amber-700">{bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0))}</span>
                 )}
                 {bad && (
                   <span className="mt-1 flex items-center gap-2 text-xs font-medium text-red-700">

@@ -15,7 +15,12 @@ export type OrderTerm = {
   later?: string;
   /** A few words under a sold-out row of the price list, instead of "op aanvraag*". */
   short?: string;
+  /** Above this many of the product in one order, production and delivery can take longer (bulkNote). */
+  bulkAbove?: number;
 };
+
+// Gates made in ±3 werkdagen: a large order takes longer (Xander, 7 December 2026).
+const GATE_BULK = 10;
 
 const MADE_TO_MEASURE: OrderTerm = {
   badge: "Op bestelling",
@@ -28,6 +33,7 @@ const TERMS: Record<string, OrderTerm> = {
     badge: "Op bestelling",
     note: "Niet op voorraad: we maken de poort voor u, klaar in ±3 werkdagen.",
     short: "Op aanvraag, gemaakt in ±3 werkdagen",
+    bulkAbove: GATE_BULK,
   },
   "kastanje-poorten": MADE_TO_MEASURE,
   // Website products (src/lib/website-products.ts): made to order.
@@ -35,11 +41,13 @@ const TERMS: Record<string, OrderTerm> = {
     badge: "Op aanvraag",
     note: "We maken de kaderpoort voor u: klaar in ±3 werkdagen.",
     short: "Op aanvraag, gemaakt in ±3 werkdagen",
+    bulkAbove: GATE_BULK,
   },
   "kastanje-kaderpoort-premium": {
     badge: "Op aanvraag",
     note: "We maken de kaderpoort voor u: klaar in ±3 werkdagen.",
     short: "Op aanvraag, gemaakt in ±3 werkdagen",
+    bulkAbove: GATE_BULK,
   },
   "maatwerk-poort": {
     badge: "Op bestelling",
@@ -80,4 +88,11 @@ const BACK_ORDER: OrderTerm = {
 
 export function orderTerm(handle: string): OrderTerm {
   return TERMS[handle] ?? BACK_ORDER;
+}
+
+/** For a large order of a product made to order (all its variants together), or null. */
+export function bulkNote(handle: string, qty: number): string | null {
+  const above = orderTerm(handle).bulkAbove;
+  if (above === undefined || qty <= above) return null;
+  return `Meer dan ${above} poorten: dan kunnen productie en levering wat langer duren dan ±3 werkdagen. We laten u de levertermijn per mail weten.`;
 }

@@ -12,7 +12,7 @@ import DealNote from "@/components/DealNote";
 import { withDealPrices } from "@/lib/deals";
 import { mainPage } from "@/lib/canonical-pages";
 import { formatPrice } from "@/lib/catalog";
-import { orderTerm } from "@/lib/made-to-order";
+import { bulkNote, orderTerm } from "@/lib/made-to-order";
 import { backorderNote } from "@/lib/order-limits";
 import { useStock } from "@/lib/stock";
 
@@ -132,6 +132,10 @@ export default function CartView() {
   const checkoutHref = `/afrekenen/${place?.postcode ? `?postcode=${place.postcode}${place.city ? `&gemeente=${encodeURIComponent(place.city)}` : ""}` : ""}`;
   const onOrder = cart.filter((l) => !l.available);
   const notes = [...new Set(onOrder.map((l) => orderTerm(l.handle).note))];
+  // A large order of gates made to order: said once, under the product's last line.
+  const handleQty = new Map<string, number>();
+  for (const l of cart) handleQty.set(l.handle, (handleQty.get(l.handle) ?? 0) + l.qty);
+  const lastOfHandle = new Map(lines.map((l) => [l.handle, l.id]));
   const requestLines: RequestLine[] = lines.map((l) => ({
     id: l.id,
     group: l.product,
@@ -189,6 +193,9 @@ export default function CartView() {
                   </p>
                   {backorderNote(stock[line.id], line.qty, orderTerm(line.handle).later) && (
                     <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{backorderNote(stock[line.id], line.qty, orderTerm(line.handle).later)}</p>
+                  )}
+                  {lastOfHandle.get(line.handle) === line.id && bulkNote(line.handle, handleQty.get(line.handle) ?? 0) && (
+                    <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{bulkNote(line.handle, handleQty.get(line.handle) ?? 0)}</p>
                   )}
                 </div>
                 <Qty line={line} />
