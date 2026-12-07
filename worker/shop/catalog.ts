@@ -10,6 +10,7 @@ import { applyOverrides, type CatalogOverrides } from "../../src/lib/catalog-ove
 import { fittedPostsavers } from "../../src/lib/fitted-postsavers";
 import { MAATWERK_POORT } from "../../src/lib/order-only-products";
 import { oakWithPostsaver } from "../../src/lib/price-updates";
+import { SALE, SALE_COLLECTION } from "../../src/lib/promotions";
 import { ensureSchema } from "../crm/schema";
 
 export type VariantRow = {
@@ -106,6 +107,46 @@ export function productGroups(): Map<string, string> {
   const out = new Map<string, string>();
   for (const c of collections) for (const h of c.products) if (!out.has(h)) out.set(h, c.title);
   return out;
+}
+
+/*
+ * Sale products and the products in no collection ("Overige producten" in the
+ * backend) are single pieces: one in stock unless Natuurhout says otherwise
+ * (Xander, 7 December 2026). A variant gets a counted stock of 1 when it has
+ * never had a stock move, is not counted and was not set to "op bestelling" in
+ * the backend. The first move ("telling gestart") means it is never done twice,
+ * so a later count, sale or edit always stands. Run by the 5-minute cron.
+ */
+export async function singlePieceStock(db: D1Database): Promise<number> {
+  await ensureSchema(db);
+  const inCollection = new Set(collections.filter((c) => c.handle !== SALE_COLLECTION).flatMap((c) => c.products));
+  const single = baseProducts.filter((p) => SALE.includes(p.handle) || !inCollection.has(p.handle));
+  if (!single.length) return 0;
+  const [rows, moved] = await db.batch([
+    db.prepare("SELECT variant_id, available, stock FROM variant_overrides"),
+    db.prepare("SELECT DISTINCT variant_id FROM stock_moves"),
+  ]);
+  const vMap = new Map((rows.results as { variant_id: number; available: number | null; stock: number | null }[]).map((r) => [r.variant_id, r]));
+  const hasMoves = new Set((moved.results as { variant_id: number }[]).map((r) => r.variant_id));
+  const at = new Date().toISOString();
+  const author = "standaard: 1 stuk";
+  const writes = single.flatMap((product) =>
+    product.variants
+      .filter((v) => !hasMoves.has(v.id) && vMap.get(v.id)?.stock == null && vMap.get(v.id)?.available !== 0)
+      .flatMap((v) => [
+        db.prepare("INSERT INTO stock_moves (variant_id, delta, reason, author, created_at) VALUES (?, 1, 'telling gestart', ?, ?)").bind(v.id, author, at),
+        db
+          .prepare(
+            `INSERT INTO variant_overrides (variant_id, handle, stock, updated_by, updated_at) VALUES (?, ?, 1, ?, ?)
+             ON CONFLICT (variant_id) DO UPDATE SET available = NULL, stock = 1, updated_by = excluded.updated_by, updated_at = excluded.updated_at`,
+          )
+          .bind(v.id, product.handle, author, at),
+      ]),
+  );
+  if (!writes.length) return 0;
+  await db.batch(writes);
+  await touchCatalog(db, at);
+  return writes.length / 2;
 }
 
 /** Marks the catalogue as changed (the site picks it up on the next rebuild). */

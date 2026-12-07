@@ -197,7 +197,11 @@ historical).
   in the deployed Worker, so the site follows in ~2 minutes; a 5-minute Worker cron retries
   failed runs and Producten/Voorraad show whether the site is up to date. The workflow's own
   15-minute schedule is only a backup (GitHub delays it). So that file is
-  written by a bot: **pull before you push**, and don't edit it by hand. Code-level price
+  written by a bot: **pull before you push**, and don't edit it by hand.
+  Sale products and products in no collection ("Overige producten") are single pieces: the 5-minute
+  cron gives each variant that was never counted a stock of 1 (`singlePieceStock` in
+  `worker/shop/catalog.ts`, move "telling gestart" by "standaard: 1 stuk"); a count, sale or
+  "op bestelling" set in the backend always wins. Code-level price
   rules (`price-updates.ts`, `promotions.ts`) still work; a backend edit wins over them.
 - **Bezoekers (2026-11-25, `worker/visits.ts`, `worker/admin/visitors.ts`):** anonymous visitor counts,
   no cookies, no IP addresses (privacyverklaring says so). `src/components/VisitCounter.tsx` beacons

@@ -18,7 +18,7 @@
  * raw *.html paths and /404/ answer 404 like on Vercel.
  */
 import { NO_OVERRIDES } from "../src/lib/catalog-overrides";
-import { loadCatalog } from "./shop/catalog";
+import { loadCatalog, singlePieceStock } from "./shop/catalog";
 import nextConfig from "../next.config";
 import { ADMIN_HOST, handleAdmin, type AdminEnv } from "./admin";
 import { POST, type OfferteEnv } from "./offerte";
@@ -132,7 +132,14 @@ export default {
   // Every 5 minutes (wrangler.jsonc triggers): retry a site rebuild that was
   // missed or failed, so the site never stays behind the backend.
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(publishSite(env, { retry: true }).then((state) => console.log("Site sync:", state)));
+    // Sale and "Overige producten" start at 1 in stock (worker/shop/catalog.ts), then the site follows.
+    ctx.waitUntil(
+      (env.DB ? singlePieceStock(env.DB) : Promise.resolve(0))
+        .then((n) => n && console.log("Stock: single pieces set to 1:", n))
+        .catch((error) => console.error("Single-piece stock failed", error))
+        .then(() => publishSite(env, { retry: true }))
+        .then((state) => console.log("Site sync:", state)),
+    );
     // Online orders nobody paid: cancel after a few days so the stock comes back.
     ctx.waitUntil(checkout.sweepAbandoned(env).then((n) => n && console.log("Checkout: cancelled unpaid orders:", n)));
     // Visitor counts: day totals kept, rows after 90 days and old salts deleted.
