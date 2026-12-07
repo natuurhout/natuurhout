@@ -29,8 +29,9 @@ export const SALE_COLLECTION = "sale";
 /**
  * Promotions that are over: no strike-through price or percentage any more,
  * and the product moves from the promo collection to its own collection, or
- * to Sale. `null`: sold out and taken off every product list (Xander); the
- * product page itself stays.
+ * to Sale. `null`: in no collection ("Overige producten"). Both are single
+ * pieces: listed while in stock, gone from the website once sold out
+ * (isSinglePiece in src/lib/catalog.ts).
  */
 const ENDED: Record<string, string | null> = {
   "kastanje-hekwerk-100cm-4-5cm": SALE_COLLECTION,
@@ -76,9 +77,6 @@ export function withPromotions(products: Product[]): Product[] {
     };
   });
 }
-
-/** Taken off the product lists (shop, homepage, overviews, search). */
-export const UNLISTED = new Set(Object.keys(ENDED).filter((handle) => ENDED[handle] === null));
 
 /** The products on sale, in order. */
 export const SALE = Object.keys(ENDED).filter((handle) => ENDED[handle] === SALE_COLLECTION);

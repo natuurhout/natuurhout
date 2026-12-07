@@ -5,12 +5,11 @@
  * at once, even before the static site has been rebuilt.
  */
 
-import { baseProducts, collections, getProduct, type Product, type ProductVariant } from "../../src/lib/catalog";
+import { baseProducts, collections, getProduct, isSinglePiece, type Product, type ProductVariant } from "../../src/lib/catalog";
 import { applyOverrides, type CatalogOverrides } from "../../src/lib/catalog-overrides";
 import { fittedPostsavers } from "../../src/lib/fitted-postsavers";
 import { MAATWERK_POORT } from "../../src/lib/order-only-products";
 import { oakWithPostsaver } from "../../src/lib/price-updates";
-import { SALE, SALE_COLLECTION } from "../../src/lib/promotions";
 import { ensureSchema } from "../crm/schema";
 
 export type VariantRow = {
@@ -154,8 +153,7 @@ export function productGroups(): Map<string, string> {
  */
 export async function singlePieceStock(db: D1Database): Promise<number> {
   await ensureSchema(db);
-  const inCollection = new Set(collections.filter((c) => c.handle !== SALE_COLLECTION).flatMap((c) => c.products));
-  const single = baseProducts.filter((p) => SALE.includes(p.handle) || !inCollection.has(p.handle));
+  const single = baseProducts.filter((p) => isSinglePiece(p.handle));
   if (!single.length) return 0;
   const [rows, moved] = await db.batch([
     db.prepare("SELECT variant_id, available, stock FROM variant_overrides"),

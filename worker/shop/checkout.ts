@@ -31,6 +31,7 @@ import { binaryAttachments } from "../mail-attachments";
 import type { DeliveryEstimate } from "../../src/lib/quote-email";
 import { backorder, overLimit } from "../../src/lib/order-limits";
 import { volumeUnits } from "../../src/lib/volume-pricing";
+import { isSinglePiece } from "../../src/lib/catalog";
 import { dealLabel, withDealPrices } from "../../src/lib/deals";
 import { formatIban, getSettings, missingSettings } from "./settings";
 
@@ -100,7 +101,8 @@ async function price(db: D1Database, basket: BasketLine[], wantsDelivery: boolea
   for (const b of basket) {
     const hit = byId.get(b.id);
     // Unknown ids are request-only products (no price): those go through a quote.
-    if (!hit || hit.product.hidden) {
+    // A single piece (Sale, "Overige producten") that is sold out is gone: no nabestelling.
+    if (!hit || hit.product.hidden || (isSinglePiece(hit.product.handle) && !hit.variant.available)) {
       invalid.push(b.id);
       continue;
     }

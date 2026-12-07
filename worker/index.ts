@@ -18,6 +18,7 @@
  * raw *.html paths and /404/ answer 404 like on Vercel.
  */
 import { NO_OVERRIDES } from "../src/lib/catalog-overrides";
+import { SOLD_OUT_PIECES } from "../src/lib/catalog";
 import { loadCatalog, singlePieceStock } from "./shop/catalog";
 import nextConfig from "../next.config";
 import { ADMIN_HOST, handleAdmin, type AdminEnv } from "./admin";
@@ -163,6 +164,10 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
   // redirects() first: a redirected URL without its slash goes to its target in
   // one hop instead of two (308 slash, then 308 target). Patterns match with
   // or without the trailing slash, as in Next.
+  // A sold-out single piece has no page any more (SOLD_OUT_PIECES in src/lib/catalog.ts).
+  const piece = /^\/shop\/([\w-]+)\/?$/.exec(path)?.[1];
+  if (piece && SOLD_OUT_PIECES.has(piece)) return new Response(null, { status: 302, headers: { Location: "/shop/" } });
+
   for (const { pattern, names, destination } of await compile()) {
     const match = pattern.exec(path);
     if (!match) continue;

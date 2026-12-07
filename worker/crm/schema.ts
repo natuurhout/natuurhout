@@ -355,9 +355,11 @@ const MIGRATIONS: string[][] = [
     `UPDATE variant_overrides SET stock = NULL, low_stock = NULL, available = NULL, updated_by = 'gekoppeld aan palen', updated_at = '2026-12-07T00:00:00.000Z'
      WHERE handle = 'kastanje-palen-copy'`,
   ],
+  // 19, 7 December 2026: hazelaar vlechtscherm 80cm x 150cm (a single piece) sold out: off the website.
+  stockCount("hazelaar-vlechtscherm-80cm-hoog-x-150cm-breed", "telling 2026-12-07", { 56874412409163: 0 }, "2026-12-07T12:00:00.000Z"),
 ];
 
-/** SQL for a one-time stock count (see migrations 7 to 14, 17 and 18). Counts are integers from code, never user input. */
+/** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */
 function stockCount(handle: string, author: string, counts: Record<number, number>, at = "2026-11-20T00:00:00.000Z"): string[] {
   return [
     ...Object.entries(counts).flatMap(([id, stock]) => [

@@ -1,6 +1,6 @@
 import productsData from "@/data/products.json";
 import collectionsData from "@/data/collections.json";
-import { PROMO_COLLECTION, promotionCards, REMOVED_PRODUCTS, SALE, UNLISTED, withPromotionCollections, withPromotions } from "@/lib/promotions";
+import { PROMO_COLLECTION, promotionCards, REMOVED_PRODUCTS, SALE, withPromotionCollections, withPromotions } from "@/lib/promotions";
 import { withPriceUpdates } from "@/lib/price-updates";
 import { applyOverrides, hiddenHandles, type CatalogOverrides } from "@/lib/catalog-overrides";
 import overridesData from "@/data/catalog-overrides.json";
@@ -126,7 +126,6 @@ export const baseProducts = withPromotions(
 /** Edits from the backend, as last published (src/lib/catalog-overrides.ts). */
 const overrides = overridesData as CatalogOverrides;
 const HIDDEN = hiddenHandles(overrides);
-export const products = applyOverrides(baseProducts, overrides);
 export const collections = withPromotionCollections(collectionsData as Collection[]).map((collection) => {
   const added = Object.entries(WEBSITE_PRODUCT_COLLECTIONS).filter(([, target]) => target === collection.handle).map(([handle]) => handle);
   // A merged product takes the place of its first part (src/lib/merged-products.ts).
@@ -134,17 +133,32 @@ export const collections = withPromotionCollections(collectionsData as Collectio
   return { ...collection, products: handles };
 });
 
+/*
+ * Single pieces: Sale products and products in no collection ("Overige
+ * producten" in the backend). Each is one specific piece, photographed as it
+ * is (Xander, 7 December 2026): one in stock unless the backend says otherwise
+ * (singlePieceStock in worker/shop/catalog.ts), and once sold out it goes from
+ * the website altogether. No page, not in the lists or the sitemap; its old URL
+ * redirects to /shop/ (SOLD_OUT_PIECES in worker/index.ts) and checkout refuses it.
+ */
+const IN_COLLECTION = new Set(collections.flatMap((c) => c.products));
+export const isSinglePiece = (handle: string) => SALE.includes(handle) || !IN_COLLECTION.has(handle);
+const withEdits = applyOverrides(baseProducts, overrides);
+/** Handles of single pieces that are sold out, as last published from the backend. */
+export const SOLD_OUT_PIECES = new Set(withEdits.filter((p) => isSinglePiece(p.handle) && !p.available).map((p) => p.handle));
+export const products = withEdits.filter((p) => !SOLD_OUT_PIECES.has(p.handle));
+
 export function getProduct(handle: string): Product | undefined {
   return products.find((p) => p.handle === handle);
 }
 
 /**
  * Shown in the product lists (shop, homepage, overviews, search)? Not the
- * ones taken off by hand, and not a sold-out Sale product: every Sale item is
- * unique and never comes back (Xander). Product pages stay either way.
+ * ones hidden in the backend, and not a sold-out single piece (those have no
+ * page either, see SOLD_OUT_PIECES).
  */
 export function isListed(product: Product): boolean {
-  return !UNLISTED.has(product.handle) && !HIDDEN.has(product.handle) && !(product.sale && !product.available);
+  return !HIDDEN.has(product.handle) && !(isSinglePiece(product.handle) && !product.available);
 }
 
 /** The products on sale: older rolls and products with a small flaw. */

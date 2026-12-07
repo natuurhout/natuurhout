@@ -201,7 +201,9 @@ historical).
   Sale products and products in no collection ("Overige producten") are single pieces: the 5-minute
   cron gives each variant that was never counted a stock of 1 (`singlePieceStock` in
   `worker/shop/catalog.ts`, move "telling gestart" by "standaard: 1 stuk"); a count, sale or
-  "op bestelling" set in the backend always wins. Kastanje palen met postsaver (`kastanje-palen-copy`)
+  "op bestelling" set in the backend always wins. Each is one specific piece with its own photos, so once
+  sold out it leaves the website (`isSinglePiece` / `SOLD_OUT_PIECES` in `src/lib/catalog.ts`): no page,
+  not listed, its URL 302s to /shop/ (`worker/index.ts`) and checkout refuses it. Kastanje palen met postsaver (`kastanje-palen-copy`)
   have no stock of their own: each follows the matching kastanje paal (`STOCK_LINKS` / `stockSource`
   in `worker/shop/catalog.ts`), and an order takes the paal off the palen's stock. Code-level price
   rules (`price-updates.ts`, `promotions.ts`) still work; a backend edit wins over them.
