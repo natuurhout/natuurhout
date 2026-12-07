@@ -10,7 +10,7 @@ import { getLegacyPageByPath, legacyPages, type LegacyPage } from "@/lib/legacy"
  * by hand from each project's title and description.
  */
 
-type Kind = "geschroefd-poort" | "hekwerk" | "robinia" | "hazelaar" | "vlechtschermen" | "maatwerk-poort" | "premium-poort" | "cleft-field" | "post-rail" | "lariks" | "eiken" | "halfrond";
+type Kind = "hekwerk" | "robinia" | "hazelaar" | "vlechtschermen" | "maatwerk-poort" | "premium-poort" | "cleft-field" | "post-rail" | "lariks" | "eiken" | "halfrond";
 
 export type ProjectPhoto = { src: string; alt: string; width: number; height: number };
 
@@ -91,23 +91,23 @@ const aalst = (name: string, alt: string, landscape = false): ProjectPhoto => ({
 export const NEW_PROJECTS: NewProject[] = [
   {
     slug: "aalst-kastanje-hekwerk-dubbele-poort",
-    title: "Project Aalst – Kastanje hekwerk & dubbele poort",
-    summary: "Vijf rollen kastanje hekwerk van 1,20 m (latafstand 4/5 cm) en een dubbele kastanje poort, geleverd en geplaatst door Natuurhout in Aalst.",
+    title: "Project Aalst – Kastanje hekwerk & dubbele premium poort",
+    summary: "Vijf rollen kastanje hekwerk van 1,20 m (latafstand 4/5 cm) en een dubbele kastanje premium poort, geleverd en geplaatst door Natuurhout in Aalst.",
     description: [
       "In Aalst plaatsten we kastanje hekwerk van 1,20 m hoog met een latafstand van 4/5 cm, rond een tuin die grenst aan een open akker. Het gaat om vijf rollen hekwerk, opgehangen aan dertien kastanje palen van 1,80 m (ø 8-10 cm). Het hekwerk loopt langs de haag, volgt de hoek van het perceel en sluit aan tegen de woning.",
-      "Naast de woning kwam een dubbele kastanje poort: twee poorten van 1,20 m breed en 1,00 m hoog, samen een brede doorgang over het grindpad. De poorten hangen aan stevige kastanje poortpalen, met hang- en sluitwerk en een grondgrendel om de ene vleugel vast te zetten.",
+      "Naast de woning kwam een dubbele kastanje premium poort: twee premium poorten van 1,20 m breed en 1,00 m hoog, samen een brede doorgang over het grindpad. De poorten hangen aan stevige kastanje poortpalen, met hang- en sluitwerk en een grondgrendel om de ene vleugel vast te zetten.",
       "De laatste twee foto's tonen de tuin nog voor de plaatsing, zonder afsluiting naar de akker. Kastanjehout is van nature duurzaam en vergrijst mooi met de jaren, zonder behandeling.",
     ],
     products: [
       { href: "/project/rasterwerk-kastanjehout/", label: "Kastanje hekwerk" },
-      { href: "/project/kastanje-poorten-geschroefd/", label: "Kastanje poorten geschroefd" },
+      { href: "/project/franse-poorten/", label: "Kastanje premium poorten" },
       { href: "/project/kastanjepalen/", label: "Kastanje palen" },
       { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
     ],
     photos: [
-      aalst("01-resultaat", "Kastanje hekwerk 1,20 m en dubbele kastanje poort naast de woning in Aalst", true),
-      aalst("02-dubbele-poort", "Dubbele kastanje poort van 2 x 1,20 m breed en 1,00 m hoog over het grindpad"),
-      aalst("03-zicht-woning", "Kastanje hekwerk en dubbele poort langs de woning, met de akker ernaast"),
+      aalst("01-resultaat", "Kastanje hekwerk 1,20 m en dubbele kastanje premium poort naast de woning in Aalst", true),
+      aalst("02-dubbele-poort", "Dubbele kastanje premium poort van 2 x 1,20 m breed en 1,00 m hoog over het grindpad"),
+      aalst("03-zicht-woning", "Kastanje hekwerk en dubbele premium poort langs de woning, met de akker ernaast"),
       aalst("04-hoek", "Kastanje hekwerk met latafstand 4/5 cm dat de hoek van het perceel volgt", true),
       aalst("06-veld", "Kastanje hekwerk tussen de tuin en de open akker"),
       aalst("07-achterkant", "Kastanje hekwerk van aan de woning tot achteraan de tuin"),
@@ -316,7 +316,6 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-hamme3/",
     "/project/project-destelbergen/",
   ],
-  "geschroefd-poort": ["/realisaties/aalst-kastanje-hekwerk-dubbele-poort/"],
   "maatwerk-poort": [
     "/realisaties/mariakerke-kastanje-hekwerk-maatwerk-poortjes/",
     "/realisaties/overmere-maatwerk-poorten-hekwerk/",
@@ -326,6 +325,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-hamme3/",
   ],
   "premium-poort": [
+    "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
     "/realisaties/menen-kastanje-poort-hekwerk/",
     "/realisaties/ninove-kastanje-hekwerk-premium-poort/",
     "/realisaties/mariakerke-kastanje-hekwerk-maatwerk-poortjes/",
@@ -356,7 +356,6 @@ const BY_PAGE: Record<string, Kind> = {
   "/project/hazelaar-vlechtscherm-hasseltre/": "vlechtschermen",
   "/project/maatwerk-poorten/": "maatwerk-poort",
   "/project/franse-poorten/": "premium-poort",
-  "/project/kastanje-poorten-geschroefd/": "geschroefd-poort",
   "/project/cleft-field-veldpoorten/": "cleft-field",
   "/project/post-rail-2/": "post-rail",
   "/project/lariks-schaal-delen-2/": "lariks",
@@ -376,7 +375,6 @@ const BY_HANDLE: Record<string, Kind> = {
   "hazelaar-scherm-trepanel": "vlechtschermen",
   "hazelaar-vlechtscherm-80cm-hoog-x-150cm-breed": "vlechtschermen",
   "kastanje-poorten": "premium-poort",
-  "kastanje-poort-geschroefd": "geschroefd-poort",
   "cleft-field-poorten": "cleft-field",
   "post-rail-omheining": "post-rail",
   "lariks-planken-delen": "lariks",
@@ -430,7 +428,6 @@ const KIND_PRODUCT: Record<Kind, { href: string; label: string }> = {
   vlechtschermen: { href: "/project/hazelaarvlechtschermen/", label: "Vlechtschermen" },
   "maatwerk-poort": { href: "/project/maatwerk-poorten/", label: "Kastanje premium maatwerk poorten" },
   "premium-poort": { href: "/project/franse-poorten/", label: "Kastanje premium poorten" },
-  "geschroefd-poort": { href: "/project/kastanje-poorten-geschroefd/", label: "Kastanje poorten geschroefd" },
   "cleft-field": { href: "/project/cleft-field-veldpoorten/", label: "Cleft & Field veldpoorten" },
   "post-rail": { href: "/project/post-rail-2/", label: "Post & Rail" },
   lariks: { href: "/project/lariks-schaal-delen-2/", label: "Lariks schaaldelen" },
