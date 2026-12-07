@@ -96,7 +96,7 @@ export const NEW_PROJECTS: NewProject[] = [
     description: [
       "In Aalst plaatsten we kastanje hekwerk van 1,20 m hoog met een latafstand van 4/5 cm, rond een tuin die grenst aan een open akker. Het gaat om vijf rollen hekwerk, opgehangen aan dertien kastanje palen van 1,80 m (ø 8-10 cm). Het hekwerk loopt langs de haag, volgt de hoek van het perceel en sluit aan tegen de woning.",
       "Naast de woning kwam een dubbele kastanje poort: twee poorten van 1,20 m breed en 1,00 m hoog, samen een brede doorgang over het grindpad. De poorten hangen aan stevige kastanje poortpalen, met hang- en sluitwerk en een grondgrendel om de ene vleugel vast te zetten.",
-      "Op de laatste foto's ziet u de tuin nog voor de plaatsing. Kastanjehout is van nature duurzaam en vergrijst mooi met de jaren, zonder behandeling.",
+      "De laatste twee foto's tonen de tuin nog voor de plaatsing, zonder afsluiting naar de akker. Kastanjehout is van nature duurzaam en vergrijst mooi met de jaren, zonder behandeling.",
     ],
     products: [
       { href: "/project/rasterwerk-kastanjehout/", label: "Kastanje hekwerk" },
@@ -109,14 +109,12 @@ export const NEW_PROJECTS: NewProject[] = [
       aalst("02-dubbele-poort", "Dubbele kastanje poort van 2 x 1,20 m breed en 1,00 m hoog over het grindpad"),
       aalst("03-zicht-woning", "Kastanje hekwerk en dubbele poort langs de woning, met de akker ernaast"),
       aalst("04-hoek", "Kastanje hekwerk met latafstand 4/5 cm dat de hoek van het perceel volgt", true),
-      aalst("05-haag", "Kastanje hekwerk van 1,20 m langs de haag"),
       aalst("06-veld", "Kastanje hekwerk tussen de tuin en de open akker"),
       aalst("07-achterkant", "Kastanje hekwerk van aan de woning tot achteraan de tuin"),
       aalst("08-poortpaal", "Kastanje poortpaal tegen de gevel, met de poortvleugel ertegen"),
+      aalst("12-levering", "Levering met de Natuurhout-bestelbus in Aalst"),
       aalst("09-voor", "De tuin in Aalst voor de plaatsing: haag zonder afsluiting naar de akker"),
       aalst("10-voor", "Voor de plaatsing: de rand van de tuin langs de akker"),
-      aalst("11-plaatsing", "Plaatsing van de dubbele kastanje poort naast de woning"),
-      aalst("12-levering", "Levering met de Natuurhout-bestelbus in Aalst"),
     ],
   },
   {
