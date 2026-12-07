@@ -11,7 +11,7 @@
 
 import { collections } from "../../src/lib/catalog";
 import { now } from "../crm/schema";
-import { loadCatalog, productGroups, touchCatalog, variantLabel, type LiveProduct } from "../shop/catalog";
+import { loadCatalog, productGroups, STOCK_LINKS, touchCatalog, variantLabel, type LiveProduct } from "../shop/catalog";
 import { publishSite, siteStatus } from "../shop/publish";
 import { round2, todayBE } from "../shop/orders";
 import { ago, euro, html, icon, raw, when, type Safe } from "./html";
@@ -111,10 +111,19 @@ export async function productEdit(ctx: Ctx, handle: string): Promise<Response> {
   const { products } = await loadCatalog(ctx.db);
   const p = products.find((x) => x.handle === handle);
   if (!p) throw notFound();
+  // Linked variants (kastanje palen met postsaver) follow another product's stock.
+  const linkedTo = (v: LiveProduct["variants"][number]) => {
+    const source = STOCK_LINKS.get(v.id);
+    if (source === undefined) return null;
+    const hit = products.find((x) => x.variants.some((sv) => sv.id === source));
+    return hit ? { product: hit, variant: hit.variants.find((sv) => sv.id === source)! } : null;
+  };
   const avail = (v: LiveProduct["variants"][number]) => {
     const base = v.base.available;
     const row = v.available === base ? "" : v.available ? "1" : "0";
-    return html`<select name="available" aria-label="Beschikbaarheid"${v.stock !== null ? raw(" disabled title=\"Volgt de getelde voorraad\"") : ""}>
+    const linked = linkedTo(v);
+    const disabled = linked ? ` disabled title="Volgt ${linked.product.title} ${linked.variant.title}"` : v.stock !== null ? ' disabled title="Volgt de getelde voorraad"' : "";
+    return html`<select name="available" aria-label="Beschikbaarheid"${raw(disabled)}>
 <option value="" ${row === "" ? raw("selected") : ""}>Standaard (${base ? "op voorraad" : "op bestelling"})</option><option value="1" ${row === "1" ? raw("selected") : ""}>Op voorraad</option><option value="0" ${row === "0" ? raw("selected") : ""}>Op bestelling</option></select>`;
   };
   return respond(
@@ -133,11 +142,19 @@ ${p.variants.map(
 <td class="num"><input name="price" inputmode="decimal" value="${v.price !== v.base.price ? v.price.replace(".", ",") : ""}" placeholder="${v.base.price.replace(".", ",")}" style="width:100px"></td>
 <td class="num"><input name="compare" inputmode="decimal" value="${v.compare_at !== v.base.compare_at ? (v.compare_at ?? "0").replace(".", ",") : ""}" placeholder="${(v.base.compare_at ?? "").replace(".", ",")}" style="width:100px" title="0 = geen doorstreepte prijs"></td>
 <td>${avail(v)}</td>
-<td class="num"><input name="stock" inputmode="numeric" value="${v.stock ?? ""}" placeholder="niet geteld" style="width:90px"></td>
-<td class="num"><input name="low" inputmode="numeric" value="${v.lowStock ?? ""}" style="width:70px"></td>
+${(() => {
+  const linked = linkedTo(v);
+  return linked
+    ? html`<td class="num"><input name="stock" value="${v.stock ?? ""}" placeholder="niet geteld" readonly style="width:90px" title="Volgt ${linked.product.title} ${linked.variant.title}"><div class="muted small"><a href="${ctx.base}/producten/${linked.product.handle}">volgt palen</a></div></td>
+<td class="num"><input name="low" value="${v.lowStock ?? ""}" readonly style="width:70px"></td>`
+    : html`<td class="num"><input name="stock" inputmode="numeric" value="${v.stock ?? ""}" placeholder="niet geteld" style="width:90px"></td>
+<td class="num"><input name="low" inputmode="numeric" value="${v.lowStock ?? ""}" style="width:70px"></td>`;
+})()}
 <td><input name="sku" value="${v.sku}" style="width:110px"></td></tr>`,
 )}</tbody></table></div>
-<p class="muted small">Voorraad leeg = niet geteld (dan geldt "Beschikbaar"). Vul je een aantal in, dan telt de webshop af bij elke bestelling en zet hij de uitvoering op "op bestelling" bij 0. Was-prijs 0 = geen doorstreepte prijs.</p></section>
+<p class="muted small">Voorraad leeg = niet geteld (dan geldt "Beschikbaar"). Vul je een aantal in, dan telt de webshop af bij elke bestelling en zet hij de uitvoering op "op bestelling" bij 0. Was-prijs 0 = geen doorstreepte prijs.${
+  p.variants.some((v) => STOCK_LINKS.has(v.id)) ? " Deze palen met postsaver volgen de voorraad van de gewone kastanje palen: tel en boek ze daar; een bestelling trekt de paal daar af." : ""
+}</p></section>
 <div class="actions"><button>Opslaan</button><a class="btn ghost" href="${ctx.base}/producten">Terug</a></div></form>`,
   );
 }
@@ -164,17 +181,19 @@ export async function productSave(ctx: Ctx, handle: string, form: FormData): Pro
   for (let i = 0; i < ids.length; i++) {
     const v = p.variants.find((x) => x.id === Number(ids[i]));
     if (!v) continue;
-    const stock = int(stocks[i] ?? "");
-    const available = v.stock !== null ? null : (avails[availIndex++] ?? "");
+    // A linked variant has no stock or availability of its own (STOCK_LINKS).
+    const linked = STOCK_LINKS.has(v.id);
+    const stock = linked ? null : int(stocks[i] ?? "");
+    const available = v.stock !== null || linked ? null : (avails[availIndex++] ?? "");
     const vtitle = (titles[i] ?? "").slice(0, 200) || null;
     const price = money(prices[i] ?? "");
     const compareRaw = (compares[i] ?? "").trim();
     const compare = compareRaw === "" ? null : (money(compareRaw) ?? 0);
-    const low = int(lows[i] ?? "");
+    const low = linked ? null : int(lows[i] ?? "");
     const sku = (skus[i] ?? "").slice(0, 60);
     const availValue = available === "1" ? 1 : available === "0" ? 0 : null;
     const keep = vtitle || price !== null || compare !== null || availValue !== null || stock !== null || low !== null || sku;
-    if (stock !== null && stock !== v.stock) {
+    if (!linked && stock !== null && stock !== v.stock) {
       stmts.push(
         ctx.db
           .prepare("INSERT INTO stock_moves (variant_id, delta, reason, author, created_at) VALUES (?, ?, ?, ?, ?)")
@@ -204,7 +223,7 @@ export async function productSave(ctx: Ctx, handle: string, form: FormData): Pro
 
 export async function stockPage(ctx: Ctx): Promise<Response> {
   const { products } = await loadCatalog(ctx.db);
-  const counted = products.flatMap((p) => p.variants.filter((v) => v.stock !== null).map((v) => ({ p, v })));
+  const counted = products.flatMap((p) => p.variants.filter((v) => v.stock !== null && !STOCK_LINKS.has(v.id)).map((v) => ({ p, v })));
   counted.sort((a, b) => {
     const lowA = a.v.stock! <= (a.v.lowStock ?? 0) ? 0 : 1;
     const lowB = b.v.stock! <= (b.v.lowStock ?? 0) ? 0 : 1;

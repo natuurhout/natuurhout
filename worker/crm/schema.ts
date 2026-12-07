@@ -347,9 +347,17 @@ const MIGRATIONS: string[][] = [
       51176440332619: 0, // 8-10cm / 300cm, met postsaver
     }, "2026-12-01T00:00:00.000Z"),
   ],
+  // 18, 7 December 2026: kastanje hekwerk 100cm (4/5cm) (Sale) sold out. Kastanje palen met
+  // postsaver now follow the palen's stock (STOCK_LINKS in worker/shop/catalog.ts), so their
+  // own counted stock and availability go.
+  [
+    ...stockCount("kastanje-hekwerk-100cm-4-5cm", "telling 2026-12-07", { 57951227707723: 0 }, "2026-12-07T00:00:00.000Z"),
+    `UPDATE variant_overrides SET stock = NULL, low_stock = NULL, available = NULL, updated_by = 'gekoppeld aan palen', updated_at = '2026-12-07T00:00:00.000Z'
+     WHERE handle = 'kastanje-palen-copy'`,
+  ],
 ];
 
-/** SQL for a one-time stock count (see migrations 7 to 14 and 17). Counts are integers from code, never user input. */
+/** SQL for a one-time stock count (see migrations 7 to 14, 17 and 18). Counts are integers from code, never user input. */
 function stockCount(handle: string, author: string, counts: Record<number, number>, at = "2026-11-20T00:00:00.000Z"): string[] {
   return [
     ...Object.entries(counts).flatMap(([id, stock]) => [

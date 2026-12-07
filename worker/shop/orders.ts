@@ -13,7 +13,7 @@
 
 import { now } from "../crm/schema";
 import type { LiveProduct, LiveVariant } from "./catalog";
-import { variantLabel } from "./catalog";
+import { stockSource, variantLabel } from "./catalog";
 import type { ShopSettings } from "./settings";
 
 export const ORDER_STATUSES = [
@@ -236,23 +236,24 @@ export const getOrder = (db: D1Database, id: number) => db.prepare("SELECT * FRO
 export const getLines = async (db: D1Database, id: number) =>
   (await db.prepare("SELECT * FROM order_lines WHERE order_id = ? ORDER BY position, id").bind(id).all<LineRow>()).results;
 
-/** Reserves counted stock for the lines not reserved yet. */
+/** Reserves counted stock for the lines not reserved yet (a linked variant uses its source's stock, see stockSource). */
 export async function reserveStock(db: D1Database, orderId: number, author: string | null) {
-  const { results } = await db
-    .prepare(
-      `SELECT l.id, l.variant_id, l.qty FROM order_lines l JOIN variant_overrides v ON v.variant_id = l.variant_id
-       WHERE l.order_id = ? AND l.reserved = 0 AND v.stock IS NOT NULL`,
-    )
-    .bind(orderId)
-    .all<{ id: number; variant_id: number; qty: number }>();
+  const [lines, counted] = await db.batch([
+    db.prepare("SELECT id, variant_id, qty FROM order_lines WHERE order_id = ? AND reserved = 0 AND variant_id IS NOT NULL").bind(orderId),
+    db.prepare("SELECT variant_id FROM variant_overrides WHERE stock IS NOT NULL"),
+  ]);
+  const hasStock = new Set((counted.results as { variant_id: number }[]).map((r) => r.variant_id));
+  const results = (lines.results as { id: number; variant_id: number; qty: number }[]).filter((l) => hasStock.has(stockSource(l.variant_id)));
   if (!results.length) return;
   const at = now();
   await db.batch(
     results.flatMap((l) => {
       const qty = Math.round(l.qty);
+      const source = stockSource(l.variant_id);
       return [
-        db.prepare("UPDATE variant_overrides SET stock = stock - ?, updated_at = ? WHERE variant_id = ?").bind(qty, at, l.variant_id),
-        db.prepare("INSERT INTO stock_moves (variant_id, delta, reason, order_id, author, created_at) VALUES (?, ?, 'bestelling', ?, ?, ?)").bind(l.variant_id, -qty, orderId, author, at),
+        db.prepare("UPDATE variant_overrides SET stock = stock - ?, updated_at = ? WHERE variant_id = ?").bind(qty, at, source),
+        db.prepare("INSERT INTO stock_moves (variant_id, delta, reason, order_id, author, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(source, -qty, source === l.variant_id ? "bestelling" : "bestelling (met postsaver)", orderId, author, at),
         db.prepare("UPDATE order_lines SET reserved = ? WHERE id = ?").bind(qty, l.id),
       ];
     }),
@@ -269,8 +270,8 @@ export async function releaseStock(db: D1Database, orderId: number, author: stri
   const at = now();
   await db.batch(
     results.flatMap((l) => [
-      db.prepare("UPDATE variant_overrides SET stock = stock + ?, updated_at = ? WHERE variant_id = ? AND stock IS NOT NULL").bind(l.reserved, at, l.variant_id),
-      db.prepare("INSERT INTO stock_moves (variant_id, delta, reason, order_id, author, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(l.variant_id, l.reserved, reason, orderId, author, at),
+      db.prepare("UPDATE variant_overrides SET stock = stock + ?, updated_at = ? WHERE variant_id = ? AND stock IS NOT NULL").bind(l.reserved, at, stockSource(l.variant_id)),
+      db.prepare("INSERT INTO stock_moves (variant_id, delta, reason, order_id, author, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(stockSource(l.variant_id), l.reserved, reason, orderId, author, at),
       db.prepare("UPDATE order_lines SET reserved = 0 WHERE id = ?").bind(l.id),
     ]),
   );

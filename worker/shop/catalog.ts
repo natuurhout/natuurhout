@@ -55,8 +55,42 @@ export function toOverrides(variants: VariantRow[], products: ProductRow[]): Cat
     else if (v.available !== null) o.available = v.available === 1;
     if (Object.keys(o).length) out.variants[String(v.variant_id)] = o;
   }
+  // A linked variant is in stock exactly when its source is (stockSource).
+  for (const [linked, source] of STOCK_LINKS) {
+    const available = out.variants[String(source)]?.available ?? BASE_AVAILABLE.get(source);
+    if (available === undefined) continue;
+    const own = out.variants[String(linked)];
+    if (own?.available === available || (!own && BASE_AVAILABLE.get(linked) === available)) continue;
+    out.variants[String(linked)] = { ...own, available };
+  }
   return out;
 }
+
+/*
+ * Kastanje palen met postsaver are the kastanje palen with a postsaver fitted
+ * by Natuurhout: they share the palen's stock (Xander, 7 December 2026). Each
+ * "D / L" variant of kastanje-palen-copy follows the "L / D" variant of palen:
+ * same availability and counted stock, and an order takes the paal off the
+ * palen's stock.
+ */
+function stockLinks(): Map<number, number> {
+  const palen = baseProducts.find((p) => p.handle === "palen");
+  const savers = baseProducts.find((p) => p.handle === "kastanje-palen-copy");
+  const links = new Map<number, number>();
+  if (!palen || !savers) return links;
+  const byTitle = new Map(palen.variants.map((v) => [v.title.replace(/\s+/g, ""), v.id]));
+  for (const v of savers.variants) {
+    const [diameter, length] = v.title.split("/").map((part) => part.trim());
+    const source = byTitle.get(`${length}/${diameter}`.replace(/\s+/g, ""));
+    if (source) links.set(v.id, source);
+  }
+  return links;
+}
+export const STOCK_LINKS = stockLinks();
+const BASE_AVAILABLE = new Map(baseProducts.flatMap((p) => p.variants.map((v) => [v.id, v.available] as const)));
+
+/** The variant whose counted stock a variant uses (itself unless linked). */
+export const stockSource = (variantId: number) => STOCK_LINKS.get(variantId) ?? variantId;
 
 /*
  * Orderable without a /shop/ page (src/lib/order-only-products.ts): the
@@ -93,7 +127,8 @@ export async function loadCatalog(db: D1Database): Promise<{ products: LiveProdu
       base,
       variants: product.variants.map((variant, j) => {
         const row = vMap.get(variant.id);
-        return { ...variant, stock: row?.stock ?? null, lowStock: row?.low_stock ?? null, sku: row?.sku ?? "", base: base.variants[j] };
+        const source = vMap.get(stockSource(variant.id));
+        return { ...variant, stock: source?.stock ?? null, lowStock: source?.low_stock ?? null, sku: row?.sku ?? "", base: base.variants[j] };
       }),
     };
     for (const variant of live.variants) byId.set(variant.id, { product: live, variant });
