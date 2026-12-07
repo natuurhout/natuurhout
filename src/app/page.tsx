@@ -6,6 +6,8 @@ import { ArrowRight, ArrowUpRight, Calculator, Handshake, Leaf, Recycle, ShieldC
 import CategoryCarousel from "@/components/CategoryCarousel";
 import Faq, { type FaqItem } from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
+import Realisaties from "@/components/Realisaties";
+import { newRealisaties } from "@/lib/realisaties";
 import { DealHeroBox } from "@/components/Deal";
 import { PLACES, withPageMeta } from "@/components/LandingParts";
 import ProductSlider from "@/components/ProductSlider";
@@ -565,6 +567,14 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* Our newest customer projects (src/lib/realisaties.ts). */}
+        <Realisaties
+          items={newRealisaties().slice(0, 4)}
+          title="Onze realisaties"
+          intro="Recente projecten bij klanten, geleverd en geplaatst door Natuurhout."
+          className="pt-16"
+        />
 
         {/* SEO / company text */}
         <section className="pt-20">
