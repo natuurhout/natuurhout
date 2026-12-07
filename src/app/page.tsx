@@ -325,7 +325,7 @@ const rails = homeSections
   }))
   .filter((section) => section.items.length > 0);
 
-const HERO_PHOTO = "/fotos/web/kastanje-rasterwerk-120cm.jpg";
+const HERO_PHOTO = "/fotos/web/kastanje-hekwerk-gazon-bestelwagen.jpg";
 
 export default function HomePage() {
   // LCP image: preload at high priority (the static export emits no preload link
@@ -341,7 +341,7 @@ export default function HomePage() {
       <section className="relative isolate overflow-hidden bg-brand-dark">
         <Image
           src={HERO_PHOTO}
-          alt="Kastanje hekwerk van 1,20 meter langs een oprit"
+          alt="Kastanje hekwerk op een gazon, met de Natuurhout bestelwagen erachter"
           fill
           sizes="100vw"
           loading="eager"
