@@ -394,11 +394,11 @@ const TITLES: Record<string, string> = {
   "/project/project-overmere-2/": "Project Overmere – Lariks schutting",
 };
 
-export type Realisatie = { href: string; title: string; image: string; alt: string };
+export type Realisatie = { href: string; title: string; image: string; alt: string; /** One line (projects added after WordPress). */ summary?: string };
 
 function realisatie(pathname: string): Realisatie | null {
   const added = NEW_PROJECTS.find((project) => newProjectHref(project) === pathname);
-  if (added) return { href: pathname, title: added.title, image: added.photos[0].src, alt: added.photos[0].alt };
+  if (added) return { href: pathname, title: added.title, image: added.photos[0].src, alt: added.photos[0].alt, summary: added.summary };
   const page = legacyPages.find((candidate) => candidate.pathname === pathname);
   const image = page?.blocks.find((block) => block.type === "image");
   if (!page || !image || image.type !== "image") return null;
