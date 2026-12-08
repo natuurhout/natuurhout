@@ -65,6 +65,14 @@ export const PRODUCT_COPY: Record<string, Copy> = {
     extraVariants: [{ id: -900301, title: "80cm / 3/5cm (5m rol)", price: "46.00", compare_at: null, available: true }],
     extraBefore: { [-900301]: 51176449671499 }, // before 90cm / 3/5cm
   },
+  // Cleft & Field 100cm and 187cm (Xander, Dec 2026): not in the webshop.
+  "cleft-field-poorten": {
+    extraVariants: [
+      { id: -900601, title: "100cm", price: "360.00", compare_at: null, available: true },
+      { id: -900602, title: "187cm", price: "480.00", compare_at: null, available: true },
+    ],
+    extraBefore: { [-900601]: 51176450949451, [-900602]: 51176451047755 }, // before 120cm, before 210cm
+  },
   // A loose inbussleutel for the draadverbinders (Xander, Nov 2026).
   "hekwerk-draadverbinders": {
     options: ["Artikel"],

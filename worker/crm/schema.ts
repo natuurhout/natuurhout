@@ -371,6 +371,8 @@ const MIGRATIONS: string[][] = [
     52928915505483: 0, // 330cm
     51176451146059: 0, // 360cm
   }, "2026-12-08T00:00:00.000Z"),
+  // 19: Cleft & Field 100cm and 187cm, website-only choices (src/lib/product-copy.ts): one each.
+  stockCount("cleft-field-poorten", "telling 2026-12-08", { [-900601]: 1, [-900602]: 1 }, "2026-12-08T00:00:00.000Z"),
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */
