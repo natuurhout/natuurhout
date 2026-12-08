@@ -357,6 +357,20 @@ const MIGRATIONS: string[][] = [
   ],
   // 19, 7 December 2026: hazelaar vlechtscherm 80cm x 150cm (a single piece) sold out: off the website.
   stockCount("hazelaar-vlechtscherm-80cm-hoog-x-150cm-breed", "telling 2026-12-07", { 56874412409163: 0 }, "2026-12-07T12:00:00.000Z"),
+  // 18: Cleft & Field poorten, 8 December 2026: one each of 90 ("1 meter"), 120, 140, 210 and
+  // 300cm, the rest none (0 = op bestelling, with the next freight).
+  stockCount("cleft-field-poorten", "telling 2026-12-08", {
+    53738678583627: 1, // 90cm
+    51176450949451: 1, // 120cm
+    53738678616395: 1, // 140cm
+    51176450982219: 0, // 150cm
+    51176451014987: 0, // 180cm
+    51176451047755: 1, // 210cm
+    51176451080523: 0, // 240cm
+    51176451113291: 1, // 300cm
+    52928915505483: 0, // 330cm
+    51176451146059: 0, // 360cm
+  }, "2026-12-08T00:00:00.000Z"),
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */

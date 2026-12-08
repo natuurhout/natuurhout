@@ -2592,21 +2592,21 @@
     "title": "150cm",
     "price": "415.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176451014987,
     "title": "180cm",
     "price": "465.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176451047755,
     "title": "210cm",
     "price": "515.00",
     "compare_at": null,
-    "available": false
+    "available": true
    },
    {
     "id": 51176451080523,
@@ -2634,7 +2634,7 @@
     "title": "360cm",
     "price": "740.00",
     "compare_at": null,
-    "available": true
+    "available": false
    }
   ],
   "priceFrom": "350.00",
