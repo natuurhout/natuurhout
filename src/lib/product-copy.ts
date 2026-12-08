@@ -69,7 +69,7 @@ export const PRODUCT_COPY: Record<string, Copy> = {
   "cleft-field-poorten": {
     extraVariants: [
       { id: -900601, title: "100cm", price: "360.00", compare_at: null, available: true },
-      { id: -900602, title: "187cm", price: "480.00", compare_at: null, available: true },
+      { id: -900602, title: "187cm", price: "475.00", compare_at: null, available: true },
     ],
     extraBefore: { [-900601]: 51176450949451, [-900602]: 51176451047755 }, // before 120cm, before 210cm
   },
