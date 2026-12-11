@@ -180,6 +180,9 @@ historical).
   A payment only counts when MultiSafepay's API says `completed` (webhook
   `/api/multisafepay/webhook/` is HMAC-checked, then the API is asked); then betaald + invoice
   mailed. Unpaid online orders are cancelled after 3 days by the 5-minute cron (stock back).
+  Inbox mails (Xander, Dec 2026, one per order): an online order mails the inbox only once paid ("Betaald",
+  invoice PDF attached, no separate invoice copy) or, if still unpaid after an hour, once "Niet betaald"
+  (`sweepUnpaid`, column `unpaid_mailed_at`); a bank-transfer order mails at once ("wacht op overschrijving").
   Secrets `MSP_API_KEY_TEST` / `MSP_API_KEY_LIVE` (Worker secrets, never in the repo); test or
   live is chosen in the Checkout tab. Checkout refuses orders until the company/bank settings are
   complete. `GET /api/afrekenen/beschikbaar/` says so (`ready`, `online`, `testOnline`): the winkelmandje
