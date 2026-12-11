@@ -23,8 +23,8 @@ import { upsertContact } from "../crm/store";
 import { loadCatalog, variantLabel } from "./catalog";
 import { deliveryQuote, getCheckoutSettings } from "./delivery";
 import { createPayment, getPayment, methodName, mspKey, MspError, validSignature, type MspEnv, type MspMode } from "./msp";
-import { createOrder, getLines, getOrder, round2, VAT_RATE, type NewLine, type OrderRow } from "./orders";
-import { addOrderNote, cancelUnpaid, mailPaymentRequest, markPaid } from "./paid";
+import { createOrder, getLines, getOrder, openInvoice, round2, VAT_RATE, type NewLine, type OrderRow } from "./orders";
+import { addOrderNote, cancelUnpaid, invoicePdfBase64, mailPaymentRequest, markPaid } from "./paid";
 import { makeMailer, type MailEnv } from "./send";
 import { orderReceivedMail, shopInboxMail, type InboxState } from "./mail";
 import { binaryAttachments } from "../mail-attachments";
@@ -268,6 +268,9 @@ async function notifyInbox(env: CheckoutEnv, db: D1Database, order: OrderRow, st
   const inbox = (env.QUOTE_TO || "info@natuurhout.be").split(",").map((s) => s.trim()).filter(Boolean);
   try {
     const mail = shopInboxMail(order, await getLines(db, order.id), state, `https://beheer.natuurhout.be/bestellingen/${order.id}`);
+    // Paid: the invoice comes along, so this is the one mail about the order (no separate invoice copy).
+    const invoice = state.kind === "paid" ? await openInvoice(db, order.id) : null;
+    if (invoice) mail.attachments.push({ disposition: "attachment", filename: `Natuurhout-factuur-${invoice.number}.pdf`, type: "application/pdf", content: invoicePdfBase64(invoice) });
     await env.EMAIL.send({
       from: { name: "Natuurhout webshop", email: "offerte@natuurhout.be" },
       to: inbox,
@@ -361,7 +364,8 @@ export async function place(request: Request, env: CheckoutEnv): Promise<Respons
     return json({ redirect: returnPath(order), number: order.number });
   }
 
-  await notifyInbox(env, db, order, { kind: "online", test: checkout.mspMode === "test" });
+  // No inbox mail yet for an online payment (Xander, Dec 2026: one mail per order): the
+  // order is in the backend as "wacht op betaling"; the inbox hears once it is paid.
   // The customer hears at once too (the invoice follows once paid), with a way back to pay:
   // "&mislukt=1" shows "Opnieuw online betalen / Betalen via overschrijving" unless it is paid by then.
   const mailer = makeMailer(env);
@@ -413,6 +417,7 @@ export async function syncPayment(env: CheckoutEnv, db: D1Database, order: Order
       how: `online via MultiSafepay${method ? `, ${methodName(method)}` : ""}${mode === "test" ? ", TEST" : ""}`,
       sendInvoice: true,
       invoice: mode === "live",
+      inboxCopy: false,
     });
     if (nowPaid) {
       const paidOrder = (await getOrder(db, order.id)) ?? order;

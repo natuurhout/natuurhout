@@ -140,7 +140,7 @@ export function shopInboxMail(order: OrderRow, lines: LineRow[], state: InboxSta
       : `Nieuwe bestelling ${order.number} – ${order.name} – wacht op ${state.kind === "online" ? "online betaling" : "overschrijving"}${test}`;
   const status =
     state.kind === "paid"
-      ? { bg: "#e3f4e8", color: "#1d6b35", title: `Betaald: ${eur(state.amount)}`, body: `Betaald ${state.how}. De klant krijgt de factuur per mail. Deze bestelling mag klaargezet worden.` }
+      ? { bg: "#e3f4e8", color: "#1d6b35", title: `Betaald: ${eur(state.amount)}`, body: `Betaald ${state.how}. De klant kreeg de factuur per mail; ze zit ook in bijlage (niet bij een testbetaling). Deze bestelling mag klaargezet worden.` }
       : state.kind === "online"
         ? {
             bg: "#fbeedd",

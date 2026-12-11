@@ -27,10 +27,17 @@ export async function mailPaymentRequest(db: D1Database, mail: Mailer, order: Or
   await mail(order.email, paymentRequestMail(order, lines, settings, pdf, message));
 }
 
-export async function mailInvoice(db: D1Database, mail: Mailer, order: OrderRow, inv: InvoiceRow, author: string | null) {
+/** The invoice (or credit note) as a base64 PDF. */
+export function invoicePdfBase64(inv: InvoiceRow): string {
   const data = JSON.parse(inv.data) as InvoiceData;
-  const pdf = pdfBase64(invoicePdf(inv.number, inv.type, data));
-  await mail(order.email, invoiceMail(order, inv.number, inv.type, inv.total, data.seller, pdf));
+  return pdfBase64(invoicePdf(inv.number, inv.type, data));
+}
+
+/** `copy: false`: no copy for the inbox (it gets the invoice with its own "Betaald" mail). */
+export async function mailInvoice(db: D1Database, mail: Mailer, order: OrderRow, inv: InvoiceRow, author: string | null, copy = true) {
+  const data = JSON.parse(inv.data) as InvoiceData;
+  const pdf = invoicePdfBase64(inv);
+  await mail(order.email, { ...invoiceMail(order, inv.number, inv.type, inv.total, data.seller, pdf), ...(copy ? {} : { noCopy: true }) });
   await db.prepare("UPDATE invoices SET emailed_at = ? WHERE id = ?").bind(now(), inv.id).run();
   await addOrderNote(db, order, `${inv.type === "factuur" ? "Factuur" : "Creditnota"} ${inv.number} gemaild naar ${order.email}`, author);
 }
@@ -44,7 +51,17 @@ export async function markPaid(
   db: D1Database,
   mail: Mailer | null,
   order: OrderRow,
-  opts: { amount: number; at: string; author: string | null; how: string; sendInvoice: boolean; /** false for test payments: no invoice number used. */ invoice?: boolean },
+  opts: {
+    amount: number;
+    at: string;
+    author: string | null;
+    how: string;
+    sendInvoice: boolean;
+    /** false for test payments: no invoice number used. */
+    invoice?: boolean;
+    /** false: the inbox gets no copy of the customer's invoice mail (online payments: the "Betaald" mail carries it). */
+    inboxCopy?: boolean;
+  },
 ): Promise<boolean> {
   const at = now();
   const done = await db
@@ -69,7 +86,7 @@ export async function markPaid(
   await addOrderNote(db, order, `Factuur ${inv.number} gemaakt (${euro(inv.total)})`, opts.author);
   if (opts.sendInvoice && mail && order.email) {
     try {
-      await mailInvoice(db, mail, paid, inv, opts.author);
+      await mailInvoice(db, mail, paid, inv, opts.author, opts.inboxCopy !== false);
     } catch (error) {
       console.error("Invoice mail failed", order.number, error);
       await addOrderNote(db, order, `Factuur ${inv.number} kon niet gemaild worden; mail ze opnieuw vanuit de bestelling.`, opts.author);
