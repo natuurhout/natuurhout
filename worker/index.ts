@@ -143,6 +143,8 @@ export default {
     );
     // Online orders nobody paid: cancel after a few days so the stock comes back.
     ctx.waitUntil(checkout.sweepAbandoned(env).then((n) => n && console.log("Checkout: cancelled unpaid orders:", n)));
+    // Online orders still unpaid after an hour: one mail to the inbox.
+    ctx.waitUntil(checkout.sweepUnpaid(env).then((n) => n && console.log("Checkout: unpaid orders mailed:", n)).catch((error) => console.error("Unpaid sweep failed", error)));
     // Visitor counts: day totals kept, rows after 90 days and old salts deleted.
     ctx.waitUntil(sweepVisits(env).catch((error) => console.error("Visits sweep failed", error)));
   },

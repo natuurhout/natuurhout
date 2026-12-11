@@ -357,7 +357,7 @@ const MIGRATIONS: string[][] = [
   ],
   // 19, 7 December 2026: hazelaar vlechtscherm 80cm x 150cm (a single piece) sold out: off the website.
   stockCount("hazelaar-vlechtscherm-80cm-hoog-x-150cm-breed", "telling 2026-12-07", { 56874412409163: 0 }, "2026-12-07T12:00:00.000Z"),
-  // 18: Cleft & Field poorten, 8 December 2026: one each of 90 ("1 meter"), 120, 140, 210 and
+  // 20: Cleft & Field poorten, 8 December 2026: one each of 90 ("1 meter"), 120, 140, 210 and
   // 300cm, the rest none (0 = op bestelling, with the next freight).
   stockCount("cleft-field-poorten", "telling 2026-12-08", {
     53738678583627: 1, // 90cm
@@ -371,8 +371,14 @@ const MIGRATIONS: string[][] = [
     52928915505483: 0, // 330cm
     51176451146059: 0, // 360cm
   }, "2026-12-08T00:00:00.000Z"),
-  // 19: Cleft & Field 100cm and 187cm, website-only choices (src/lib/product-copy.ts): one each.
+  // 21: Cleft & Field 100cm and 187cm, website-only choices (src/lib/product-copy.ts): one each.
   stockCount("cleft-field-poorten", "telling 2026-12-08", { [-900601]: 1, [-900602]: 1 }, "2026-12-08T00:00:00.000Z"),
+  // 22, 11 December 2026: one inbox mail for an online order still unpaid after an hour
+  // (sweepUnpaid in worker/shop/checkout.ts). Orders from before this are not mailed.
+  [
+    `ALTER TABLE orders ADD COLUMN unpaid_mailed_at TEXT`,
+    `UPDATE orders SET unpaid_mailed_at = '2026-12-11T00:00:00.000Z' WHERE paid_at IS NULL`,
+  ],
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */

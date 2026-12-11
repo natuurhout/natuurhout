@@ -130,16 +130,27 @@ ${type === "factuur" && !paid ? paymentHtml(s, total, order.ogm) : paid ? `<p st
 export type InboxState =
   | { kind: "transfer" }
   | { kind: "online"; test: boolean }
-  | { kind: "paid"; how: string; amount: number; test: boolean };
+  | { kind: "paid"; how: string; amount: number; test: boolean }
+  /** An online payment still not completed an hour after the order (sweepUnpaid). */
+  | { kind: "unpaid"; status: string | null; test: boolean };
 
 export function shopInboxMail(order: OrderRow, lines: LineRow[], state: InboxState, adminUrl: string): ShopMail {
   const test = state.kind !== "transfer" && state.test ? " [TEST]" : "";
   const subject =
     state.kind === "paid"
       ? `Betaald: bestelling ${order.number} – ${order.name} – klaarzetten${test}`
-      : `Nieuwe bestelling ${order.number} – ${order.name} – wacht op ${state.kind === "online" ? "online betaling" : "overschrijving"}${test}`;
+      : state.kind === "unpaid"
+        ? `Niet betaald: bestelling ${order.number} – ${order.name} – klant contacteren?${test}`
+        : `Nieuwe bestelling ${order.number} – ${order.name} – wacht op ${state.kind === "online" ? "online betaling" : "overschrijving"}${test}`;
   const status =
-    state.kind === "paid"
+    state.kind === "unpaid"
+      ? {
+          bg: "#fdecea",
+          color: "#a3261b",
+          title: "Online betaling niet afgerond",
+          body: `Een uur na de bestelling is de online betaling nog niet gelukt${state.status ? ` (MultiSafepay: ${state.status})` : ""}. De klant kreeg een mail met een link om opnieuw te betalen of via overschrijving. Bel of mail de klant gerust. Betaalt de klant alsnog, dan krijg je de mail "Betaald"; anders wordt de bestelling na 3 dagen vanzelf geannuleerd.`,
+        }
+      : state.kind === "paid"
       ? { bg: "#e3f4e8", color: "#1d6b35", title: `Betaald: ${eur(state.amount)}`, body: `Betaald ${state.how}. De klant kreeg de factuur per mail; ze zit ook in bijlage (niet bij een testbetaling). Deze bestelling mag klaargezet worden.` }
       : state.kind === "online"
         ? {
@@ -161,7 +172,7 @@ export function shopInboxMail(order: OrderRow, lines: LineRow[], state: InboxSta
     escapeHtml(where),
   ].join("<br>");
   const html = layout(
-    state.kind === "paid" ? `Bestelling ${order.number} betaald` : `Nieuwe bestelling ${order.number}`,
+    state.kind === "paid" ? `Bestelling ${order.number} betaald` : state.kind === "unpaid" ? `Bestelling ${order.number} niet betaald` : `Nieuwe bestelling ${order.number}`,
     `<div style="background:${status.bg};border-radius:10px;padding:14px 18px;margin:0 0 18px">
 <p style="margin:0 0 4px;${FONT};font-size:15px;font-weight:700;color:${status.color}">${escapeHtml(status.title)}</p>
 <p style="margin:0;${FONT};font-size:14px;color:#2b2f32">${escapeHtml(status.body)}</p></div>
@@ -174,7 +185,7 @@ ${button(adminUrl, "Open in beheer")}
 <p style="margin:0;${FONT};font-size:13px;color:#6b7076">Antwoorden op deze mail gaat naar de klant.</p>`,
   );
   const text = [
-    `${state.kind === "paid" ? `Bestelling ${order.number} betaald` : `Nieuwe bestelling ${order.number}`}${test}`,
+    `${state.kind === "paid" ? `Bestelling ${order.number} betaald` : state.kind === "unpaid" ? `Bestelling ${order.number} niet betaald` : `Nieuwe bestelling ${order.number}`}${test}`,
     "",
     `${status.title}. ${status.body}`,
     "",

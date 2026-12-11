@@ -584,6 +584,40 @@ export async function webhook(request: Request, env: CheckoutEnv): Promise<Respo
 // ---------------------------------------------------------------- cron
 
 /** Online orders nobody paid within ABANDON_DAYS: one last check, then cancel (stock back). */
+/*
+ * One mail to the inbox for an online order still unpaid an hour after it was
+ * placed (Xander, Dec 2026), so Natuurhout can contact the customer. MultiSafepay
+ * is asked first: a payment that just came in gets the "Betaald" mail instead.
+ */
+const UNPAID_AFTER_MS = 60 * 60_000;
+export async function sweepUnpaid(env: CheckoutEnv): Promise<number> {
+  if (!env.DB) return 0;
+  const db = env.DB;
+  await ensureSchema(db);
+  const cutoff = new Date(Date.now() - UNPAID_AFTER_MS).toISOString();
+  const { results } = await db
+    .prepare(
+      "SELECT * FROM orders WHERE payment_method = 'online' AND status = 'bevestigd' AND paid_at IS NULL AND unpaid_mailed_at IS NULL AND confirmed_at < ? LIMIT 20",
+    )
+    .bind(cutoff)
+    .all<OrderRow>();
+  let mailed = 0;
+  for (const o of results) {
+    try {
+      const fresh = o.psp_order_id ? await syncPayment(env, db, o) : o;
+      if (fresh.paid_at || fresh.status !== "bevestigd") continue;
+      const claimed = await db.prepare("UPDATE orders SET unpaid_mailed_at = ? WHERE id = ? AND unpaid_mailed_at IS NULL").bind(now(), o.id).run();
+      if (!claimed.meta.changes) continue;
+      await notifyInbox(env, db, fresh, { kind: "unpaid", status: fresh.psp_status ?? null, test: fresh.psp_mode === "test" });
+      await addOrderNote(db, fresh, "Nog niet betaald na een uur: mail naar de inbox gestuurd.", null);
+      mailed++;
+    } catch (error) {
+      console.error("Unpaid check failed for", o.number, error);
+    }
+  }
+  return mailed;
+}
+
 export async function sweepAbandoned(env: CheckoutEnv): Promise<number> {
   if (!env.DB) return 0;
   const db = env.DB;
