@@ -28,7 +28,7 @@ import { addOrderNote, cancelUnpaid, invoicePdfBase64, mailPaymentRequest, markP
 import { makeMailer, type MailEnv } from "./send";
 import { orderReceivedMail, shopInboxMail, type InboxState } from "./mail";
 import { binaryAttachments } from "../mail-attachments";
-import type { DeliveryEstimate } from "../../src/lib/quote-email";
+import type { DeliveryEstimate, PostcodeDelivery } from "../../src/lib/quote-email";
 import { backorder, overLimit } from "../../src/lib/order-limits";
 import { volumeUnits } from "../../src/lib/volume-pricing";
 import { isSinglePiece } from "../../src/lib/catalog";
@@ -185,6 +185,24 @@ export async function estimateDelivery(db: D1Database, items: { id: number; qty:
   if (!p.lines.length || !p.delivery) return null;
   const d = p.delivery;
   return { ok: d.ok, price: d.price, label: d.label, km: d.km, reason: d.reason, atMinimum: p.atMinimum };
+}
+
+/**
+ * Delivery to a postcode for a request without priced products (worker/offerte.ts):
+ * the band price as if the order reaches the minimum for that distance, for the
+ * inbox only. null for an unknown postcode.
+ */
+export async function deliveryByPostcode(db: D1Database, postcode: string, city: string): Promise<PostcodeDelivery | null> {
+  const pc = postcode.replace(/\s/g, "");
+  if (!/^\d{4}$/.test(pc)) return null;
+  await ensureSchema(db);
+  const settings = await getCheckoutSettings(db);
+  const q = deliveryQuote(settings, pc, city, { subtotal: 0, lines: [] });
+  if (!q.ok && q.km === undefined) return null; // unknown postcode
+  const label = q.place ? `${pc} ${q.place}` : pc;
+  if (q.ok) return { label, km: q.km, price: q.price, minimum: q.minimum, reason: "" };
+  if (q.atMinimum !== undefined) return { label, km: q.km ?? null, price: q.atMinimum, minimum: q.minimum ?? null, reason: "" };
+  return { label, km: q.km ?? null, price: null, minimum: null, reason: q.reason };
 }
 
 // ---------------------------------------------------------------- place the order

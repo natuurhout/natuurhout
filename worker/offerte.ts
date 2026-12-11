@@ -25,8 +25,8 @@
  * customer's mail program.
  */
 
-import { confirmationMail, deliveryText, internalMail, parsePhotos, parseQuote, type Mail } from "../src/lib/quote-email";
-import { estimateDelivery } from "./shop/checkout";
+import { confirmationMail, deliveryText, internalMail, parsePhotos, parseQuote, postcodeDeliveryText, type Mail } from "../src/lib/quote-email";
+import { deliveryByPostcode, estimateDelivery } from "./shop/checkout";
 import { saveSubmission, setMailStatus, type MailStatus } from "./crm/store";
 import { placeWebsiteOrder, setOrderMailStatus } from "./shop/place";
 import { binaryAttachments } from "./mail-attachments";
@@ -107,6 +107,16 @@ export async function POST(request: Request, env: OfferteEnv) {
     }
   }
 
+  // Delivery asked but nothing priced (the offerte page, a question): what delivery to
+  // this postcode costs, for the inbox and the CRM only. Best effort.
+  if (env.DB && quote.kind !== "bestelling" && quote.delivery && !quote.deliveryEstimate) {
+    try {
+      quote.deliveryByPostcode = await deliveryByPostcode(env.DB, quote.postcode, quote.city);
+    } catch (error) {
+      console.error("Delivery by postcode for quote failed", error);
+    }
+  }
+
   // Into the CRM first, so the request is on record whatever the mail does.
   let requestId: number | null = null;
   let orderId: number | null = null;
@@ -119,7 +129,9 @@ export async function POST(request: Request, env: OfferteEnv) {
         quote.total = placed.order.total;
         quote.text = `Bestelling ${placed.order.number}\n\n${quote.text}`;
       } else {
-        requestId = await saveSubmission(env.DB, quote, photos.length);
+        // The CRM keeps the postcode delivery price too (the customer's own mail does not get it).
+        const forCrm = quote.deliveryByPostcode && !quote.deliveryEstimate ? { ...quote, text: `${quote.text}\n\n${postcodeDeliveryText(quote.deliveryByPostcode)}` } : quote;
+        requestId = await saveSubmission(env.DB, forCrm, photos.length);
       }
     } catch (error) {
       console.error("CRM: request not saved", error);

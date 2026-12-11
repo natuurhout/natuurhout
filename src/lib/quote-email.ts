@@ -38,7 +38,32 @@ export type Quote = {
    * the server only, never taken from the browser.
    */
   deliveryEstimate?: DeliveryEstimate | null;
+  /**
+   * A request with delivery but nothing priced (the offerte page, a question):
+   * what delivery to this postcode costs with the Checkout settings, for
+   * Natuurhout only (the customer did not see it). Set on the server only.
+   */
+  deliveryByPostcode?: PostcodeDelivery | null;
 };
+
+export type PostcodeDelivery = {
+  /** "2980 Zoersel" */
+  label: string;
+  km: number | null;
+  /** null: no delivery there (reason says why). */
+  price: number | null;
+  /** Minimum order value for this distance, if any. */
+  minimum: number | null;
+  reason: string;
+};
+
+/** One line for the plain text and the CRM. */
+export function postcodeDeliveryText(d: PostcodeDelivery): string {
+  const where = `${d.label}${d.km !== null ? ` (± ${Math.round(d.km)} km)` : ""}`;
+  return d.price === null
+    ? `Levering naar ${where}: ${d.reason}`
+    : `Levering naar ${where}: ${d.price === 0 ? "gratis" : euro(d.price)}${d.minimum ? ` (vanaf een bestelling van ${euro(d.minimum)})` : ""}. Op basis van de postcode; de klant zag deze prijs niet.`;
+}
 
 export type DeliveryEstimate = {
   ok: boolean;
@@ -235,7 +260,18 @@ function deliveryBlock(q: Quote, inbox: boolean): string {
   if (!q.delivery) return "";
   const d = q.deliveryEstimate;
   if (!d) {
-    return inbox ? `<p style="margin:14px 0 0;${FONT};font-size:13px;color:${C.soft}">Levering gevraagd: bepaal de kosten op basis van postcode ${escapeHtml(q.postcode)}.</p>` : "";
+    if (!inbox) return "";
+    const p = q.deliveryByPostcode;
+    if (!p) return `<p style="margin:14px 0 0;${FONT};font-size:13px;color:${C.soft}">Levering gevraagd: bepaal de kosten op basis van postcode ${escapeHtml(q.postcode)}.</p>`;
+    const at = `${escapeHtml(p.label)}${p.km !== null ? ` <span style="color:${C.soft}">(± ${Math.round(p.km)} km)</span>` : ""}`;
+    const cellStyle = `${FONT};font-size:14px;color:${C.ink}`;
+    const note =
+      p.price === null
+        ? escapeHtml(p.reason)
+        : `Op basis van de postcode, met de instellingen van Checkout${p.minimum ? `, vanaf een bestelling van ${euro(p.minimum)}` : ""}. De klant zag deze prijs niet: de aanvraag had geen producten met prijs.`;
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:10px">
+<tr><td style="padding:10px 12px 10px 0;border-top:1px solid ${C.line};${cellStyle}">Levering naar ${at}<br><span style="font-size:12px;color:${C.soft}">${note}</span></td>
+<td style="padding:10px 0;border-top:1px solid ${C.line};${cellStyle};font-weight:600;text-align:right;white-space:nowrap;vertical-align:top">${p.price === null ? "niet mogelijk" : p.price === 0 ? "gratis" : euro(p.price)}</td></tr></table>`;
   }
   const where = `${escapeHtml(d.label)}${d.km !== null ? ` <span style="color:${C.soft}">(± ${Math.round(d.km)} km)</span>` : ""}`;
   const cell = `${FONT};font-size:14px;color:${C.ink}`;
@@ -270,7 +306,7 @@ function frame(inner: string): string {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid ${C.line};border-radius:6px">
 <tr><td style="padding:16px 28px;background:#ffffff;border-bottom:3px solid ${C.accent};border-radius:6px 6px 0 0">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="vertical-align:middle">${img(logoImage, "Natuurhout — scherpe prijzen kastanjehout")}</td>
+<td style="vertical-align:middle">${img(logoImage, "Natuurhout — scherpe prijzen tuinafsluitingen")}</td>
 <td align="right" style="vertical-align:middle">${img(mascotImage, "")}</td>
 </tr></table></td></tr>
 <tr><td style="padding:28px">${inner}</td></tr>
@@ -319,7 +355,8 @@ ${remarksBlock(q)}`;
       : q.kind === "vraag"
         ? `Offerteaanvraag – ${who(q)}`
         : `Offerteaanvraag afsluiting – ${who(q)}`;
-  return { subject, html: frame(inner), text: q.text, attachments: [...inlineAttachments(), ...photos] };
+  const text = !q.deliveryEstimate && q.deliveryByPostcode ? `${q.text}\n\n${postcodeDeliveryText(q.deliveryByPostcode)}` : q.text;
+  return { subject, html: frame(inner), text, attachments: [...inlineAttachments(), ...photos] };
 }
 
 export function confirmationMail(q: Quote): Mail {
