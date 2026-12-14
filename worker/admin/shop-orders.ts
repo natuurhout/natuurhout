@@ -533,6 +533,10 @@ ${
 }</div>
 ${fulfilActions.length ? html`<div class="actions" style="justify-content:flex-end;margin-top:12px">${fulfilActions}</div>` : ""}</section>`;
 
+  // How it was paid, for the invoice ("Betaald via …").
+  const viaSelect = (selected: string) =>
+    html`<label>Betaald via<select name="via">${PAID_VIA.map((v) => html`<option ${v === selected ? raw("selected") : ""}>${v}</option>`)}</select></label>`;
+
   // Payment card: the money, and the next payment step.
   let payStep: Safe | string = "";
   if (missing.length && (status === "nieuw" || status === "bevestigd"))
@@ -544,9 +548,9 @@ ${fulfilActions.length ? html`<div class="actions" style="justify-content:flex-e
   else if (status === "bevestigd" && order.payment_method === "online")
     payStep = html`<div class="sec"><p class="muted small" style="margin:0 0 8px">De klant betaalt online; zodra MultiSafepay de betaling bevestigt, wordt de bestelling automatisch betaald gezet en de factuur gemaild. Onbetaald na 3 dagen: automatisch geannuleerd.</p>
 <div class="actions" style="justify-content:flex-end"><form method="post" action="${post}">${hidden("psp-sync")}<button class="btn ghost">Status bij MultiSafepay opvragen</button></form></div>
-<details style="margin-top:8px"><summary class="small">Toch handmatig als betaald markeren</summary><form method="post" action="${post}" style="margin-top:8px">${hidden("paid")}<div class="fields"><label>Ontvangen bedrag<input name="amount" inputmode="decimal" value="${String(order.total).replace(".", ",")}"></label><label>Datum<input name="date" type="date" value="${todayBE()}"></label></div>${mailCheck("mail", "Factuur maken en mailen")}<button>Betaling ontvangen</button></form></details></div>`;
+<details style="margin-top:8px"><summary class="small">Toch handmatig als betaald markeren</summary><form method="post" action="${post}" style="margin-top:8px">${hidden("paid")}<div class="fields"><label>Ontvangen bedrag<input name="amount" inputmode="decimal" value="${String(order.total).replace(".", ",")}"></label><label>Datum<input name="date" type="date" value="${todayBE()}"></label>${viaSelect("Bancontact")}</div>${mailCheck("mail", "Factuur maken en mailen")}<button>Betaling ontvangen</button></form></details></div>`;
   else if (status === "bevestigd")
-    payStep = html`<form method="post" action="${post}" class="sec">${hidden("paid")}<div class="fields"><label>Ontvangen bedrag<input name="amount" inputmode="decimal" value="${String(order.total).replace(".", ",")}"></label><label>Datum<input name="date" type="date" value="${todayBE()}"></label></div>${mailCheck(
+    payStep = html`<form method="post" action="${post}" class="sec">${hidden("paid")}<div class="fields"><label>Ontvangen bedrag<input name="amount" inputmode="decimal" value="${String(order.total).replace(".", ",")}"></label><label>Datum<input name="date" type="date" value="${todayBE()}"></label>${viaSelect("Overschrijving")}</div>${mailCheck(
       "mail",
       "Factuur maken en mailen",
     )}<div class="actions" style="justify-content:flex-end;margin-top:10px"><button>Betaling ontvangen</button></div></form>`;
@@ -690,6 +694,8 @@ async function mailInvoice(ctx: Ctx, order: OrderRow, inv: InvoiceRow) {
 }
 
 const paidAmount = (order: OrderRow) => order.paid_amount ?? order.total;
+/** Choices for "Betaald via" when a payment is marked by hand. */
+const PAID_VIA = ["Overschrijving", "Bancontact", "Payconiq", "Kaart", "Contant", "Andere"];
 const canRefundOnline = (order: OrderRow) => order.payment_method === "online" && order.psp_status === "completed" && Boolean(order.psp_order_id);
 
 /** Refund the whole paid amount through MultiSafepay, back the way the customer paid. */
@@ -718,6 +724,7 @@ async function sendCancelMail(ctx: Ctx, order: OrderRow, cancelled: boolean, ref
 
 /** How the customer paid, for "Betaald door klant": online with the method MultiSafepay reports, else by transfer. */
 function paidHow(order: OrderRow): string {
+  if (order.paid_via) return `via ${order.paid_via}`;
   if (order.payment_method === "online" && order.psp_status === "completed") return `online${order.psp_method ? ` (${methodName(order.psp_method)})` : ""}`;
   return "overschrijving";
 }
@@ -813,8 +820,10 @@ export async function orderPost(ctx: Ctx, id: number, form: FormData): Promise<R
       const amount = parseMoney(field(form, "amount", 30));
       if (Number.isNaN(amount) || amount < 0) throw new HttpError(400, "Ongeldig bedrag.");
       const date = /^\d{4}-\d{2}-\d{2}$/.test(field(form, "date")) ? `${field(form, "date")}T12:00:00.000Z` : at;
-      await setStatus("betaald", ", paid_at = ?, paid_amount = ?", date, round2(amount));
-      const paidOrder = { ...order, status: "betaald", paid_at: date, paid_amount: amount };
+      const via = PAID_VIA.includes(field(form, "via", 40)) ? field(form, "via", 40) : null;
+      await setStatus("betaald", ", paid_at = ?, paid_amount = ?, paid_via = ?", date, round2(amount), via);
+      if (via) await orderNote(ctx, order, `Betaald via ${via}`);
+      const paidOrder = { ...order, status: "betaald", paid_at: date, paid_amount: amount, paid_via: via };
       if (!(await openInvoice(ctx.db, id))) {
         try {
           await makeInvoice(ctx, paidOrder, wantsMail);

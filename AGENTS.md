@@ -183,6 +183,8 @@ historical).
   Inbox mails (Xander, Dec 2026, one per order): an online order mails the inbox only once paid ("Betaald",
   invoice PDF attached, no separate invoice copy) or, if still unpaid after an hour, once "Niet betaald"
   (`sweepUnpaid`, column `unpaid_mailed_at`); a bank-transfer order mails at once ("wacht op overschrijving").
+  How it was paid (`orders.paid_via`: the MultiSafepay method such as "Bancontact", or chosen when a payment is
+  marked by hand) is on the invoice PDF ("Betaald via … op …") and in the invoice mail (`paidVia` in `worker/shop/orders.ts`).
   Secrets `MSP_API_KEY_TEST` / `MSP_API_KEY_LIVE` (Worker secrets, never in the repo); test or
   live is chosen in the Checkout tab. Checkout refuses orders until the company/bank settings are
   complete. `GET /api/afrekenen/beschikbaar/` says so (`ready`, `online`, `testOnline`): the winkelmandje

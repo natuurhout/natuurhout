@@ -280,8 +280,11 @@ export function invoicePdf(number: string, type: "factuur" | "creditnota", data:
   totalsBlock(d, data.totals, type === "factuur" ? "Totaal incl. btw" : "Te crediteren incl. btw");
   if (type === "factuur") {
     if (data.paid) {
-      d.rect(M, d.y + 4, 150, 26, [0.88, 0.95, 0.9]);
-      d.text(M + 12, d.y + 21, "Betaald, bedankt!", { size: 11, bold: true, color: [0.09, 0.4, 0.2] });
+      // "Betaald via Bancontact op 14 december 2026, bedankt!" (older invoices: without the how and when).
+      const how = [data.paidVia ? `via ${data.paidVia}` : "", data.paidAt ? `op ${day(data.paidAt)}` : ""].filter(Boolean).join(" ");
+      const label = how ? `Betaald ${how}, bedankt!` : "Betaald, bedankt!";
+      d.rect(M, d.y + 4, Math.max(150, 24 + label.length * 6.1), 26, [0.88, 0.95, 0.9]);
+      d.text(M + 12, d.y + 21, label, { size: 11, bold: true, color: [0.09, 0.4, 0.2] });
       d.y += 44;
     } else paymentBox(d, s, data.totals.total, data.order.ogm, data.due);
   }

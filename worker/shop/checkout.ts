@@ -436,6 +436,7 @@ export async function syncPayment(env: CheckoutEnv, db: D1Database, order: Order
       sendInvoice: true,
       invoice: mode === "live",
       inboxCopy: false,
+      via: methodName(method) || "Online betaling",
     });
     if (nowPaid) {
       const paidOrder = (await getOrder(db, order.id)) ?? order;

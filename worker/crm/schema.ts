@@ -379,6 +379,9 @@ const MIGRATIONS: string[][] = [
     `ALTER TABLE orders ADD COLUMN unpaid_mailed_at TEXT`,
     `UPDATE orders SET unpaid_mailed_at = '2026-12-11T00:00:00.000Z' WHERE paid_at IS NULL`,
   ],
+  // 23, 14 December 2026: how an order was paid ("Bancontact", "Overschrijving", "Contant" …),
+  // shown on the invoice and in its mail (Xander).
+  [`ALTER TABLE orders ADD COLUMN paid_via TEXT`],
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */

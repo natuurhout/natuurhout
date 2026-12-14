@@ -10,7 +10,7 @@
 
 import { escapeHtml, type MailAttachment } from "../../src/lib/quote-email";
 import { logoImage } from "../../src/lib/email-assets";
-import type { LineRow, OrderRow } from "./orders";
+import { paidVia, type LineRow, type OrderRow } from "./orders";
 import { formatIban, type ShopSettings } from "./settings";
 import { ADDRESS, PHONE } from "../../src/lib/contact";
 import { HOURS_TEXT } from "../../src/lib/opening-hours";
@@ -110,10 +110,12 @@ export function invoiceMail(order: OrderRow, number: string, type: "factuur" | "
   const hi = firstName(order.name) ? `Beste ${firstName(order.name)},` : "Beste klant,";
   const what = type === "factuur" ? `de factuur ${number}` : `de creditnota ${number}`;
   const paid = type === "factuur" && order.paid_at;
+  const via = paid ? paidVia(order) : null;
+  const paidLine = via ? `Deze factuur is betaald via ${via}, bedankt!` : "Deze factuur is betaald, bedankt!";
   const body = `<p style="margin:0 0 12px">${escapeHtml(hi)}</p><p style="margin:0 0 12px">In bijlage vindt u ${escapeHtml(what)} voor bestelling ${escapeHtml(order.number)} (${eur(Math.abs(total))}).</p>
-${type === "factuur" && !paid ? paymentHtml(s, total, order.ogm) : paid ? `<p style="margin:0 0 12px">Deze factuur is betaald, bedankt!</p>` : ""}
+${type === "factuur" && !paid ? paymentHtml(s, total, order.ogm) : paid ? `<p style="margin:0 0 12px">${escapeHtml(paidLine)}</p>` : ""}
 <p style="margin:0">Met vriendelijke groeten,<br>${escapeHtml(s.company)}</p>`;
-  const text = [hi, "", `In bijlage vindt u ${what} voor bestelling ${order.number} (${eur(Math.abs(total))}).`, paid ? "Deze factuur is betaald, bedankt!" : "", "", "Met vriendelijke groeten,", s.company].join("\n");
+  const text = [hi, "", `In bijlage vindt u ${what} voor bestelling ${order.number} (${eur(Math.abs(total))}).`, paid ? paidLine : "", "", "Met vriendelijke groeten,", s.company].join("\n");
   return {
     subject: `${type === "factuur" ? "Factuur" : "Creditnota"} ${number} – Natuurhout`,
     html: layout(type === "factuur" ? `Factuur ${number}` : `Creditnota ${number}`, body),

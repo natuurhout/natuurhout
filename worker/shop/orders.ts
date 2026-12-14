@@ -15,6 +15,7 @@ import { now } from "../crm/schema";
 import type { LiveProduct, LiveVariant } from "./catalog";
 import { stockSource, variantLabel } from "./catalog";
 import type { ShopSettings } from "./settings";
+import { methodName } from "./msp";
 
 export const ORDER_STATUSES = [
   ["nieuw", "Nieuw"],
@@ -40,6 +41,8 @@ export type OrderRow = {
   status: string;
   paid_at: string | null;
   paid_amount: number | null;
+  /** How it was paid, as the customer reads it: "Bancontact", "Overschrijving" … (null: not recorded). */
+  paid_via?: string | null;
   name: string;
   email: string;
   phone: string;
@@ -308,8 +311,20 @@ export type InvoiceData = {
   date: string;
   due: string | null;
   paid: boolean;
+  /** How it was paid ("Bancontact", "Overschrijving" …), on a paid invoice. */
+  paidVia?: string | null;
+  /** When it was paid (ISO). */
+  paidAt?: string | null;
   creditOf?: string;
 };
+
+/** How an order was paid, as the customer reads it; for orders paid before 14 Dec 2026 derived from the payment method. */
+export function paidVia(order: Pick<OrderRow, "paid_via" | "payment_method" | "psp_method">): string | null {
+  if (order.paid_via) return order.paid_via;
+  if (order.payment_method === "online") return methodName(order.psp_method) || "Online betaling";
+  if (order.payment_method === "overschrijving") return "Overschrijving";
+  return null;
+}
 
 /** Issues the next invoice (or credit note) number of the year: gapless, never reused. */
 export async function issueInvoice(
@@ -344,6 +359,7 @@ export async function issueInvoice(
     date,
     due: type === "factuur" && !order.paid_at ? addDays(date, Number(seller.paymentDays) || 8) : null,
     paid: type === "factuur" && Boolean(order.paid_at),
+    ...(type === "factuur" && order.paid_at ? { paidVia: paidVia(order), paidAt: order.paid_at } : {}),
     creditOf: credit?.number,
   };
   const row = await db

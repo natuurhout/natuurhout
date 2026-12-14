@@ -61,15 +61,17 @@ export async function markPaid(
     invoice?: boolean;
     /** false: the inbox gets no copy of the customer's invoice mail (online payments: the "Betaald" mail carries it). */
     inboxCopy?: boolean;
+    /** How it was paid, for the invoice: "Bancontact", "Overschrijving" … */
+    via?: string | null;
   },
 ): Promise<boolean> {
   const at = now();
   const done = await db
-    .prepare("UPDATE orders SET status = 'betaald', paid_at = ?, paid_amount = ?, updated_at = ? WHERE id = ? AND paid_at IS NULL AND status IN ('nieuw', 'bevestigd')")
-    .bind(opts.at, round2(opts.amount), at, order.id)
+    .prepare("UPDATE orders SET status = 'betaald', paid_at = ?, paid_amount = ?, paid_via = ?, updated_at = ? WHERE id = ? AND paid_at IS NULL AND status IN ('nieuw', 'bevestigd')")
+    .bind(opts.at, round2(opts.amount), opts.via ?? null, at, order.id)
     .run();
   if (!done.meta.changes) return false;
-  const paid: OrderRow = { ...order, status: "betaald", paid_at: opts.at, paid_amount: round2(opts.amount) };
+  const paid: OrderRow = { ...order, status: "betaald", paid_at: opts.at, paid_amount: round2(opts.amount), paid_via: opts.via ?? null };
   await addOrderNote(db, order, `Betaling ontvangen: ${euro(opts.amount)} (${opts.how})`, opts.author);
   if (opts.invoice === false) {
     await addOrderNote(db, order, "Testbetaling: geen factuur gemaakt (de factuurnummering blijft onaangeroerd).", opts.author);
