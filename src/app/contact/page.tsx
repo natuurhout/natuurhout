@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/WhatsApp";
 import { ADDRESS, EMAIL, MOBILE, PHONE, WHATSAPP } from "@/lib/contact";
 import { getLegacyPageByPath } from "@/lib/legacy";
 import { HOURS_TEXT } from "@/lib/opening-hours";
+import { HolidayHours } from "@/components/Holiday";
 
 /*
  * Contact page, rebuilt (handbuilt-routes.json, Xander, Nov 2026): the
@@ -153,7 +154,9 @@ export default function ContactPage() {
             </div>
           </div>
 
-          <div className="rounded-card border border-line bg-white p-5">
+          <HolidayHours />
+
+          <div id="openingsuren" className="scroll-mt-28 rounded-card border border-line bg-white p-5">
             <p className="flex items-center gap-2 font-display text-lg font-bold">
               <Clock aria-hidden className="h-5 w-5 text-accent" /> Openingsuren
             </p>

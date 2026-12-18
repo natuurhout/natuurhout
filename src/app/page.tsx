@@ -16,7 +16,7 @@ import { CALCULATOR_HEKWERK_PHOTO, CALCULATOR_VLECHTSCHERM_PHOTO } from "@/lib/e
 import { categories } from "@/lib/categories";
 import { SALE } from "@/lib/promotions";
 import { ADDRESS, EMAIL, MOBILE, PHONE } from "@/lib/contact";
-import { HOURS } from "@/lib/opening-hours";
+import { HOURS, SPECIAL_DAYS } from "@/lib/opening-hours";
 import { siteUrl } from "@/lib/site";
 import { getLegacyPageByPath } from "@/lib/legacy";
 
@@ -83,6 +83,14 @@ const localBusiness = {
   openingHoursSpecification: HOURS.flatMap((hours, day) =>
     hours ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: DAY_CODES[day], opens: hhmm(hours.open), closes: hhmm(hours.close) }] : [],
   ),
+  // Holidays (src/lib/opening-hours.ts SPECIAL_DAYS); a closed day is 00:00 – 00:00 (schema.org).
+  specialOpeningHoursSpecification: Object.entries(SPECIAL_DAYS).map(([date, hours]) => ({
+    "@type": "OpeningHoursSpecification",
+    validFrom: date,
+    validThrough: date,
+    opens: hours ? hhmm(hours.open) : "00:00",
+    closes: hours ? hhmm(hours.close) : "00:00",
+  })),
   knowsAbout: [
     "kastanje hekwerk", "robinia hekwerk", "hazelaar hekwerk", "houten tuinpoorten", "kastanje palen",
     "robinia palen", "hazelaar vlechtschermen", "moestuinbakken", "Post & Rail", "schapengaas",

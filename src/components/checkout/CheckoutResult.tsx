@@ -23,6 +23,7 @@ import { clearCart } from "@/lib/cart";
 import { formatPrice, getProduct } from "@/lib/catalog";
 import { ADDRESS, EMAIL, PHONE, WHATSAPP } from "@/lib/contact";
 import { HOURS_TEXT } from "@/lib/opening-hours";
+import { HolidayHours } from "@/components/Holiday";
 import { trackPurchase } from "@/lib/tracking";
 
 /*
@@ -241,6 +242,7 @@ function Where({ s }: { s: Status }) {
             </div>
           ))}
         </dl>
+        <HolidayHours className="mt-3 p-4" />
         <a
           href={ADDRESS.maps}
           target="_blank"

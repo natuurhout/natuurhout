@@ -47,6 +47,10 @@ metadata, images, or configuration. Heed deprecation notices.
   snapshot and the shop copy (the audit applies it too); the check mark ✓ stays. Approved new title/description/h1 of a
   rebuilt `/project/…` page come from `migration/handbuilt-routes.json`
   (`approvedSeo()` in `src/lib/legacy.ts`).
+- Opening hours and holiday closures: `src/lib/opening-hours.ts` (`HOURS`, exceptions per date in
+  `SPECIAL_DAYS`, the notice in `HOLIDAY_NOTICE` with its own period). The header status follows the
+  exceptions; the strip above the header and the block on /contact/ (`src/components/Holiday.tsx`) render
+  only in the browser during the period, so they appear and disappear without a build.
 - Legal pages (algemene voorwaarden, gebruiksvoorwaarden, privacyverklaring, cookiebeleid,
   verzoek toegang tot data) are hand-built since Nov 2026 (`src/components/LegalPage.tsx`,
   `src/app/<slug>/page.tsx`): keep them in step with the site (processors, cookies in
