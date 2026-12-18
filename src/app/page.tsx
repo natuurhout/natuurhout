@@ -9,6 +9,7 @@ import JsonLd from "@/components/JsonLd";
 import { RealisatiesFeature } from "@/components/Realisaties";
 import { newRealisaties } from "@/lib/realisaties";
 import { DealHeroBox } from "@/components/Deal";
+import { HolidayHeroBox } from "@/components/Holiday";
 import { PLACES, withPageMeta } from "@/components/LandingParts";
 import ProductSlider from "@/components/ProductSlider";
 import { formatPrice, getProduct, isListed, pricePerMeterFrom, products, type Product } from "@/lib/catalog";
@@ -390,6 +391,7 @@ export default function HomePage() {
             </div>
             {/* A running deal (src/lib/deals.ts), only while it runs. */}
             <DealHeroBox />
+            <HolidayHeroBox />
           </div>
 
           {/* Calculator shortcut; the waving mascot stands on its top edge. */}
