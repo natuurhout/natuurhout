@@ -87,8 +87,43 @@ const aalst = (name: string, alt: string, landscape = false): ProjectPhoto => ({
   height: landscape ? 1200 : 1600,
 });
 
+const wachtebeke = (name: string, alt: string, landscape = false): ProjectPhoto => ({
+  src: `/fotos/realisaties/wachtebeke-maatwerkpoort-${name}.jpg`,
+  alt,
+  width: landscape ? 1600 : 1200,
+  height: landscape ? 1200 : 1600,
+});
+
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "wachtebeke-dubbele-maatwerkpoort-eiken-palen",
+    title: "Project Wachtebeke – Dubbele kastanje premium maatwerkpoort op eiken palen",
+    summary: "Een dubbele kastanje premium maatwerkpoort van 120 cm hoog, op maat gemaakt om de bestaande poorten te vervangen en bevestigd aan eiken palen, in Wachtebeke.",
+    description: [
+      "In Wachtebeke vervingen we de bestaande poorten door een dubbele kastanje premium maatwerkpoort van 120 cm hoog. De poort is op maat gemaakt, zodat ze precies in de bestaande doorgang past en aansluit op het hekwerk ernaast.",
+      "De twee vleugels hangen aan stevige eiken palen, met zware verzinkte scharnieren en een grondgrendel om de ene vleugel vast te zetten. Eik is hard en duurzaam en draagt het gewicht van een brede dubbele poort zonder problemen.",
+      "Kastanje en eik vergrijzen allebei mooi met de jaren, zonder behandeling.",
+    ],
+    products: [
+      { href: "/project/maatwerk-poorten/", label: "Kastanje premium maatwerkpoorten" },
+      { href: "/project/eiken-palen/", label: "Eiken palen" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      wachtebeke("01-vooraanzicht", "Dubbele kastanje premium maatwerkpoort van 120 cm hoog op eiken palen in Wachtebeke", true),
+      wachtebeke("02-scharnieren", "De poort met zware verzinkte scharnieren, schoren en een grondgrendel", true),
+      wachtebeke("03-overzicht", "De dubbele maatwerkpoort tussen het bestaande hekwerk, met de akker erachter", true),
+      wachtebeke("04-open", "Beide vleugels van de maatwerkpoort open, tussen de eiken palen", true),
+      wachtebeke("05-wei", "De gesloten poort gezien van aan de wei, met de Natuurhout-bestelbus", true),
+      wachtebeke("06-schuin", "Kastanje maatwerkpoort schuin gezien, aan de eiken paal"),
+      wachtebeke("07-eiken-paal", "Eiken paal en kastanje latten van de maatwerkpoort"),
+      wachtebeke("08-latten", "Detail van de gekloofde kastanje latten met gepunte kop"),
+      wachtebeke("09-vleugel", "Een vleugel van de maatwerkpoort aan zijn eiken paal"),
+      wachtebeke("10-enkele-poort", "Kastanje poort op eiken palen bij de schuur"),
+      wachtebeke("11-enkele-poort-achter", "Dezelfde kastanje poort bij de schuur, van de andere kant"),
+    ],
+  },
   {
     slug: "aalst-kastanje-hekwerk-dubbele-poort",
     title: "Project Aalst – Kastanje hekwerk & dubbele premium poort",
@@ -317,6 +352,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-destelbergen/",
   ],
   "maatwerk-poort": [
+    "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/",
     "/realisaties/mariakerke-kastanje-hekwerk-maatwerk-poortjes/",
     "/realisaties/overmere-maatwerk-poorten-hekwerk/",
     "/project/project-sint-niklaas-maatwerk-poort-rasterwerk-1-80m/",
@@ -344,7 +380,7 @@ const PROJECTS: Record<Kind, string[]> = {
   robinia: ["/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
   lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
-  eiken: ["/realisaties/overmere-maatwerk-poorten-hekwerk/"],
+  eiken: ["/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
   halfrond: ["/realisaties/menen-kastanje-poort-hekwerk/"],
 };
 
