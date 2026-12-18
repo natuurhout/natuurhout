@@ -41,8 +41,6 @@ const KASTANJE_PALEN: ExtraPhoto[] = [
   // In use (Xander: palen with hekwerk on them): "Hekwerk 150cm" from Drive and the Ninove project (src/lib/realisaties.ts).
   { src: "/fotos/kastanje-palen-met-hekwerk.jpg", alt: "Ronde kastanje paal met kastanje hekwerk van 1,50 meter eraan vastgemaakt", caption: "Kastanje paal met hekwerk" },
   { src: "/fotos/kastanje-palen-gepunt-opslag.jpg", alt: "Gepunte kastanje palen gestapeld in de opslag", caption: "Gepunte kastanje palen in de opslag" },
-  { src: "/fotos/realisaties/ninove-kastanje-hekwerk-06-plaatsing.jpg", alt: "Kastanje hekwerk wordt aan een kastanje paal vastgemaakt, project Ninove", caption: "Hekwerk aan de palen vastmaken (Ninove)" },
-  { src: "/fotos/kastanje-palen-punten-dichtbij.jpg", alt: "De punten van kastanje palen van dichtbij", caption: "De punten van dichtbij" },
   { src: "/fotos/realisaties/ninove-kastanje-hekwerk-07-palen-uitzetten.jpg", alt: "Kastanje palen uitgezet in het gras voor een nieuw hekwerk, project Ninove", caption: "Palen uitgezet voor de plaatsing (Ninove)" },
 ];
 
