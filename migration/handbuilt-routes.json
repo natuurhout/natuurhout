@@ -138,7 +138,7 @@
     {
       "pathname": "/project/kastanjepalen/",
       "approvedBy": "Xander",
-      "reason": "Product page ('Producten & Prijzen' menu) moved into the shop's product layout on Xander's request: small photo beside the webshop's orderable price list, the page's own text sorted into tabs (Omschrijving, Prijstabel, Kenmerken, Pluspunten, Tips, Foto's), 'Vaak samen gekocht' below. All snapshot copy, photos and links stay on the page.",
+      "reason": "Product page ('Producten & Prijzen' menu) moved into the shop's product layout on Xander's request: small photo beside the webshop's orderable price list, the page's own text sorted into tabs (Omschrijving, Prijstabel, Kenmerken, Pluspunten, Tips, Foto's), 'Vaak samen gekocht' below. All snapshot copy, photos and links stay on the page. Dec 2026 (Xander): old WordPress photos off the gallery, the typo 'Postaverbescherming' corrected, the 'Vraag een offerte' block rewritten for online ordering and the gsm number written as elsewhere (TEXT_FIXES in src/lib/legacy-product.ts; old wording in removedContent).",
       "preserveContent": true,
       "pricesFromShop": true,
       "pricesApprovedBy": "Xander",
@@ -149,7 +149,10 @@
         "/wp-content/uploads/2016/01/4-3.jpg",
         "/wp-content/uploads/2016/01/a3173a38-5939-4d36-b0c1-b093bcaed3bb.jpg",
         "/wp-content/uploads/2016/01/901799_752360984796607_487253914146542605_o.jpg",
-        "/wp-content/uploads/2016/01/Kastanje-palen.webp"
+        "/wp-content/uploads/2016/01/Kastanje-palen.webp",
+        "De kastanje palen die u bij ons kan kopen voor uw grond in Vlaanderen zijn leverbaar in verschillende lengtes en diameters. Onze kastanje palen zijn geschild en rond. U kan ze gebruiken voor het plaatsen van rasterwerken, maar ze kunnen ook dienen als raster- en boompalen of aan speeltoestellen, pergola’s of andere tuinaccessoires bevestigd worden. De kastanje palen die u bij ons kan kopen voor uw tuin in Vlaanderen, zijn gepunt aan de één zijde en ontschorst. Door de punt kunnen de palen makkelijker in de grond worden geplaatst. Voor een extra lange levensduur kan u kastanje palen nemen met een Postaverbescherming. Hoe dikker de paal, hoe langer deze meegaat.",
+        "Vraag een offerte aan als u interesse heeft",
+        "Als u interesse heeft in het kopen van kastanje palen voor uw grond in Vlaanderen, dan kan u makkelijk een offerte aanvragen via onze website. Krijgt u graag nog wat extra informatie over onze kastanje palen of over onze andere producten, zoals onze natuurlijke omheiningen? Contacteer ons dan via het e-mailadres info@natuurhout.be, via het gsm-nummer 04 737 409 26, via het contactformulier op onze contactpagina of via het telefoonnummer 052 55 88 58. Bekijk zeker ook eens ons aanbod aan tuinproducten, zoals onze plantenbakken of moestuinbakken."
       ],
       "droppedLinks": {
         "/wp-content/uploads/2016/01/bg-palen.jpg": "Old WordPress photo removed from the gallery on Xander's request, Dec 2026 (Natuurhout's own photos from Drive replace them).",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PoleGuide } from "@/components/PoleGuide";
 import { ArrowLeft, ArrowRight, Calculator, Phone } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
 import { DealProductLine } from "@/components/Deal";
@@ -84,7 +85,16 @@ export default function LegacyProductPage({ page, info }: { page: LegacyPage; in
           heading={info.heading}
           lead={lead}
           fullLead={Boolean(lariks)}
-          intro={lariks ? <LariksPriceLine product={lariks} /> : <DealProductLine handles={info.products.map((p) => p.handle)} />}
+          intro={
+            lariks ? (
+              <LariksPriceLine product={lariks} />
+            ) : (
+              <>
+                <DealProductLine handles={info.products.map((p) => p.handle)} />
+                {page.pathname === "/project/kastanjepalen/" && <PoleGuide />}
+              </>
+            )
+          }
           images={info.photos}
           products={info.products}
         >

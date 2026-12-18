@@ -125,6 +125,9 @@ function legacyClassify(title: string, html: string): LegacyTab {
 const LEADS: Record<string, string> = {
   "/project/rasterwerk-kastanjehout/":
     "Kastanje hekwerk, ook Frans hekwerk of schapenhek genoemd, is de klassieke natuurlijke tuinafsluiting: gekloofde kastanjelatten met dubbel gegalvaniseerd draad, onbehandeld en 15 tot 25 jaar duurzaam. Op voorraad in Zele van 60 tot 180 cm hoog, met levering in heel België.",
+  // Xander, Dec 2026: what the palen are, up front (all of it is in the page's own text and price list).
+  "/project/kastanjepalen/":
+    "Ronde, ontschorste kastanje palen met een punt, van 1 tot 3 meter lang en ø 6 tot 12 cm. Voor kastanje hekwerk, vlechtschermen, weideafsluitingen en poorten. Op voorraad in Zele, ook met postsaver, met levering in heel België.",
   "/project/hazelaarrasterwerk/":
     "Hazelaar hekwerk is de budgetvriendelijke natuurlijke tuinafsluiting: met de hand gevlochten, onbehandeld en zo’n 10 jaar duurzaam. Op voorraad in Zele in hoogtes van 60 tot 150 cm, met levering in heel België.",
 };
@@ -150,6 +153,16 @@ const ABOUT: Record<string, string> = {
 const TEXT_FIXES: Record<string, [RegExp, string][]> = {
   "/project/lariks-schaal-delen-2/": [[/(Lengtes verkrijgbaar in\s*<strong>(?:&nbsp;|\u00a0|\s)*)3, 4 en 5 meter/, "$12, 3, 4 en 5 meter"]],
   // Xander, 25 Nov 2026: posts and rails are always peeled now, in the price (no surcharge).
+  // Xander, Dec 2026: online ordering instead of "vraag een offerte", the gsm number written as elsewhere, and a typo.
+  "/project/kastanjepalen/": [
+    [/een Postaverbescherming/, "een postsaver-bescherming"],
+    [/<h3>Vraag een offerte aan als u interesse heeft<\/h3>/, "<h3>Online bestellen of een offerte aanvragen</h3>"],
+    [
+      /Als u interesse heeft in het kopen van kastanje palen voor uw grond in Vlaanderen, dan kan u makkelijk een offerte aanvragen via onze website\./,
+      "Kies hierboven in de prijslijst de lengte, de diameter en het aantal, en bestel meteen online: betalen kan met Bancontact, kaart of overschrijving. Meer dan 300 palen of iets op maat? Vraag dan een offerte aan.",
+    ],
+    [/(<a href="tel:0032473740926">)04 737 409 26(<\/a>)/, "$10473 74 09 26$2"],
+  ],
   "/project/post-rail-2/": [[/Peeled \(ontschorst\): (?:€|&#x20ac;|&euro;)1,50 extra per Post en Rail/i, "Alle posts en rails worden automatisch ontschorst geleverd: dat zit in de prijs."]],
 };
 
