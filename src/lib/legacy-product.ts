@@ -66,6 +66,8 @@ const REMOVED_PHOTOS: Record<string, string[]> = {
     "/wp-content/uploads/2016/01/4-3.jpg",
     "/wp-content/uploads/2016/01/a3173a38-5939-4d36-b0c1-b093bcaed3bb.jpg",
     "/wp-content/uploads/2016/01/901799_752360984796607_487253914146542605_o.jpg",
+    // and the close-up with the green dots, so only the three new photos remain.
+    "/wp-content/uploads/2016/01/Kastanje-palen.webp",
   ],
 };
 
@@ -73,8 +75,6 @@ const REMOVED_PHOTOS: Record<string, string[]> = {
 const LEAD_PHOTOS: Record<string, string> = {
   // 28 Nov 2026: the woven hazelaar screen in the sun.
   "/project/hazelaarvlechtschermen/": "/wp-content/uploads/2016/01/Hazelaar-vlechtscherm-scaled.webp",
-  // Dec 2026: the close-up stays first; the new photos from Drive follow it.
-  "/project/kastanjepalen/": "/wp-content/uploads/2016/01/Kastanje-palen.webp",
 };
 
 /** Marks where a replaced WordPress price table stood. */
