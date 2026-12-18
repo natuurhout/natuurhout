@@ -59,6 +59,14 @@ const REMOVED_PHOTOS: Record<string, string[]> = {
   "/project/hazelaarvlechtschermen/": ["/fotos/web/promotie-vlechtscherm.jpg", "/wp-content/uploads/2016/01/Promotie-vlechtscherm.jpg"],
   // Xander, 25 Nov 2026: the photo with the yellow circles (hang- en sluitwerk) off the gallery.
   "/project/franse-poorten/": ["/wp-content/uploads/2020/10/PC230104.jpg"],
+  // Xander, Dec 2026: the old WordPress photos off the gallery; Natuurhout's own photos from Drive stay.
+  "/project/kastanjepalen/": [
+    "/wp-content/uploads/2016/01/bg-palen.jpg",
+    "/wp-content/uploads/2016/01/bg-palen2.jpg",
+    "/wp-content/uploads/2016/01/4-3.jpg",
+    "/wp-content/uploads/2016/01/a3173a38-5939-4d36-b0c1-b093bcaed3bb.jpg",
+    "/wp-content/uploads/2016/01/901799_752360984796607_487253914146542605_o.jpg",
+  ],
 };
 
 /** The photo that opens the gallery (Xander), when it is not the snapshot's first. */

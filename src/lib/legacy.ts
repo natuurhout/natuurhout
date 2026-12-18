@@ -56,6 +56,8 @@ const SITE = "https://www.natuurhout.be";
 // Photos taken off a page (REMOVED_PHOTOS in src/lib/legacy-product.ts) are not its schema image either.
 const SCHEMA_IMAGE_SWAP: Record<string, string> = {
   "/wp-content/uploads/2016/01/Promotie-vlechtscherm.jpg": "/wp-content/uploads/2016/01/Hazelaar-vlechtscherm-scaled.webp",
+  // Dec 2026: the old garden photo left /project/kastanjepalen/; its close-up of the palen stands in.
+  "/wp-content/uploads/2016/01/901799_752360984796607_487253914146542605_o.jpg": "/wp-content/uploads/2016/01/Kastanje-palen.webp",
 };
 const schemaPath = (original: string, path = SCHEMA_IMAGE_SWAP[original] ?? original) => (/^\/wp-content\/uploads\/.+\.(jpe?g|png|webp)$/i.test(path) ? imageLoader({ src: path, width: 1080 }) : path);
 
