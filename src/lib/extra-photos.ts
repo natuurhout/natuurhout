@@ -35,6 +35,13 @@ const ROBINIA_HEKWERK: ExtraPhoto[] = [
   { src: "/fotos/robinia-hekwerk-4.jpg", alt: "Robinia hekwerk in een tuin naast een woning", caption: "Robinia hekwerk in de tuin" },
 ];
 
+// From "Foto's Natuurhout / Palen" on Drive (Dec 2025), chosen for /project/kastanjepalen/ (Xander, Dec 2026).
+const KASTANJE_PALEN: ExtraPhoto[] = [
+  { src: "/fotos/kastanje-palen-paletten.jpg", alt: "Paletten kastanje palen op voorraad bij Natuurhout in Zele, in de zon", caption: "Kastanje palen op voorraad" },
+  { src: "/fotos/kastanje-palen-gepunt-opslag.jpg", alt: "Gepunte kastanje palen gestapeld in de opslag", caption: "Gepunte kastanje palen in de opslag" },
+  { src: "/fotos/kastanje-palen-punten-dichtbij.jpg", alt: "De punten van kastanje palen van dichtbij", caption: "De punten van dichtbij" },
+];
+
 const POST_RAIL: ExtraPhoto[] = [
   { src: "/fotos/post-rail.jpg", alt: "Kastanje Post & Rail rond een paddock, met eiken palen en gekloven liggers", caption: "Post & Rail rond een paddock" },
   { src: "/fotos/post-rail-pony.jpg", alt: "Pony achter een Post & Rail afsluiting met gekloven kastanje liggers in eiken palen", caption: "Post & Rail van dichtbij" },
@@ -68,6 +75,7 @@ export const PAGE_EXTRA_PHOTOS: Record<string, ExtraPhoto[]> = {
   "/project/hazelaar-vlechtscherm-hasseltre/": VLECHTSCHERM_HALVE_LATTEN,
   "/project/robinia-rasterwerk/": ROBINIA_HEKWERK,
   "/project/post-rail-2/": POST_RAIL,
+  "/project/kastanjepalen/": KASTANJE_PALEN,
 };
 
 /** Thumbnail on product cards (shop, sliders), instead of the first webshop photo. */
