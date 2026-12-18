@@ -31,7 +31,7 @@ export function HolidayBanner() {
     >
       <CalendarDays aria-hidden className="mr-1.5 inline h-4 w-4 -translate-y-px text-accent-bright" />
       <strong>{HOLIDAY_NOTICE.title}</strong> {HOLIDAY_NOTICE.short}:{" "}
-      <span className="hidden md:inline">wo 23/12 en wo 30/12 open tot 12:00, gesloten 24–26/12 en 31/12–3/1.</span>{" "}
+      <span className="hidden md:inline">do 24/12 en wo 30/12 open tot 12:00, gesloten 25–26/12 en 31/12–3/1.</span>{" "}
       <span className="whitespace-nowrap underline decoration-white/40 underline-offset-2">Bekijk de uren</span>
       <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" />
     </Link>
@@ -73,7 +73,7 @@ export function HolidayHeroBox() {
         </span>
         <span className="mt-1.5 block font-display text-2xl font-bold leading-snug">{HOLIDAY_NOTICE.title}</span>
         <span className="mt-1 block text-sm leading-6 text-white/80">
-          Wo 23 en wo 30 december open tot 12:00. Gesloten van 24 t.e.m. 26 december en van 31 december t.e.m. 3 januari. Vanaf maandag 4
+          Do 24 en wo 30 december open tot 12:00. Gesloten op 25 en 26 december en van 31 december t.e.m. 3 januari. Vanaf maandag 4
           januari weer gewoon open.
         </span>
       </span>

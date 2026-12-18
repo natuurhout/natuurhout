@@ -26,12 +26,11 @@ type Hours = { open: number; close: number } | null;
 
 /**
  * Days with other hours than usual, by date in Brussels; null = closed.
- * Christmas and New Year 2026 (Xander, 18 Dec 2026): open until noon on 23 and 30 December,
- * closed 24-26 December and 31 December to 3 January, normal again from Monday 4 January.
+ * Christmas and New Year 2026 (Xander, 18 Dec 2026; 23 December normal after all): open until noon
+ * on 24 and 30 December, closed 25-26 December and 31 December to 3 January, normal again from Monday 4 January.
  */
 export const SPECIAL_DAYS: Record<string, Hours> = {
-  "2026-12-23": { open: 9 * 60, close: 12 * 60 },
-  "2026-12-24": null,
+  "2026-12-24": { open: 9 * 60, close: 12 * 60 },
   "2026-12-25": null,
   "2026-12-26": null,
   "2026-12-30": { open: 9 * 60, close: 12 * 60 },
@@ -52,8 +51,8 @@ export const HOLIDAY_NOTICE = {
   /** The strip: short enough for a phone. */
   short: "Aangepaste openingsuren rond Kerst en Nieuwjaar",
   rows: [
-    { days: "Woensdag 23 december", hours: "09:00 – 12:00" },
-    { days: "Donderdag 24 t.e.m. zaterdag 26 december", hours: "Gesloten" },
+    { days: "Donderdag 24 december", hours: "09:00 – 12:00" },
+    { days: "Vrijdag 25 en zaterdag 26 december", hours: "Gesloten" },
     { days: "Maandag 28 en dinsdag 29 december", hours: "09:00 – 18:00" },
     { days: "Woensdag 30 december", hours: "09:00 – 12:00" },
     { days: "Donderdag 31 december t.e.m. zondag 3 januari", hours: "Gesloten" },
