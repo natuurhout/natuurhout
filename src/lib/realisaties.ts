@@ -98,11 +98,12 @@ const wachtebeke = (name: string, alt: string, landscape = false): ProjectPhoto 
 export const NEW_PROJECTS: NewProject[] = [
   {
     slug: "wachtebeke-dubbele-maatwerkpoort-eiken-palen",
-    title: "Project Wachtebeke – Dubbele kastanje premium maatwerkpoort op eiken palen",
-    summary: "Een dubbele kastanje premium maatwerkpoort van 120 cm hoog, op maat gemaakt om de bestaande poorten te vervangen en bevestigd aan eiken palen, in Wachtebeke.",
+    title: "Project Wachtebeke – Kastanje premium maatwerkpoorten op eiken palen",
+    summary: "Kastanje premium maatwerkpoorten van 120 cm hoog, een dubbele en een enkele, op maat gemaakt om de bestaande poorten te vervangen en bevestigd aan eiken palen, in Wachtebeke.",
     description: [
-      "In Wachtebeke vervingen we de bestaande poorten door een dubbele kastanje premium maatwerkpoort van 120 cm hoog. De poort is op maat gemaakt, zodat ze precies in de bestaande doorgang past en aansluit op het hekwerk ernaast.",
-      "De twee vleugels hangen aan stevige eiken palen, met zware verzinkte scharnieren en een grondgrendel om de ene vleugel vast te zetten. Eik is hard en duurzaam en draagt het gewicht van een brede dubbele poort zonder problemen.",
+      "In Wachtebeke vervingen we de bestaande poorten door kastanje premium maatwerkpoorten van 120 cm hoog: een dubbele poort aan de wei en een enkele poort bij de schuur. Beide poorten zijn op maat gemaakt, zodat ze precies in de bestaande doorgang passen en aansluiten op het hekwerk ernaast.",
+      "Bij een dubbele poort werken we altijd met een vaste poort en een looppoort. De vaste poort zetten we vast met een grondgrendel, de looppoort is de vleugel die u dagelijks opent. Zo blijft de vaste poort altijd goed staan en heeft de looppoort een stevig punt om tegen te sluiten. Dat geeft de hele poort extra stevigheid.",
+      "Alle vleugels hangen aan stevige eiken palen, met zware verzinkte scharnieren. Eik is hard en duurzaam en draagt het gewicht van een brede poort zonder problemen.",
       "Kastanje en eik vergrijzen allebei mooi met de jaren, zonder behandeling.",
     ],
     products: [
@@ -112,7 +113,7 @@ export const NEW_PROJECTS: NewProject[] = [
     ],
     photos: [
       wachtebeke("01-vooraanzicht", "Dubbele kastanje premium maatwerkpoort van 120 cm hoog op eiken palen in Wachtebeke", true),
-      wachtebeke("02-scharnieren", "De poort met zware verzinkte scharnieren, schoren en een grondgrendel", true),
+      wachtebeke("02-scharnieren", "De dubbele poort met zware verzinkte scharnieren en een grondgrendel op de vaste poort", true),
       wachtebeke("03-overzicht", "De dubbele maatwerkpoort tussen het bestaande hekwerk, met de akker erachter", true),
       wachtebeke("04-open", "Beide vleugels van de maatwerkpoort open, tussen de eiken palen", true),
       wachtebeke("05-wei", "De gesloten poort gezien van aan de wei, met de Natuurhout-bestelbus", true),
@@ -120,8 +121,8 @@ export const NEW_PROJECTS: NewProject[] = [
       wachtebeke("07-eiken-paal", "Eiken paal en kastanje latten van de maatwerkpoort"),
       wachtebeke("08-latten", "Detail van de gekloofde kastanje latten met gepunte kop"),
       wachtebeke("09-vleugel", "Een vleugel van de maatwerkpoort aan zijn eiken paal"),
-      wachtebeke("10-enkele-poort", "Kastanje poort op eiken palen bij de schuur"),
-      wachtebeke("11-enkele-poort-achter", "Dezelfde kastanje poort bij de schuur, van de andere kant"),
+      wachtebeke("10-enkele-poort", "Enkele kastanje premium maatwerkpoort op eiken palen bij de schuur"),
+      wachtebeke("11-enkele-poort-achter", "De enkele maatwerkpoort bij de schuur, van de andere kant"),
     ],
   },
   {
