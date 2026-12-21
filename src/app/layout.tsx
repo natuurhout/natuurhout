@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import localFont from "next/font/local";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -65,6 +66,7 @@ export const metadata: Metadata = {
       "Als specialist in natuurhout bieden wij tuinproducten aan in verschillende kwaliteitsvolle houtsoorten. Bekijk ons assortiment en vraag uw offerte aan!",
     locale: "nl_BE",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     // STAGING PROTECTION: the live WordPress site still owns the domain.

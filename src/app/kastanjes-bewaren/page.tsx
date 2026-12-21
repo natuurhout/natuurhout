@@ -6,7 +6,7 @@ import JsonLd from "@/components/JsonLd";
 import { prose } from "@/components/LegalPage";
 import { approvedSeo, getLegacyPageByPath } from "@/lib/legacy";
 import { breadcrumbStructuredData } from "@/lib/seo";
-import { siteUrl } from "@/lib/site";
+import { DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site";
 
 /*
  * "Kastanjes bewaren", rewritten by Natuurhout on 25 Nov 2026
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   title: { absolute: seo.approvedTitle ?? "Kastanjes bewaren: zo blijven ze lang lekker | Natuurhout" },
   description: DESCRIPTION,
   alternates: { canonical: `${siteUrl}${PATH}` },
-  openGraph: { title: HEADING, description: DESCRIPTION, url: `${siteUrl}${PATH}`, locale: "nl_BE", type: "article", publishedTime: PUBLISHED, modifiedTime: UPDATED },
+  openGraph: { title: HEADING, description: DESCRIPTION, url: `${siteUrl}${PATH}`, locale: "nl_BE", type: "article", publishedTime: PUBLISHED, modifiedTime: UPDATED, images: [DEFAULT_OG_IMAGE] },
 };
 
 export default function KastanjesBewarenPage() {

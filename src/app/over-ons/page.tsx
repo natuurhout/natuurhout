@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Calculator, Phone } from "lucide-react";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: page?.canonical },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: page?.canonical, locale: "nl_BE", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: page?.canonical, locale: "nl_BE", type: "website", images: [DEFAULT_OG_IMAGE] },
 };
 
 const tilePhoto = (href: string) => categories.find((tile) => tile.href === href)?.src;

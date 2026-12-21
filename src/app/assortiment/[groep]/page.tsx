@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${group.title} | Natuurhout`,
     description: group.intro,
     alternates: { canonical },
-    openGraph: { title: `${group.title} | Natuurhout`, description: group.intro, url: canonical, locale: "nl_BE", type: "website" },
+    openGraph: { title: `${group.title} | Natuurhout`, description: group.intro, url: canonical, locale: "nl_BE", type: "website", images: [DEFAULT_OG_IMAGE] },
   };
 }
 
