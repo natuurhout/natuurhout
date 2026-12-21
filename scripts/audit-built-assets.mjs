@@ -20,7 +20,8 @@ const referenced = new Set();
 const hotlinks = [];
 for (const file of htmlFiles) {
   // WebP copies (src/lib/image-loader.ts) name their original: /_img/w<width><original>.webp.
-  const html = fs.readFileSync(file, "utf8");
+  // The RSC payload is split over <script> chunks, sometimes mid-path: join the chunks first.
+  const html = fs.readFileSync(file, "utf8").replace(/"\]\)<\/script><script>self\.__next_f\.push\(\[1,"/g, "");
   for (const match of html.matchAll(/https:\/\/(?:www\.)?natuurhout\.be\/wp-content\/uploads\/[^\s"'<>)]+/gi)) {
     hotlinks.push(`${path.relative(outputDir, file)}: ${match[0]}`);
   }

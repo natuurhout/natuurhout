@@ -88,6 +88,10 @@ function withSecurityHeaders(response: Response): Response {
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=()",
   );
+  // Browsers only ever use HTTPS for the site (no includeSubDomains: mail and other hosts are not ours to promise).
+  guarded.headers.set("Strict-Transport-Security", "max-age=31536000");
+  // No script allow-list (GTM, Meta Pixel, MultiSafepay would need one): only what cannot break the site.
+  guarded.headers.set("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests");
   return guarded;
 }
 
