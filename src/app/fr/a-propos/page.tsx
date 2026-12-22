@@ -204,7 +204,7 @@ export default function FrenchAbout() {
       <div className="mt-16 flex flex-col items-start gap-5 rounded-card bg-brand-dark p-8 text-white sm:flex-row sm:items-center sm:justify-between lg:mt-20">
         <p className="font-display text-xl font-semibold sm:text-2xl">Curieux de savoir ce que nous pouvons faire pour vous&nbsp;?</p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/fr/boutique/" className="inline-flex items-center gap-2 rounded-sm border border-white/45 px-5 py-3 text-sm font-bold hover:bg-white hover:text-brand-dark">
+          <Link href="/fr/produits/" className="inline-flex items-center gap-2 rounded-sm border border-white/45 px-5 py-3 text-sm font-bold hover:bg-white hover:text-brand-dark">
             Voir nos produits
           </Link>
           <Link href="/fr/contact/" className="inline-flex items-center gap-2 rounded-sm bg-accent-deep px-5 py-3 text-sm font-bold hover:bg-[#9a520d]">

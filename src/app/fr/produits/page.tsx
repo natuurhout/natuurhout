@@ -6,14 +6,14 @@ import ShopCatalogue from "@/components/ShopCatalogue";
 import { ADDRESS, EMAIL } from "@/lib/contact";
 import { siteUrl } from "@/lib/site";
 
-const TITLE = "Boutique\u00a0: clôtures, portillons et piquets en bois | Natuurhout";
+const TITLE = "Nos produits\u00a0: clôtures, portillons et piquets en bois | Natuurhout";
 const DESCRIPTION = "Toute la gamme Natuurhout avec les prix\u00a0: ganivelles, portillons, piquets, panneaux tressés et matériel de pose, livrés dans toute la Belgique.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: `${siteUrl}/fr/boutique/` },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: `${siteUrl}/fr/boutique/`, locale: "fr_BE", type: "website" },
+  alternates: { canonical: `${siteUrl}/fr/produits/` },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: `${siteUrl}/fr/produits/`, locale: "fr_BE", type: "website" },
 };
 
 const link = "font-semibold text-accent-deep underline underline-offset-2 hover:text-ink";
@@ -49,7 +49,7 @@ const FAQS: FaqItem[] = [
 export default function FrenchShop() {
   return (
     <div className="w-full px-4 py-12 sm:px-6 lg:px-10">
-      <SectionHeading as="h1" kicker="Gamme">Boutique</SectionHeading>
+      <SectionHeading as="h1" kicker="Gamme">Nos produits</SectionHeading>
       <p className="mt-4 max-w-2xl leading-relaxed text-ink/70">
         Tous nos produits et prix (TVA comprise) en un aperçu. Choisissez une catégorie pour aller aux produits. Une question ou besoin d’un conseil&nbsp;?
         Écrivez-nous à <a href={EMAIL.href} className={link}>{EMAIL.label}</a> ou via la <Link href="/fr/contact/" className={link}>page de contact</Link>.

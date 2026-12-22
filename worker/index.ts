@@ -175,7 +175,7 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
   const piece = /^\/shop\/([\w-]+)\/?$/.exec(path)?.[1];
   if (piece && SOLD_OUT_PIECES.has(piece)) return new Response(null, { status: 302, headers: { Location: "/shop/" } });
   if ([...SOLD_OUT_PIECES].some((handle) => path.replace(/\/$/, "") === `/fr/produit/${FR_PRODUCTS[handle]?.slug ?? handle}`))
-    return new Response(null, { status: 302, headers: { Location: "/fr/boutique/" } });
+    return new Response(null, { status: 302, headers: { Location: "/fr/produits/" } });
 
   for (const { pattern, names, destination } of await compile()) {
     const match = pattern.exec(path);

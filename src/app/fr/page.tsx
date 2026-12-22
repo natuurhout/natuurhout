@@ -16,8 +16,8 @@ import { siteUrl } from "@/lib/site";
 
 /*
  * French homepage: the products, order and prices of the Dutch one
- * (src/lib/home.ts), its texts in French. Not here: the customer projects and
- * the articles, which are not translated, and the Dutch deal box.
+ * (src/lib/home.ts), its texts in French. Not here: the customer projects,
+ * which are not translated, and the Dutch deal box.
  */
 const TITLE = "Ganivelles, clôtures et portillons en bois | Natuurhout";
 const DESCRIPTION =
@@ -156,7 +156,7 @@ export default function FrenchHome() {
             et bacs potagers. Livraison dans toute la Belgique.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/fr/boutique/" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep">
+            <Link href="/fr/produits/" className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep">
               Voir clôtures &amp; portillons <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href={href("/offerte-aanvragen/")} className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10">
@@ -241,7 +241,7 @@ export default function FrenchHome() {
         </section>
 
         <section className="pt-16">
-          <Kicker>Boutique en ligne</Kicker>
+          <Kicker>Nos produits</Kicker>
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight">Livrable directement de notre stock</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-ink/70">
             Toute notre gamme. Les prix sont TVA comprise&nbsp;; vous commandez directement via la liste de prix sur chaque page de produit.
@@ -286,7 +286,7 @@ export default function FrenchHome() {
                 durée de vie plus longue. Pour plus d’intimité, il y a les{" "}
                 <Link href={href("/assortiment/vlechtschermen/")} className={inline}>panneaux tressés en noisetier</Link>. Pour les chevaux et le bétail, il y a
                 la clôture <Link href={href("/shop/post-rail-omheining/")} className={inline}>Post &amp; Rail</Link> en châtaignier, et le{" "}
-                <Link href="/fr/boutique/#gaas" className={inline}>grillage à moutons</Link> pour les petits animaux.
+                <Link href="/fr/produits/#gaas" className={inline}>grillage à moutons</Link> pour les petits animaux.
               </p>
             </div>
 
@@ -325,8 +325,8 @@ export default function FrenchHome() {
             <Link href={href("/calculator/")} className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-deep">
               Vers le calculateur <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/fr/boutique/" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10">
-              Vers la boutique <ArrowRight className="h-4 w-4" />
+            <Link href="/fr/produits/" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10">
+              Voir nos produits <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

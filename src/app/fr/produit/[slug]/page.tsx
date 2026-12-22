@@ -5,7 +5,7 @@ import JsonLd from "@/components/JsonLd";
 import ProductDetail from "@/components/ProductDetail";
 import { BoughtTogether, ProductInfo, productInfoTabs } from "@/components/ProductInfo";
 import { products, type Product } from "@/lib/catalog";
-import { localHref, productHref, productTitle, translate } from "@/lib/i18n";
+import { productHref, productTitle, translate, withFrenchLinks } from "@/lib/i18n";
 import { FR_PRODUCT_TEXTS } from "@/lib/i18n/product-texts";
 import { boughtTogether, includedIn, pairedWith, productFacts, productSections } from "@/lib/product-info";
 import { breadcrumbStructuredData, productDescription, productNode } from "@/lib/seo";
@@ -60,9 +60,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-/** The links in the French texts carry the Dutch address. */
-const withFrenchLinks = (html = "") => html.replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${localHref("fr", href)}"`);
-
 const fenceKinds = /hekwerk|rasterwerk|poort|palen|paal|postsaver|gaas|post-rail/;
 
 export default async function FrenchProductPage(props: Props) {
@@ -84,12 +81,12 @@ export default async function FrenchProductPage(props: Props) {
   return (
     <div className="mx-auto w-full max-w-[80rem] px-4 py-8 sm:px-6 lg:px-10">
       <JsonLd data={{ "@context": "https://schema.org", ...productNode(inFrench(product), siteUrl + path) }} />
-      <JsonLd data={breadcrumbStructuredData([{ name: "Accueil", path: "/fr/" }, { name: "Boutique", path: "/fr/boutique/" }, { name: title, path }])} />
+      <JsonLd data={breadcrumbStructuredData([{ name: "Accueil", path: "/fr/" }, { name: "Nos produits", path: "/fr/produits/" }, { name: title, path }])} />
       <nav className="text-sm text-ink/60" aria-label="Fil d’Ariane">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li><Link href="/fr/" className="hover:text-accent">Accueil</Link></li>
           <li aria-hidden>›</li>
-          <li><Link href="/fr/boutique/" className="hover:text-accent">Boutique</Link></li>
+          <li><Link href="/fr/produits/" className="hover:text-accent">Nos produits</Link></li>
           <li aria-hidden>›</li>
           <li className="font-medium text-ink">{title}</li>
         </ol>

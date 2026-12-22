@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { SKETCH_LABELS, TIPS_FR, tipHref } from "../../src/lib/artikels/fr.ts";
+import { HEKWERK_PLAATSEN } from "../../src/lib/artikels/kastanje-hekwerk-plaatsen.ts";
 import { FR } from "../../src/lib/i18n/fr.ts";
 import { FR_PRODUCT_TEXTS } from "../../src/lib/i18n/product-texts.ts";
 import { FR_PRODUCTS } from "../../src/lib/i18n/products.ts";
@@ -25,12 +27,23 @@ test("menu and holiday strip are translated", () => {
 });
 
 test("every French address has a page", () => {
-  const products = new Set(Object.values(FR_PRODUCTS).map((p) => `/fr/produit/${p.slug}/`));
+  const listed = new Set([...Object.values(FR_PRODUCTS).map((p) => `/fr/produit/${p.slug}/`), ...TIPS_FR.map(tipHref)]);
   for (const path of Object.values(FR_ROUTES).map((route) => route.split("#")[0])) {
-    if (products.has(path)) continue;
+    if (listed.has(path)) continue;
     assert.match(path, /^\/fr\/(.+\/)?$/);
     assert.ok(existsSync(`src/app${path}page.tsx`), path);
   }
+});
+
+test("the French tips are linked from their Dutch address and their drawings are translated", () => {
+  for (const tip of TIPS_FR) {
+    assert.equal(FR_ROUTES[tip.nl], tipHref(tip));
+    assert.ok(existsSync(`public${tip.image.src}`), tip.image.src);
+    for (const photo of tip.photos ?? []) assert.ok(existsSync(`public${photo.src}`), photo.src);
+  }
+  const labels = [...HEKWERK_PLAATSEN.matchAll(/aria-label="([^"]*)"|>([^<>]+)<\/text>/g)].map((m) => m[1] ?? m[2]);
+  assert.deepEqual(labels.filter((label) => !/^\d$/.test(label) && !(label in SKETCH_LABELS)), []);
+  assert.equal(TIPS_FR[0].html.match(/\[\[\d\]\]/g)?.length, HEKWERK_PLAATSEN.match(/<svg/g)?.length);
 });
 
 test("every product has a French name, address and text, and its choices are translated", () => {

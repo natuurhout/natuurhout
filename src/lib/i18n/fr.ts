@@ -43,7 +43,7 @@ export const FR = {
   "Niets gevonden voor": "Aucun résultat pour",
   "Bel ons of stuur een WhatsApp, we helpen u graag verder.": "Envoyez-nous un e-mail, nous vous aiderons volontiers.",
   Productgroep: "Groupe de produits",
-  Webshop: "Boutique en ligne",
+  Webshop: "Nos produits",
   Pagina: "Page",
   Info: "Info",
   Realisatie: "Réalisation",
@@ -98,7 +98,7 @@ export const FR = {
   // Footer
   "Specialist in kastanjehout: afsluitingen, poorten, palen en tuinschermen uit Zele.":
     "Spécialiste du bois de châtaignier à Zele\u00a0: clôtures, portillons, piquets et panneaux de jardin.",
-  "Naar de shop": "Vers la boutique",
+  "Naar de shop": "Voir nos produits",
   "Volg ons": "Suivez-nous",
   "Adolf Van Der Moerenstraat 39 9240 Zele - België": "Adolf Van Der Moerenstraat 39 9240 Zele - Belgique",
   "Tel:": "Tél.\u00a0:",

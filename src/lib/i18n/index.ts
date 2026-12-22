@@ -40,3 +40,6 @@ export const productHref = (lang: Lang, handle: string) => (lang === "fr" ? prod
 /** A product's name; a promo card has a title of its own (in fr.ts). */
 export const productTitle = (lang: Lang, product: { handle: string; title: string }): string =>
   lang === "fr" ? ((FR as Record<string, string>)[product.title] ?? FR_PRODUCTS[product.handle]?.title ?? product.title) : product.title;
+
+/** The links in the French texts carry the Dutch address. */
+export const withFrenchLinks = (html = "") => html.replace(/href="(\/[^"]*)"/g, (_, href: string) => `href="${localHref("fr", href)}"`);

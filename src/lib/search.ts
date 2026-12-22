@@ -5,6 +5,7 @@ import { isPermanentlyNoindexLegacyPath, legacyPages } from "@/lib/legacy";
 import { groupHref, pageLinks, productMenu, QUOTE_HREF } from "@/lib/navigation";
 import { NEW_PROJECTS, newProjectHref } from "@/lib/realisaties";
 import { ARTIKELS, artikelCard, artikelHref } from "@/lib/artikels";
+import { TIPS_FR } from "@/lib/artikels/fr";
 import { localHref, productHref, productTitle, translate, translator, type Lang } from "@/lib/i18n";
 
 export type SearchKind = "Productgroep" | "Webshop" | "Pagina" | "Info" | "Realisatie";
@@ -99,8 +100,11 @@ function build(lang: Lang): SearchItem[] {
       price: product.priceFrom ? `${t("vanaf")} ${formatPrice(product.priceFrom)}` : undefined,
     });
   }
-  // Articles, projects and the WordPress pages are not translated.
-  if (lang === "fr") return items;
+  // Projects and the other WordPress pages are not translated.
+  if (lang === "fr") {
+    for (const tip of TIPS_FR) add({ title: tip.title, href: tip.nl, kind: "Info", keywords: `conseils ${tip.summary}`, image: tip.image.src });
+    return items;
+  }
   for (const artikel of ARTIKELS) {
     add({ title: artikel.title, href: artikelHref(artikel), kind: "Info", keywords: `tips ${artikel.summary}`, image: artikelCard(artikel).src });
   }
