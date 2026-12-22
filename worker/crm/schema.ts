@@ -384,6 +384,8 @@ const MIGRATIONS: string[][] = [
   [`ALTER TABLE orders ADD COLUMN paid_via TEXT`],
   // 24: kastanje palen 100cm / 6-8cm sold out, 21 December 2026 (0 = op bestelling).
   stockCount("palen", "telling 2026-12-21", { 51176453013835: 0 }, "2026-12-21T00:00:00.000Z"),
+  // 25, 22 December 2026: the language an order was placed in ("fr"; null = Dutch), for the customer's mails and PDFs.
+  [`ALTER TABLE orders ADD COLUMN lang TEXT`],
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */

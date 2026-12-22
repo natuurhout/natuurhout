@@ -2,9 +2,8 @@
 
 import { Clock, Minus, Plus } from "lucide-react";
 import { useId } from "react";
-import { translator } from "@/lib/i18n";
-import { useLang } from "@/lib/i18n/use-lang";
 import { orderTerm } from "@/lib/made-to-order";
+import { useT } from "@/lib/i18n/use-t";
 
 export function Chip({
   active,
@@ -86,6 +85,7 @@ export function Stepper({
   max?: number;
   label: string;
 }) {
+  const { t } = useT();
   return (
     <span className="inline-flex items-center rounded-full border border-brand/25 bg-white">
       <button
@@ -93,7 +93,7 @@ export function Stepper({
         className="rounded-l-full px-3 py-2 text-ink/60 transition-colors hover:text-accent disabled:text-ink/25"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
-        aria-label={`${label} verlagen`}
+        aria-label={t("{0} verlagen", label)}
       >
         <Minus className="h-4 w-4" />
       </button>
@@ -105,7 +105,7 @@ export function Stepper({
         className="rounded-r-full px-3 py-2 text-ink/60 transition-colors hover:text-accent disabled:text-ink/25"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
-        aria-label={`${label} verhogen`}
+        aria-label={t("{0} verhogen", label)}
       >
         <Plus className="h-4 w-4" />
       </button>
@@ -139,7 +139,7 @@ export function Field({
   hint?: string;
   children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => React.ReactNode;
 }) {
-  const t = translator(useLang());
+  const { t } = useT();
   const id = useId();
   const messageId = `${id}-msg`;
   return (
@@ -199,14 +199,13 @@ export function MetersInput({
 
 /** Under a sold-out choice: it can still be requested, with the delivery term. */
 export function OrderNote({ handle }: { handle: string }) {
+  const { t, tr, rich } = useT();
   const term = orderTerm(handle);
   return (
     <p className="mt-3 flex gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3.5 py-2.5 text-sm leading-6 text-ink/80">
       <Clock aria-hidden className="mt-1 h-4 w-4 shrink-0 text-accent-deep" />
       <span>
-        <strong className="text-ink">{term.badge}:</strong> {term.note} Neem het gewoon mee in uw aanvraag: u krijgt er een
-        prijs en levertermijn voor in uw offerte.
-      </span>
+        {rich(t("<0>{0}:</0> {1} Neem het gewoon mee in uw aanvraag: u krijgt er een prijs en levertermijn voor in uw offerte.", tr(term.badge), tr(term.note)), (c) => <strong className="text-ink">{c}</strong>)}</span>
     </p>
   );
 }

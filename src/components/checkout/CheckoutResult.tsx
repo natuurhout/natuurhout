@@ -25,6 +25,7 @@ import { ADDRESS, EMAIL, PHONE, WHATSAPP } from "@/lib/contact";
 import { HOURS_TEXT } from "@/lib/opening-hours";
 import { HolidayHours } from "@/components/Holiday";
 import { trackPurchase } from "@/lib/tracking";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * /afrekenen/bedankt/?o=NH-00012&t=<token>: where MultiSafepay sends the
@@ -62,6 +63,7 @@ function imageOf(handle: string): string | null {
 }
 
 function CopyValue({ value, mono = true }: { value: string; mono?: boolean }) {
+  const { t } = useT();
   const [done, setDone] = useState(false);
   return (
     <span className="flex items-center justify-between gap-3">
@@ -78,10 +80,10 @@ function CopyValue({ value, mono = true }: { value: string; mono?: boolean }) {
             .catch(() => {})
         }
         className="inline-flex flex-none items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink/65 transition-colors hover:border-accent hover:text-accent-deep"
-        aria-label={`${value} kopiëren`}
+        aria-label={t("{0} kopiëren", value)}
       >
         {done ? <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
-        {done ? "Gekopieerd" : "Kopieer"}
+        {done ? t("Gekopieerd") : t("Kopieer")}
       </button>
     </span>
   );
@@ -90,6 +92,7 @@ function CopyValue({ value, mono = true }: { value: string; mono?: boolean }) {
 type Step = { title: string; text: ReactNode; done?: boolean; current?: boolean; icon: typeof Check };
 
 function Steps({ steps }: { steps: Step[] }) {
+  const { t } = useT();
   return (
     <ol className="relative">
       {steps.map((step, i) => {
@@ -114,7 +117,7 @@ function Steps({ steps }: { steps: Step[] }) {
             <div className="pt-1.5">
               <p className={`text-sm font-semibold ${step.done || step.current ? "text-ink" : "text-ink/60"}`}>
                 {step.title}
-                {step.done && <span className="sr-only"> (klaar)</span>}
+                {step.done && <span className="sr-only">{" "}{t("(klaar)")}</span>}
               </p>
               <p className="mt-0.5 text-sm leading-6 text-ink/65">{step.text}</p>
             </div>
@@ -126,13 +129,14 @@ function Steps({ steps }: { steps: Step[] }) {
 }
 
 function Summary({ s }: { s: Status }) {
+  const { t, tr } = useT();
   const lines = s.lines ?? [];
   const delivery = s.deliveryCost ?? 0;
   const subtotal = lines.reduce((sum, l) => sum + l.total, 0);
   return (
-    <section aria-label="Overzicht van uw bestelling" className={`${card} overflow-hidden`}>
+    <section aria-label={t("Overzicht van uw bestelling")} className={`${card} overflow-hidden`}>
       <div className="flex items-center justify-between gap-3 border-b border-line bg-[#f7f5f1] px-5 py-4 sm:px-6">
-        <h2 className="font-display text-lg font-semibold text-ink">Uw bestelling</h2>
+        <h2 className="font-display text-lg font-semibold text-ink">{t("Uw bestelling")}</h2>
         <span className="rounded-full bg-white px-3 py-1 font-mono text-xs font-semibold text-ink/75 ring-1 ring-line">{s.number}</span>
       </div>
       {lines.length > 0 && (
@@ -153,8 +157,8 @@ function Summary({ s }: { s: Status }) {
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold leading-5 text-ink">{line.product}</span>
-                  {line.label && <span className="block text-ink/60">{line.label}</span>}
+                  <span className="block font-semibold leading-5 text-ink">{tr(line.product)}</span>
+                  {line.label && <span className="block text-ink/60">{tr(line.label)}</span>}
                 </span>
                 <span className="font-semibold tabular-nums text-ink">{formatPrice(line.total)}</span>
               </li>
@@ -165,34 +169,35 @@ function Summary({ s }: { s: Status }) {
       <dl className="space-y-2 border-t border-line px-5 py-4 text-sm sm:px-6">
         {lines.length > 0 && (
           <div className="flex justify-between text-ink/70">
-            <dt>Subtotaal</dt>
+            <dt>{t("Subtotaal")}</dt>
             <dd className="tabular-nums">{formatPrice(subtotal)}</dd>
           </div>
         )}
         <div className="flex justify-between text-ink/70">
-          <dt>{s.delivery ? "Levering" : "Afhalen in Zele"}</dt>
-          <dd className="tabular-nums">{s.delivery ? formatPrice(delivery) : "Gratis"}</dd>
+          <dt>{s.delivery ? t("Levering") : t("Afhalen in Zele")}</dt>
+          <dd className="tabular-nums">{s.delivery ? formatPrice(delivery) : t("Gratis")}</dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-3">
-          <dt className="font-semibold text-ink">Totaal</dt>
+          <dt className="font-semibold text-ink">{t("Totaal")}</dt>
           <dd className="font-display text-2xl font-semibold tabular-nums text-ink">{formatPrice(s.total)}</dd>
         </div>
-        <p className="text-right text-xs text-ink/50">incl. 21% btw</p>
+        <p className="text-right text-xs text-ink/50">{t("incl. 21% btw")}</p>
       </dl>
     </section>
   );
 }
 
 function Help() {
+  const { t } = useT();
   const link =
     "flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent-deep";
   return (
-    <section aria-label="Vragen" className={`${card} p-5 sm:p-6`}>
-      <h2 className="font-display text-lg font-semibold text-ink">Vragen over uw bestelling?</h2>
-      <p className="mt-1 text-sm text-ink/65">Vermeld uw bestelnummer, dan helpen we u meteen verder.</p>
+    <section aria-label={t("Vragen")} className={`${card} p-5 sm:p-6`}>
+      <h2 className="font-display text-lg font-semibold text-ink">{t("Vragen over uw bestelling?")}</h2>
+      <p className="mt-1 text-sm text-ink/65">{t("Vermeld uw bestelnummer, dan helpen we u meteen verder.")}</p>
       <div className="mt-4 grid gap-2.5">
         <a href={PHONE.href} className={link}>
-          <Phone className="h-4 w-4 text-accent" aria-hidden /> Bel {PHONE.label}
+          <Phone className="h-4 w-4 text-accent" aria-hidden />{" "}{t("Bel {0}", PHONE.label)}
         </a>
         <a href={WHATSAPP.href} target="_blank" rel="noopener noreferrer" className={link}>
           <MessageCircle className="h-4 w-4 text-[#25d366]" aria-hidden /> WhatsApp
@@ -206,39 +211,40 @@ function Help() {
 }
 
 function Where({ s }: { s: Status }) {
+  const { t, tr } = useT();
   if (s.delivery && s.place) {
     return (
-      <section aria-label="Leveradres" className={`${card} flex gap-4 p-5 sm:p-6`}>
+      <section aria-label={t("Leveradres")} className={`${card} flex gap-4 p-5 sm:p-6`}>
         <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent/10 text-accent-deep">
           <Truck className="h-5 w-5" aria-hidden />
         </span>
         <div className="text-sm leading-6">
-          <h2 className="font-semibold text-ink">Wij leveren op</h2>
+          <h2 className="font-semibold text-ink">{t("Wij leveren op")}</h2>
           <p className="text-ink/70">
             {s.place.street}
             <br />
             {s.place.postcode} {s.place.city}
           </p>
-          <p className="mt-1.5 text-ink/60">Wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we komen leveren.</p>
+          <p className="mt-1.5 text-ink/60">{t("Wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we komen leveren.")}</p>
         </div>
       </section>
     );
   }
   return (
-    <section aria-label="Afhaaladres" className={`${card} flex flex-wrap gap-4 p-5 sm:p-6`}>
+    <section aria-label={t("Afhaaladres")} className={`${card} flex flex-wrap gap-4 p-5 sm:p-6`}>
       <span className="grid h-11 w-11 flex-none place-items-center rounded-full bg-accent/10 text-accent-deep">
         <Store className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1 text-sm leading-6">
-        <h2 className="font-semibold text-ink">Afhalen in Zele</h2>
+        <h2 className="font-semibold text-ink">{t("Afhalen in Zele")}</h2>
         <p className="text-ink/70">
           {ADDRESS.street}, {ADDRESS.city}
         </p>
         <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 text-ink/65">
           {HOURS_TEXT.map((h) => (
             <div key={h.days} className="contents">
-              <dt>{h.days}</dt>
-              <dd className="tabular-nums">{h.hours}</dd>
+              <dt>{tr(h.days)}</dt>
+              <dd className="tabular-nums">{tr(h.hours)}</dd>
             </div>
           ))}
         </dl>
@@ -249,8 +255,7 @@ function Where({ s }: { s: Status }) {
           rel="noopener noreferrer"
           className="mt-3 inline-flex items-center gap-1.5 font-semibold text-accent-deep hover:text-ink"
         >
-          <MapPin className="h-4 w-4" aria-hidden /> Route plannen
-        </a>
+          <MapPin className="h-4 w-4" aria-hidden />{" "}{t("Route plannen")}</a>
       </div>
     </section>
   );
@@ -276,6 +281,7 @@ function Hero({ icon, tone, eyebrow, title, children }: { icon: ReactNode; tone:
 }
 
 function Confirmation({ s }: { s: Status }) {
+  const { t, tr, rich, to } = useT();
   const paid = s.state === "betaald";
   // GA4 "purchase" (and the Meta pixel), once per order; never for test payments.
   useEffect(() => {
@@ -289,49 +295,43 @@ function Confirmation({ s }: { s: Status }) {
   }, [s, paid]);
   const name = s.firstName ? `, ${s.firstName}` : "";
   const finalStep: Step = s.delivery
-    ? { title: "Levering", icon: Truck, text: "Wij voeren de levering zelf uit en contacteren u op voorhand wanneer we komen leveren." }
-    : { title: "Afhalen in Zele", icon: Store, text: "We laten u weten wanneer uw bestelling klaarstaat." };
+    ? { title: t("Levering"), icon: Truck, text: t("Wij voeren de levering zelf uit en contacteren u op voorhand wanneer we komen leveren.") }
+    : { title: t("Afhalen in Zele"), icon: Store, text: t("We laten u weten wanneer uw bestelling klaarstaat.") };
   const steps: Step[] = paid
     ? [
-        { title: "Betaling ontvangen", icon: CreditCard, done: true, text: s.paidWith ? `Betaald met ${s.paidWith}.` : "Uw betaling is binnen." },
-        { title: "Factuur verstuurd", icon: Mail, done: true, text: <>Per mail naar <strong className="text-ink/80">{s.email}</strong>.</> },
-        { title: "We maken uw bestelling klaar", icon: Package, current: true, text: "Alles wordt klaargezet op onze werf in Zele." },
+        { title: t("Betaling ontvangen"), icon: CreditCard, done: true, text: s.paidWith ? t("Betaald met {0}.", tr(s.paidWith)) : t("Uw betaling is binnen.") },
+        { title: t("Factuur verstuurd"), icon: Mail, done: true, text: <>{rich(t("Per mail naar <0>{0}</0>.", s.email), (c) => <strong className="text-ink/80">{c}</strong>)}</> },
+        { title: t("We maken uw bestelling klaar"), icon: Package, current: true, text: t("Alles wordt klaargezet op onze werf in Zele.") },
         finalStep,
       ]
     : [
-        { title: "Bestelling ontvangen", icon: ShoppingCart, done: true, text: <>Bevestiging met QR-code gemaild naar <strong className="text-ink/80">{s.email}</strong>.</> },
-        { title: "Schrijf het bedrag over", icon: Landmark, current: true, text: `Binnen ${s.transfer?.days ?? 8} dagen, met de gestructureerde mededeling.` },
-        { title: "We maken uw bestelling klaar", icon: Package, text: "Zodra uw betaling binnen is." },
+        { title: t("Bestelling ontvangen"), icon: ShoppingCart, done: true, text: <>{rich(t("Bevestiging met QR-code gemaild naar <0>{0}</0>.", s.email), (c) => <strong className="text-ink/80">{c}</strong>)}</> },
+        { title: t("Schrijf het bedrag over"), icon: Landmark, current: true, text: t("Binnen {0} dagen, met de gestructureerde mededeling.", s.transfer?.days ?? 8) },
+        { title: t("We maken uw bestelling klaar"), icon: Package, text: t("Zodra uw betaling binnen is.") },
         finalStep,
       ];
 
   return (
     <div className="space-y-8">
       {paid ? (
-        <Hero icon={<Check className="h-8 w-8" strokeWidth={3} aria-hidden />} tone="ok" eyebrow={`Bestelling ${s.number}`} title={`Bedankt${name}!`}>
-          Uw betaling van <strong className="text-ink">{formatPrice(s.total)}</strong> is gelukt. De factuur staat in uw mailbox.
-        </Hero>
+        <Hero icon={<Check className="h-8 w-8" strokeWidth={3} aria-hidden />} tone="ok" eyebrow={t("Bestelling {0}", s.number)} title={t("Bedankt{0}!", name)}>{rich(t("Uw betaling van <0>{0}</0> is gelukt. De factuur staat in uw mailbox.", formatPrice(s.total)), (c) => <strong className="text-ink">{c}</strong>)}</Hero>
       ) : (
-        <Hero icon={<Landmark className="h-7 w-7" aria-hidden />} tone="wait" eyebrow={`Bestelling ${s.number}`} title={`Bedankt${name}, nog één stap`}>
-          Uw bestelling is ontvangen. Schrijf <strong className="text-ink">{formatPrice(s.transfer?.amount ?? s.total)}</strong> over en we gaan meteen aan de
-          slag.
-        </Hero>
+        <Hero icon={<Landmark className="h-7 w-7" aria-hidden />} tone="wait" eyebrow={t("Bestelling {0}", s.number)} title={t("Bedankt{0}, nog één stap", name)}>{rich(t("Uw bestelling is ontvangen. Schrijf <0>{0}</0> over en we gaan meteen aan de slag.", formatPrice(s.transfer?.amount ?? s.total)), (c) => <strong className="text-ink">{c}</strong>)}</Hero>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-start">
         <div className="space-y-6">
           {!paid && s.transfer && (
-            <section aria-label="Betaalgegevens" className="overflow-hidden rounded-card border-2 border-accent/40 bg-white">
+            <section aria-label={t("Betaalgegevens")} className="overflow-hidden rounded-card border-2 border-accent/40 bg-white">
               <div className="flex items-center gap-2 bg-accent/10 px-5 py-3 text-sm font-semibold text-accent-deep sm:px-6">
-                <Landmark className="h-4 w-4" aria-hidden /> Betaalgegevens
-              </div>
+                <Landmark className="h-4 w-4" aria-hidden />{" "}{t("Betaalgegevens")}</div>
               <dl className="divide-y divide-line px-5 text-sm sm:px-6">
                 {[
-                  ["Bedrag", <span key="a" className="font-display text-xl font-semibold tabular-nums">{formatPrice(s.transfer.amount)}</span>],
-                  ["Rekening (IBAN)", <CopyValue key="i" value={s.transfer.iban} />],
-                  ["Gestructureerde mededeling", <CopyValue key="r" value={s.transfer.reference} />],
-                  ["Op naam van", <span key="h" className="font-semibold text-ink">{s.transfer.holder}</span>],
-                  ["BIC", <span key="b" className="font-mono text-ink/80">{s.transfer.bic}</span>],
+                  [t("Bedrag"), <span key="a" className="font-display text-xl font-semibold tabular-nums">{formatPrice(s.transfer.amount)}</span>],
+                  [t("Rekening (IBAN)"), <CopyValue key="i" value={s.transfer.iban} />],
+                  [t("Gestructureerde mededeling"), <CopyValue key="r" value={s.transfer.reference} />],
+                  [t("Op naam van"), <span key="h" className="font-semibold text-ink">{s.transfer.holder}</span>],
+                  [t("BIC"), <span key="b" className="font-mono text-ink/80">{s.transfer.bic}</span>],
                 ].map(([label, value]) => (
                   <div key={label as string} className="grid gap-1 py-3 sm:grid-cols-[13rem_1fr] sm:items-center">
                     <dt className="text-ink/60">{label}</dt>
@@ -339,14 +339,12 @@ function Confirmation({ s }: { s: Status }) {
                   </div>
                 ))}
               </dl>
-              <p className="border-t border-line bg-[#f7f5f1] px-5 py-3 text-xs leading-5 text-ink/60 sm:px-6">
-                Liever scannen? In de mail staat een QR-code voor uw bankapp. Gebruik de mededeling precies zo, dan koppelen we uw betaling meteen.
-              </p>
+              <p className="border-t border-line bg-[#f7f5f1] px-5 py-3 text-xs leading-5 text-ink/60 sm:px-6">{t("Liever scannen? In de mail staat een QR-code voor uw bankapp. Gebruik de mededeling precies zo, dan koppelen we uw betaling meteen.")}</p>
             </section>
           )}
 
-          <section aria-label="Wat gebeurt er nu?" className={`${card} p-5 sm:p-6`}>
-            <h2 className="mb-5 font-display text-lg font-semibold text-ink">Wat gebeurt er nu?</h2>
+          <section aria-label={t("Wat gebeurt er nu?")} className={`${card} p-5 sm:p-6`}>
+            <h2 className="mb-5 font-display text-lg font-semibold text-ink">{t("Wat gebeurt er nu?")}</h2>
             <Steps steps={steps} />
           </section>
 
@@ -361,20 +359,18 @@ function Confirmation({ s }: { s: Status }) {
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
         <Link
-          href="/shop/"
+          href={to("/shop/")}
           className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-deep"
-        >
-          Verder winkelen <ArrowRight className="h-4 w-4" aria-hidden />
+        >{t("Verder winkelen")}{" "}<ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
-        <Link href="/" className="inline-flex items-center rounded-full border border-brand/25 bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-accent hover:text-accent-deep">
-          Naar de homepage
-        </Link>
+        <Link href={to("/")} className="inline-flex items-center rounded-full border border-brand/25 bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-accent hover:text-accent-deep">{t("Naar de homepage")}</Link>
       </div>
     </div>
   );
 }
 
 export default function CheckoutResult() {
+  const { t, tr, rich, to } = useT();
   const [params, setParams] = useState<{ o: string; t: string; cancelled: boolean; failed: boolean } | null>(null);
   const [s, setS] = useState<Status | null>(null);
   const [error, setError] = useState("");
@@ -442,17 +438,15 @@ export default function CheckoutResult() {
 
   const box = `${card} mx-auto max-w-xl p-8 text-center sm:p-10`;
   const helpLine = (
-    <p className="mt-6 text-center text-sm text-ink/60">
-      Vragen? Bel {PHONE.label} of mail {EMAIL.label} met uw bestelnummer.
-    </p>
+    <p className="mt-6 text-center text-sm text-ink/60">{t("Vragen? Bel {0} of mail {1} met uw bestelnummer.", PHONE.label, EMAIL.label)}</p>
   );
 
   if (error && !s)
     return (
       <div className={box}>
         <XCircle className="mx-auto h-10 w-10 text-ink/40" aria-hidden />
-        <h1 className="mt-4 font-display text-2xl font-semibold">Bestelling niet gevonden</h1>
-        <p className="mt-2 text-sm text-ink/70">{error}</p>
+        <h1 className="mt-4 font-display text-2xl font-semibold">{t("Bestelling niet gevonden")}</h1>
+        <p className="mt-2 text-sm text-ink/70">{tr(error)}</p>
         {helpLine}
       </div>
     );
@@ -460,25 +454,23 @@ export default function CheckoutResult() {
     return (
       <div className={box}>
         <Loader2 className="mx-auto h-10 w-10 animate-spin text-accent" aria-hidden />
-        <h1 className="mt-4 font-display text-2xl font-semibold">Even geduld…</h1>
-        <p className="mt-2 text-sm text-ink/70">We kijken hoe uw betaling staat.</p>
+        <h1 className="mt-4 font-display text-2xl font-semibold">{t("Even geduld…")}</h1>
+        <p className="mt-2 text-sm text-ink/70">{t("We kijken hoe uw betaling staat.")}</p>
       </div>
     );
 
   const failed = s.state === "mislukt" || (s.state === "bezig" && (params?.cancelled || params?.failed));
   return (
     <div>
-      {s.test && <p className="mb-6 rounded-xl bg-amber-100 px-4 py-2 text-sm font-medium text-amber-900">Testmodus: er werd niet echt betaald.</p>}
+      {s.test && <p className="mb-6 rounded-xl bg-amber-100 px-4 py-2 text-sm font-medium text-amber-900">{t("Testmodus: er werd niet echt betaald.")}</p>}
 
       {(s.state === "betaald" || (s.state === "overschrijving" && s.transfer)) && <Confirmation s={s} />}
 
       {s.state === "bezig" && !failed && (
         <div className={box}>
           <Loader2 className={`mx-auto h-10 w-10 text-accent ${tries < 20 ? "animate-spin" : ""}`} aria-hidden />
-          <h1 className="mt-4 font-display text-2xl font-semibold">Uw betaling wordt verwerkt</h1>
-          <p className="mt-2 text-sm leading-6 text-ink/70">
-            Bestelling <strong>{s.number}</strong>. Dit duurt meestal enkele seconden.{" "}
-            {tries >= 20 ? "Het duurt langer dan normaal: u krijgt een mail zodra de betaling bevestigd is." : ""}
+          <h1 className="mt-4 font-display text-2xl font-semibold">{t("Uw betaling wordt verwerkt")}</h1>
+          <p className="mt-2 text-sm leading-6 text-ink/70">{rich(t("Bestelling <0>{0}</0>. Dit duurt meestal enkele seconden. {1}", s.number, tries >= 20 ? t("Het duurt langer dan normaal: u krijgt een mail zodra de betaling bevestigd is.") : ""), (c) => <strong>{c}</strong>)}
           </p>
           {helpLine}
         </div>
@@ -489,10 +481,8 @@ export default function CheckoutResult() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-red-50 text-red-600">
             <XCircle className="h-8 w-8" aria-hidden />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-semibold">De betaling is niet gelukt</h1>
-          <p className="mt-2 text-sm leading-6 text-ink/70">
-            Uw bestelling <strong>{s.number}</strong> ({formatPrice(s.total)}) staat klaar, maar is nog niet betaald. Probeer opnieuw, of betaal via overschrijving.
-          </p>
+          <h1 className="mt-4 font-display text-2xl font-semibold">{t("De betaling is niet gelukt")}</h1>
+          <p className="mt-2 text-sm leading-6 text-ink/70">{rich(t("Uw bestelling <0>{0}</0> ({1}) staat klaar, maar is nog niet betaald. Probeer opnieuw, of betaal via overschrijving.", s.number, formatPrice(s.total)), (c) => <strong>{c}</strong>)}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
@@ -500,18 +490,16 @@ export default function CheckoutResult() {
               onClick={() => again("online")}
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white hover:bg-accent-deep disabled:opacity-60"
             >
-              <CreditCard className="h-4 w-4" aria-hidden /> Opnieuw online betalen
-            </button>
+              <CreditCard className="h-4 w-4" aria-hidden />{" "}{t("Opnieuw online betalen")}</button>
             <button
               type="button"
               disabled={busy}
               onClick={() => again("overschrijving")}
               className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-white px-5 py-3 text-sm font-semibold text-ink hover:border-accent disabled:opacity-60"
             >
-              <Landmark className="h-4 w-4" aria-hidden /> Betalen via overschrijving
-            </button>
+              <Landmark className="h-4 w-4" aria-hidden />{" "}{t("Betalen via overschrijving")}</button>
           </div>
-          {error && <p className="mt-4 text-sm font-medium text-red-700">{error}</p>}
+          {error && <p className="mt-4 text-sm font-medium text-red-700">{tr(error)}</p>}
           {helpLine}
         </div>
       )}
@@ -519,12 +507,9 @@ export default function CheckoutResult() {
       {s.state === "geannuleerd" && (
         <div className={box}>
           <XCircle className="mx-auto h-10 w-10 text-ink/40" aria-hidden />
-          <h1 className="mt-4 font-display text-2xl font-semibold">Deze bestelling is geannuleerd</h1>
-          <p className="mt-2 text-sm leading-6 text-ink/70">
-            Bestelling {s.number} werd niet betaald en is geannuleerd. Wilt u ze toch? Plaats ze opnieuw of bel {PHONE.label}.
-          </p>
-          <Link href="/shop/" className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-deep">
-            Naar de shop <ArrowRight className="h-4 w-4" aria-hidden />
+          <h1 className="mt-4 font-display text-2xl font-semibold">{t("Deze bestelling is geannuleerd")}</h1>
+          <p className="mt-2 text-sm leading-6 text-ink/70">{t("Bestelling {0} werd niet betaald en is geannuleerd. Wilt u ze toch? Plaats ze opnieuw of bel {1}.", s.number, PHONE.label)}</p>
+          <Link href={to("/shop/")} className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-deep">{t("Naar de shop")}{" "}<ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       )}

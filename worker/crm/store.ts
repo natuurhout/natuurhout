@@ -59,6 +59,7 @@ export async function saveSubmission(db: D1Database, q: Quote, photos: number): 
     city: q.city,
     remarks: q.remarks,
     inStock: q.inStock,
+    ...(q.lang === "fr" ? { lang: q.lang } : {}),
   };
   const row = await db
     .prepare(

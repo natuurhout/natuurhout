@@ -399,4 +399,8 @@ export const FR = {
   "Uw mailprogramma is geopend met uw bericht — verstuur die mail naar": "Votre programme de messagerie est ouvert avec votre message. Envoyez cet e-mail à",
   "Bezig met versturen…": "Envoi en cours…",
   "Bericht versturen": "Envoyer le message",
+  "Vraag via de contactpagina": "Question via la page de contact",
+  Onderwerp: "Sujet",
+  Telefoon: "Téléphone",
+  "niet aangeduid": "non précisé",
 };

@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useRef, useState } from "react";
 import { Chip, Field, inputClass } from "@/components/calculator/ui";
 import { EMAIL, MOBILE, PHONE } from "@/lib/contact";
-import { localHref, translator } from "@/lib/i18n";
+import { localHref, translate, translator } from "@/lib/i18n";
 import { useLang } from "@/lib/i18n/use-lang";
 import { trackLead } from "@/lib/tracking";
 
@@ -14,8 +14,8 @@ import { trackLead } from "@/lib/tracking";
  * label as a question from the contact page (isContactMessage). A price for
  * a fence goes through the calculator or the quote page instead.
  *
- * From the French page the mail to Natuurhout stays Dutch around the
- * customer's own words, and says that the customer writes French.
+ * From the French page it sends the request in both languages: Dutch for
+ * Natuurhout, French for the customer's confirmation (worker/offerte.ts).
  */
 
 const TOPICS = ["Een vraag over een product", "Advies voor mijn tuin", "Levering of afhalen", "Een bestelling", "Iets anders"] as const;
@@ -42,18 +42,17 @@ export default function ContactForm() {
   if (!agreed) errors.agree = t("Vink dit aan om uw bericht te versturen.");
   const shown: Record<string, string | undefined> = attempted ? errors : {};
 
-  function text() {
+  function text(say: (dutch: string) => string = (dutch) => dutch) {
     return [
-      "Vraag via de contactpagina",
-      ...(lang === "fr" ? ["Taal: Frans, antwoord bij voorkeur per mail"] : []),
+      say("Vraag via de contactpagina"),
       "",
-      `Onderwerp: ${topic || "niet aangeduid"}`,
+      `${say("Onderwerp")}: ${say(topic || "niet aangeduid")}`,
       "",
       f.message.trim(),
       "",
-      `Naam: ${f.name.trim()}`,
+      `${say("Naam")}: ${f.name.trim()}`,
       `E-mail: ${f.email.trim()}`,
-      ...(f.phone.trim() ? [`Telefoon: ${f.phone.trim()}`] : []),
+      ...(f.phone.trim() ? [`${say("Telefoon")}: ${f.phone.trim()}`] : []),
     ].join("\n");
   }
 
@@ -71,12 +70,14 @@ export default function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "vraag",
+          lang,
           page: "/contact/",
           name: f.name,
           email: f.email,
           phone: f.phone,
           delivery: false,
           text: text(),
+          textFr: lang === "fr" ? text((dutch) => translate(lang, dutch)) : undefined,
           website: honeypot,
           elapsedMs: Math.round(performance.now()),
         }),

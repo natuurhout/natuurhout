@@ -139,6 +139,10 @@ export function userOptions(ctx: Ctx, selected: string | null): Safe {
   )}`;
 }
 
+/** Sent from the French site (saveSubmission writes it in the data JSON): answer in French. */
+const frenchBadge = (r: Pick<RequestRow, "data">) =>
+  r.data?.includes('"lang":"fr"') ? html` <span class="b info plain" title="Franstalige klant: antwoord in het Frans, bij voorkeur per mail">Frans</span>` : "";
+
 function requestTable(ctx: Ctx, rows: (RequestRow & { contact_name: string; contact_email: string | null })[], withContact = true): Safe {
   if (!rows.length) return html`<p class="muted">Geen aanvragen.</p>`;
   return html`<div class="scroll"><table><thead><tr><th>Datum</th>${withContact ? html`<th>Klant</th>` : ""}<th>Aanvraag</th><th>Status</th><th>Wie</th><th class="num">Bedrag</th></tr></thead><tbody>
@@ -146,7 +150,7 @@ ${rows.map(
   (r) => html`<tr>
 <td class="small">${when(r.created_at)}</td>
 ${withContact ? html`<td><a href="${ctx.base}/klanten/${r.contact_id}">${contactName({ name: r.contact_name, email: r.contact_email })}</a></td>` : ""}
-<td><a href="${ctx.base}/aanvragen/${r.id}">${r.title || KINDS[r.kind] || r.kind}</a> <span class="muted small">#${r.id}</span>${mailNote(r.mail_status)}</td>
+<td><a href="${ctx.base}/aanvragen/${r.id}">${r.title || KINDS[r.kind] || r.kind}</a> <span class="muted small">#${r.id}</span>${mailNote(r.mail_status)}${frenchBadge(r)}</td>
 <td>${chip(r.status)}</td>
 <td class="small">${who(ctx, r.assigned_to)}</td>
 <td class="num">${euro(r.total)}</td></tr>`,
@@ -276,7 +280,7 @@ function boardCard(ctx: Ctx, r: ListRow): Safe {
   return html`<a class="k" href="${ctx.base}/aanvragen/${r.id}" draggable="true" data-id="${r.id}" data-total="${r.total ?? 0}">
 ${!r.assigned_to && OPEN.includes(r.status as Status) ? html`<span class="ping" title="Nog niet toegewezen"></span>` : ""}
 <div class="k-top"><div style="min-width:0"><div class="k-name">${name}</div>${sub ? html`<div class="k-sub">${sub}</div>` : ""}</div><span class="src ${r.kind}">${SRC[r.kind] ?? r.kind}</span></div>
-${r.title ? html`<div class="k-title">${r.title}</div>` : ""}
+${r.title ? html`<div class="k-title">${r.title}${frenchBadge(r)}</div>` : ""}
 <div class="k-foot">${assignee ? html`<span class="avatar sm" title="${assignee}">${initials(assignee)}</span>` : ""}<span title="${when(r.created_at)}">${ago(r.created_at)}</span>${
     r.mail_status === "mislukt" ? html`<span class="k-flag" title="De e-mail naar de inbox is mislukt">· mail mislukt</span>` : ""
   }${r.total ? html`<span class="amt">${euroRound(r.total)}</span>` : ""}</div></a>`;
@@ -434,7 +438,7 @@ ${data.lines.map(
     ctx,
     `${r.title} #${r.id}`,
     "aanvragen",
-    html`<div class="head"><h1>${r.title || KINDS[r.kind]} <span class="muted">#${r.id}</span></h1>${chip(r.status)}</div>
+    html`<div class="head"><h1>${r.title || KINDS[r.kind]} <span class="muted">#${r.id}</span>${frenchBadge(r)}</h1>${chip(r.status)}</div>
 <div class="grid two">
 <div>
 <section class="card"><h2>Aanvraag</h2>${info}</section>

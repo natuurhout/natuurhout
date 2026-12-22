@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Store, Truck } from "lucide-react";
 import { formatPrice } from "@/lib/catalog";
+import { useT } from "@/lib/i18n/use-t";
 
 /** "€135" for whole euros, "€12,50" otherwise. */
 const euroShort = (n: number) => `€${Number.isInteger(n) ? String(n) : n.toFixed(2).replace(".", ",")}`;
@@ -150,30 +151,30 @@ export function withExtra(result: DeliveryResult, extra: number): DeliveryResult
 
 /** "Dat lukte niet (fout 403). … [Opnieuw proberen]" */
 export function PriceFailure({ status, onRetry, className = "" }: { status: number; onRetry: () => void; className?: string }) {
+  const { t, tr } = useT();
   return (
     <p role="alert" className={`text-red-700 ${className}`}>
-      {priceFailure(status)}{" "}
-      <button type="button" onClick={onRetry} className="font-semibold underline underline-offset-2 hover:text-ink">
-        Opnieuw proberen
-      </button>
+      {tr(priceFailure(status))}{" "}
+      <button type="button" onClick={onRetry} className="font-semibold underline underline-offset-2 hover:text-ink">{t("Opnieuw proberen")}</button>
     </p>
   );
 }
 
 /** Below the band's minimum: what is missing, a progress bar, and that pickup always works. */
 export function DeliveryMinimum({ result, onPickup }: { result: DeliveryResult; onPickup?: () => void }) {
+  const { t, tr } = useT();
   if (result.minimum === null || result.short <= 0 || !result.delivery) return null;
   const done = Math.min(100, Math.max(0, (result.subtotal / result.minimum) * 100));
   return (
     <div role="status" className="rounded-xl border border-amber-500/40 bg-amber-50 px-4 py-3.5 text-sm leading-6 text-amber-950">
       <p className="flex gap-2">
         <Truck aria-hidden className="mt-1 h-4 w-4 shrink-0 text-amber-700" />
-        <span>{result.delivery.reason}</span>
+        <span>{tr(result.delivery.reason)}</span>
       </p>
       <div
         className="mt-3 h-2.5 overflow-hidden rounded-full bg-amber-200/70"
         role="progressbar"
-        aria-label="Bestelbedrag tegenover het minimum voor levering"
+        aria-label={t("Bestelbedrag tegenover het minimum voor levering")}
         aria-valuemin={0}
         aria-valuemax={result.minimum}
         aria-valuenow={result.subtotal}
@@ -184,12 +185,11 @@ export function DeliveryMinimum({ result, onPickup }: { result: DeliveryResult; 
         <span className="tabular-nums">
           {euroShort(result.subtotal)} / {euroShort(result.minimum)}
         </span>
-        <span>nog {euroShort(result.short)}</span>
+        <span>{t("nog {0}", euroShort(result.short))}</span>
       </p>
       {onPickup && (
         <button type="button" onClick={onPickup} className="mt-2.5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-deep underline underline-offset-2 hover:text-ink">
-          <Store aria-hidden className="h-4 w-4" /> Kies afhalen in Zele
-        </button>
+          <Store aria-hidden className="h-4 w-4" />{" "}{t("Kies afhalen in Zele")}</button>
       )}
     </div>
   );
@@ -197,16 +197,15 @@ export function DeliveryMinimum({ result, onPickup }: { result: DeliveryResult; 
 
 /** One line for any other answer: the delivery price, or why there is no delivery. */
 export function DeliveryLine({ result }: { result: DeliveryResult }) {
+  const { t, tr, rich } = useT();
   const d = result.delivery;
   if (!d || (result.minimum !== null && result.short > 0)) return null;
   if (!d.ok) {
     const reason = d.reason || "Naar deze postcode leveren we niet via de webshop.";
-    return <p className="text-sm text-red-700">{/afhalen/i.test(reason) ? reason : `${reason} Afhalen in Zele kan altijd.`}</p>;
+    return <p className="text-sm text-red-700">{/afhalen/i.test(reason) ? tr(reason) : t("{0} Afhalen in Zele kan altijd.", tr(reason))}</p>;
   }
   return (
-    <p className="text-sm text-ink/75">
-      Levering naar <strong className="text-ink">{d.label}</strong>
-      {d.km !== null ? ` (± ${Math.round(d.km)} km)` : ""}: <strong className="text-ink">{d.price === 0 ? "gratis" : formatPrice(d.price)}</strong>
+    <p className="text-sm text-ink/75">{rich(t("Levering naar <0>{0}</0>{1}: <1>{2}</1>", d.label, d.km !== null ? ` (± ${Math.round(d.km)} km)` : "", d.price === 0 ? t("gratis") : formatPrice(d.price)), (c) => <strong className="text-ink">{c}</strong>, (c) => <strong className="text-ink">{c}</strong>)}
     </p>
   );
 }
@@ -223,7 +222,7 @@ export function DeliveryEstimator({
   extra = 0,
   initialPostcode = "",
   initialCity = "",
-  intro = "Vul uw postcode in: u ziet meteen wat levering kost en of er een minimumbedrag geldt.",
+  intro,
   compact = false,
 }: {
   lines: { id: number; qty: number }[];
@@ -236,6 +235,7 @@ export function DeliveryEstimator({
   /** Without its own card, heading and intro (inside a fold-out). */
   compact?: boolean;
 }) {
+  const { t, rich } = useT();
   const [postcode, setPostcode] = useState(initialPostcode);
   const [city, setCity] = useState(initialCity);
   const quote = useDeliveryQuote(lines, postcode, city);
@@ -257,23 +257,21 @@ export function DeliveryEstimator({
   }, [ready, answered, postcode, resolved, onPostcode]);
 
   return (
-    <section aria-labelledby={compact ? undefined : "leveringskost"} aria-label={compact ? "Leveringskost berekenen" : undefined} className={compact ? "" : "mt-4 rounded-card border border-line bg-white p-4 sm:p-5"}>
+    <section aria-labelledby={compact ? undefined : "leveringskost"} aria-label={compact ? t("Leveringskost berekenen") : undefined} className={compact ? "" : "mt-4 rounded-card border border-line bg-white p-4 sm:p-5"}>
       {!compact && (
         <>
           <h2 id="leveringskost" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
-            <Truck aria-hidden className="h-5 w-5 text-accent" /> Leveringskost berekenen
-          </h2>
-          <p className="mt-1 text-sm text-ink/60">{intro}</p>
+            <Truck aria-hidden className="h-5 w-5 text-accent" />{" "}{t("Leveringskost berekenen")}</h2>
+          <p className="mt-1 text-sm text-ink/60">{intro ?? t("Vul uw postcode in: u ziet meteen wat levering kost en of er een minimumbedrag geldt.")}</p>
         </>
       )}
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-2.5">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">Postcode</span>
-          <input className={field} inputMode="numeric" maxLength={4} autoComplete="postal-code" placeholder="bv. 9000" value={postcode} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, ""))} />
+          <span className="mb-1 block font-medium text-ink">{t("Postcode")}</span>
+          <input className={field} inputMode="numeric" maxLength={4} autoComplete="postal-code" placeholder={t("bv. 9000")} value={postcode} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, ""))} />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">
-            Gemeente <span className="font-normal text-ink/50">(optioneel)</span>
+          <span className="mb-1 block font-medium text-ink">{rich(t("Gemeente <0>(optioneel)</0>"), (c) => <span className="font-normal text-ink/50">{c}</span>)}
           </span>
           <input className={field} autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} />
         </label>
@@ -281,30 +279,28 @@ export function DeliveryEstimator({
 
       <div className="mt-3" aria-live="polite">
         {!ready ? null : nothingPriced ? (
-          <p className="text-sm text-ink/65">Voor deze keuze berekenen we de levering mee in de offerte.</p>
+          <p className="text-sm text-ink/65">{t("Voor deze keuze berekenen we de levering mee in de offerte.")}</p>
         ) : failed !== null && !result ? (
           <PriceFailure status={failed} onRetry={retry} className="text-sm" />
         ) : !result || !d ? (
-          <p className="text-sm text-ink/55">Even berekenen…</p>
+          <p className="text-sm text-ink/55">{t("Even berekenen…")}</p>
         ) : result.short > 0 ? (
           <DeliveryMinimum result={result} />
         ) : d.ok ? (
           <div className="rounded-xl bg-brand-soft/60 px-4 py-3 text-sm leading-6 text-ink/80">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span>
-                Levering naar <strong className="text-ink">{d.label}</strong>
-                {d.km !== null ? ` (± ${Math.round(d.km)} km)` : ""}
+              <span>{rich(t("Levering naar <0>{0}</0>{1}", d.label, d.km !== null ? ` (± ${Math.round(d.km)} km)` : ""), (c) => <strong className="text-ink">{c}</strong>)}
               </span>
-              <strong className="text-lg text-ink">{d.price === 0 ? "Gratis" : formatPrice(d.price)}</strong>
+              <strong className="text-lg text-ink">{d.price === 0 ? t("Gratis") : formatPrice(d.price)}</strong>
             </p>
             <p className="mt-0.5 text-ink/65">
-              {result.minimum !== null ? `Minimum voor levering hier: ${euroShort(result.minimum)}, dat haalt u.` : "Geen minimumbedrag voor levering hier."}
+              {result.minimum !== null ? t("Minimum voor levering hier: {0}, dat haalt u.", euroShort(result.minimum)) : t("Geen minimumbedrag voor levering hier.")}
             </p>
           </div>
         ) : (
           <DeliveryLine result={result} />
         )}
-        {ready && <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/55"><Store aria-hidden className="h-3.5 w-3.5" /> Afhalen in Zele is altijd gratis.</p>}
+        {ready && <p className="mt-2 flex items-center gap-1.5 text-xs text-ink/55"><Store aria-hidden className="h-3.5 w-3.5" />{" "}{t("Afhalen in Zele is altijd gratis.")}</p>}
       </div>
     </section>
   );

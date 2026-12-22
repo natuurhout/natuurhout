@@ -33,6 +33,7 @@ import { backorder, overLimit } from "../../src/lib/order-limits";
 import { volumeUnits } from "../../src/lib/volume-pricing";
 import { isSinglePiece } from "../../src/lib/catalog";
 import { dealLabel, withDealPrices } from "../../src/lib/deals";
+import { localHref } from "../../src/lib/i18n";
 import { formatIban, getSettings, missingSettings } from "./settings";
 
 export interface CheckoutEnv extends MspEnv, MailEnv {
@@ -239,8 +240,8 @@ function siteOrigin(request: Request): string {
 const token = () => [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 /** The return page; relative for our own pages, absolute (with origin) for MultiSafepay. */
-const returnPath = (order: Pick<OrderRow, "number" | "checkout_token">) => `/afrekenen/bedankt/?o=${encodeURIComponent(order.number)}&t=${order.checkout_token}`;
-function returnUrls(origin: string, order: Pick<OrderRow, "number" | "checkout_token">) {
+const returnPath = (order: Pick<OrderRow, "number" | "checkout_token" | "lang">) => `${localHref(order.lang === "fr" ? "fr" : "nl", "/afrekenen/bedankt/")}?o=${encodeURIComponent(order.number)}&t=${order.checkout_token}`;
+function returnUrls(origin: string, order: Pick<OrderRow, "number" | "checkout_token" | "lang">) {
   const base = `${origin}${returnPath(order)}`;
   return { redirect: base, cancel: `${base}&geannuleerd=1` };
 }
@@ -255,13 +256,13 @@ async function startPayment(env: CheckoutEnv, db: D1Database, order: OrderRow, o
   const payment = await createPayment(env, mode, {
     order_id: pspId,
     amount: order.total,
-    description: `Natuurhout bestelling ${order.number}`,
+    description: order.lang === "fr" ? `Commande Natuurhout ${order.number}` : `Natuurhout bestelling ${order.number}`,
     days_active: ABANDON_DAYS - 1,
     notification_url: WEBHOOK,
     redirect_url: urls.redirect,
     cancel_url: urls.cancel,
     customer: {
-      locale: "nl_BE",
+      locale: order.lang === "fr" ? "fr_BE" : "nl_BE",
       ip_address: ip || undefined,
       first_name: (first || order.name).slice(0, 25).padEnd(2, "."),
       last_name: (rest.join(" ") || first || order.name).slice(0, 25).padEnd(2, "."),
@@ -357,6 +358,7 @@ export async function place(request: Request, env: CheckoutEnv): Promise<Respons
     city: customer.city,
     remarks: customer.remarks,
     page: "/afrekenen/",
+    lang: body.lang === "fr" ? "fr" : null,
     lines,
   });
   await db

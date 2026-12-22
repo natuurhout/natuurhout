@@ -46,6 +46,7 @@ export async function placeWebsiteOrder(db: D1Database, quote: Quote): Promise<{
     city: quote.city,
     remarks: quote.remarks,
     page: quote.page,
+    lang: quote.lang,
     lines: priced,
   });
   return {

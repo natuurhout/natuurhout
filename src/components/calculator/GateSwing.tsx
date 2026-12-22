@@ -1,3 +1,5 @@
+import { useT } from "@/lib/i18n/use-t";
+
 /*
  * Top view of a gate for the "Draairichting" question: the street at the
  * bottom, the gate closed between its two posts and, dashed, open into the
@@ -62,24 +64,21 @@ function Leaf({ hinge, to, angle, id }: { hinge: number; to: number; angle: numb
 }
 
 export default function GateSwing({ type }: { type: "rechts" | "links" | "dubbel" }) {
+  const { t, tr } = useT();
   const id = `swing-${type}`;
   const mid = W / 2;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label(type)}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={tr(label(type))}>
       <defs>
         <marker id={`${id}-arrow`} viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0 L10 5 L0 10 z" fill={ARROW} />
         </marker>
       </defs>
       <rect width={W} height={H} fill={GARDEN} />
-      <text x={W / 2} y={30} textAnchor="middle" fontSize={11} letterSpacing={2.5} fill={ARROW} fillOpacity={0.7} fontWeight={600}>
-        TUIN
-      </text>
+      <text x={W / 2} y={30} textAnchor="middle" fontSize={11} letterSpacing={2.5} fill={ARROW} fillOpacity={0.7} fontWeight={600}>{t("TUIN")}</text>
       <rect y={H - 46} width={W} height={46} fill={STREET} />
       <line x1={0} x2={W} y1={H - 30} y2={H - 30} stroke="#fff" strokeOpacity={0.7} strokeDasharray="12 10" />
-      <text x={W / 2} y={H - 13} textAnchor="middle" fontSize={12} letterSpacing={3} fill="#4A4540" fontWeight={700}>
-        STRAAT
-      </text>
+      <text x={W / 2} y={H - 13} textAnchor="middle" fontSize={12} letterSpacing={3} fill="#4A4540" fontWeight={700}>{t("STRAAT")}</text>
 
       {type === "dubbel" ? (
         <>

@@ -10,11 +10,12 @@ import { cartCount, cartTotal, clearCart, setCartQty, useCart, type CartLine } f
 import { volumeProgress, withVolumePrices } from "@/lib/volume-pricing";
 import DealNote from "@/components/DealNote";
 import { withDealPrices } from "@/lib/deals";
-import { mainPage } from "@/lib/canonical-pages";
+import { localHref, productHref, type Lang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/catalog";
 import { bulkNote, orderTerm } from "@/lib/made-to-order";
 import { backorderNote } from "@/lib/order-limits";
 import { useStock } from "@/lib/stock";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * /winkelmandje/: everything chosen on the price lists, with quantities to
@@ -40,33 +41,31 @@ const PAGE: Record<string, string> = {
   "eiken-palen-met-postsaver": "/shop/eiken-palen/",
   "postsaver-aanbrengen": "/project/postsaver-voor-palen/",
 };
-const pageOf = (line: CartLine) => PAGE[line.handle] ?? mainPage(line.handle);
+const pageOf = (lang: Lang, line: CartLine) => (PAGE[line.handle] ? localHref(lang, PAGE[line.handle]) : productHref(lang, line.handle));
 
 type Availability = { ready: boolean; online: boolean; testOnline: boolean };
 
 function CheckoutCard({ total, online, href, onRequest }: { total: number; online: boolean; href: string; onRequest: () => void }) {
+  const { t, rich } = useT();
   return (
     <div className="rounded-card border border-line bg-white p-5 sm:p-6">
-      <h2 className="font-display text-xl font-semibold text-ink">Afrekenen</h2>
+      <h2 className="font-display text-xl font-semibold text-ink">{t("Afrekenen")}</h2>
       <p className="mt-1.5 text-sm leading-6 text-ink/70">
         {online
-          ? "Betaal meteen online of via overschrijving."
-          : "Betaal via overschrijving: u krijgt meteen het rekeningnummer en een QR-code om te scannen met uw bank-app."}
+          ? t("Betaal meteen online of via overschrijving.")
+          : t("Betaal via overschrijving: u krijgt meteen het rekeningnummer en een QR-code om te scannen met uw bank-app.")}
       </p>
       {online && <PaymentLogos className="mt-3" />}
       <ul className="mt-4 space-y-2.5 text-sm leading-6 text-ink/75">
         <li className="flex gap-2.5">
           <Store aria-hidden className="mt-1 h-4 w-4 shrink-0 text-accent" />
           <span>
-            <strong className="text-ink">Afhalen in Zele:</strong> gratis. We laten weten wanneer uw bestelling klaarstaat.
-          </span>
+            {rich(t("<0>Afhalen in Zele:</0> gratis. We laten weten wanneer uw bestelling klaarstaat."), (c) => <strong className="text-ink">{c}</strong>)}</span>
         </li>
         <li className="flex gap-2.5">
           <Truck aria-hidden className="mt-1 h-4 w-4 shrink-0 text-accent" />
           <span>
-            <strong className="text-ink">Laten leveren:</strong> wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we
-            komen leveren.
-          </span>
+            {rich(t("<0>Laten leveren:</0> wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we komen leveren."), (c) => <strong className="text-ink">{c}</strong>)}</span>
         </li>
         {online && (
           <li className="flex gap-2.5">
@@ -76,32 +75,31 @@ function CheckoutCard({ total, online, href, onRequest }: { total: number; onlin
         )}
       </ul>
       <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
-        <span className="text-sm text-ink/70">Producten incl. btw</span>
+        <span className="text-sm text-ink/70">{t("Producten incl. btw")}</span>
         <span className="text-xl font-semibold tabular-nums">{formatPrice(total)}</span>
       </div>
-      <p className="mt-1 text-xs text-ink/55">De leveringskost ziet u bij het afrekenen, zodra uw postcode bekend is.</p>
+      <p className="mt-1 text-xs text-ink/55">{t("De leveringskost ziet u bij het afrekenen, zodra uw postcode bekend is.")}</p>
       <Link
         href={href}
         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-4 text-base font-semibold text-white transition-colors hover:bg-accent-deep"
       >
-        <CreditCard aria-hidden className="h-5 w-5" /> Afrekenen <ArrowRight aria-hidden className="h-4 w-4" />
+        <CreditCard aria-hidden className="h-5 w-5" />{" "}{t("Afrekenen")}{" "}<ArrowRight aria-hidden className="h-4 w-4" />
       </Link>
-      <button type="button" onClick={onRequest} className="mt-3 w-full text-center text-sm font-medium text-ink/60 underline underline-offset-2 hover:text-accent-deep">
-        Liever eerst een bevestiging per mail? Bestelling versturen zonder te betalen
-      </button>
+      <button type="button" onClick={onRequest} className="mt-3 w-full text-center text-sm font-medium text-ink/60 underline underline-offset-2 hover:text-accent-deep">{t("Liever eerst een bevestiging per mail? Bestelling versturen zonder te betalen")}</button>
     </div>
   );
 }
 
 function Qty({ line }: { line: CartLine }) {
+  const { t, tr } = useT();
   const button = "grid h-9 w-9 place-items-center text-ink/60 transition-colors hover:text-accent-deep";
   return (
     <span className="inline-flex items-center rounded-full border border-brand/25 bg-white">
-      <button type="button" className={button} onClick={() => setCartQty(line.id, line.qty - 1)} aria-label={`Minder ${line.label}`}>
+      <button type="button" className={button} onClick={() => setCartQty(line.id, line.qty - 1)} aria-label={t("Minder {0}", tr(line.label))}>
         <Minus className="h-4 w-4" />
       </button>
       <span className="min-w-8 text-center text-sm font-semibold tabular-nums">{line.qty}</span>
-      <button type="button" className={button} onClick={() => setCartQty(line.id, line.qty + 1)} aria-label={`Meer ${line.label}`}>
+      <button type="button" className={button} onClick={() => setCartQty(line.id, line.qty + 1)} aria-label={t("Meer {0}", tr(line.label))}>
         <Plus className="h-4 w-4" />
       </button>
     </span>
@@ -109,6 +107,7 @@ function Qty({ line }: { line: CartLine }) {
 }
 
 export default function CartView() {
+  const { lang, t, tr, rich, to } = useT();
   const cart = useCart();
   // Staffelprijzen (src/lib/volume-pricing.ts): e.g. lariks € 4,55/m from 100 m in total.
   // Then a running deal (src/lib/deals.ts), e.g. Black Friday hazelaar.
@@ -129,9 +128,13 @@ export default function CartView() {
       .catch(() => {});
   }, []);
   const canPay = Boolean(checkout?.ready);
-  const checkoutHref = `/afrekenen/${place?.postcode ? `?postcode=${place.postcode}${place.city ? `&gemeente=${encodeURIComponent(place.city)}` : ""}` : ""}`;
+  const checkoutHref = `${to("/afrekenen/")}${place?.postcode ? `?postcode=${place.postcode}${place.city ? `&gemeente=${encodeURIComponent(place.city)}` : ""}` : ""}`;
   const onOrder = cart.filter((l) => !l.available);
   const notes = [...new Set(onOrder.map((l) => orderTerm(l.handle).note))];
+  const later = (line: CartLine) => {
+    const own = orderTerm(line.handle).later;
+    return own && tr(own);
+  };
   // A large order of gates made to order: said once, under the product's last line.
   const handleQty = new Map<string, number>();
   for (const l of cart) handleQty.set(l.handle, (handleQty.get(l.handle) ?? 0) + l.qty);
@@ -149,18 +152,11 @@ export default function CartView() {
     return (
       <div className="max-w-2xl rounded-card border border-line bg-white p-6 sm:p-8">
         <ShoppingCart aria-hidden className="h-8 w-8 text-accent" />
-        <p className="mt-3 font-display text-xl font-semibold">Uw winkelmandje is leeg</p>
-        <p className="mt-2 text-sm leading-6 text-ink/70">
-          Kies op een productpagina in de prijslijst hoeveel u wilt en klik op <strong>In winkelmandje</strong>. Zo verzamelt u
-          producten van verschillende pagina&apos;s en verstuurt u ze hier in één keer.
-        </p>
+        <p className="mt-3 font-display text-xl font-semibold">{t("Uw winkelmandje is leeg")}</p>
+        <p className="mt-2 text-sm leading-6 text-ink/70">{rich(t("Kies op een productpagina in de prijslijst hoeveel u wilt en klik op <0>In winkelmandje</0>. Zo verzamelt u producten van verschillende pagina's en verstuurt u ze hier in één keer."), (c) => <strong>{c}</strong>)}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link href="/shop/" className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-deep">
-            Naar de shop
-          </Link>
-          <Link href="/calculator/" className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-white px-6 py-3 text-sm font-semibold hover:border-accent hover:text-accent-deep">
-            Afsluiting berekenen
-          </Link>
+          <Link href={to("/shop/")} className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white hover:bg-accent-deep">{t("Naar de shop")}</Link>
+          <Link href={to("/calculator/")} className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-white px-6 py-3 text-sm font-semibold hover:border-accent hover:text-accent-deep">{t("Afsluiting berekenen")}</Link>
         </div>
       </div>
     );
@@ -169,33 +165,33 @@ export default function CartView() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
       {cart.length > 0 && (
-        <section aria-label="Gekozen producten">
+        <section aria-label={t("Gekozen producten")}>
           <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white">
             {lines.map((line) => (
               <li key={line.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5 sm:px-5">
                 <div className="min-w-0 flex-1 basis-56">
-                  <Link href={pageOf(line)} className="font-semibold text-ink hover:text-accent-deep">
-                    {line.product}
+                  <Link href={pageOf(lang, line)} className="font-semibold text-ink hover:text-accent-deep">
+                    {tr(line.product)}
                   </Link>
-                  <p className="text-sm text-ink/65">{line.label}</p>
-                  {line.note && <p className="text-xs leading-5 text-ink/60">{line.note}</p>}
+                  <p className="text-sm text-ink/65">{tr(line.label)}</p>
+                  {line.note && <p className="text-xs leading-5 text-ink/60">{tr(line.note)}</p>}
                   <p className="text-xs text-ink/55">
                     {(line.was ?? line.dealWas) !== undefined && <span className="mr-1 line-through">{formatPrice((line.was ?? line.dealWas)!)}</span>}
-                    {formatPrice(line.unit)} per stuk{line.was !== undefined ? " (staffelprijs)" : ""}
+                    {t("{0} per stuk{1}", formatPrice(line.unit), line.was !== undefined ? tr(" (staffelprijs)") : "")}
                     {line.deal !== undefined && (
                       <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-semibold text-white">Black Friday −{line.deal}%</span>
                     )}
                     {!line.available && (
                       <span className="ml-2 rounded-full bg-accent/10 px-2 py-0.5 font-semibold text-accent-deep">
-                        {orderTerm(line.handle).badge}
+                        {tr(orderTerm(line.handle).badge)}
                       </span>
                     )}
                   </p>
-                  {backorderNote(stock[line.id], line.qty, orderTerm(line.handle).later) && (
-                    <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{backorderNote(stock[line.id], line.qty, orderTerm(line.handle).later)}</p>
+                  {backorderNote(stock[line.id], line.qty, later(line), lang) && (
+                    <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{backorderNote(stock[line.id], line.qty, later(line), lang)}</p>
                   )}
-                  {lastOfHandle.get(line.handle) === line.id && bulkNote(line.handle, handleQty.get(line.handle) ?? 0) && (
-                    <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{bulkNote(line.handle, handleQty.get(line.handle) ?? 0)}</p>
+                  {lastOfHandle.get(line.handle) === line.id && bulkNote(line.handle, handleQty.get(line.handle) ?? 0, lang) && (
+                    <p className="mt-1 text-xs leading-5 font-medium text-accent-deep">{bulkNote(line.handle, handleQty.get(line.handle) ?? 0, lang)}</p>
                   )}
                 </div>
                 <Qty line={line} />
@@ -204,7 +200,7 @@ export default function CartView() {
                   type="button"
                   onClick={() => setCartQty(line.id, 0)}
                   className="grid h-9 w-9 place-items-center rounded-full text-ink/45 transition-colors hover:bg-red-50 hover:text-red-700"
-                  aria-label={`${line.product} ${line.label} verwijderen`}
+                  aria-label={t("{0} {1} verwijderen", tr(line.product), tr(line.label))}
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -212,17 +208,15 @@ export default function CartView() {
             ))}
           </ul>
           <div className="mt-3 flex items-center justify-between gap-4 rounded-card bg-brand-dark px-4 py-3.5 text-white sm:px-5">
-            <span className="text-sm">
-              Totaal incl. btw ({cartCount(cart)} {cartCount(cart) === 1 ? "stuk" : "stuks"})
-            </span>
+            <span className="text-sm">{t("Totaal incl. btw ({0} {1})", cartCount(cart), cartCount(cart) === 1 ? t("stuk") : t("stuks"))}</span>
             <span className="text-xl font-semibold tabular-nums">{formatPrice(cartTotal(lines))}</span>
           </div>
           <DealNote lines={cart} />
           {lariks && lariks.metres > 0 && (
             <p className="mt-2 rounded-xl bg-brand-soft/60 px-4 py-2.5 text-sm text-ink/75">
               {lariks.reached
-                ? `Staffelprijs lariks: € 4,55 per meter (u bestelt ${lariks.metres} m).`
-                : `Lariks schaaldelen: nog ${lariks.missing} m tot de staffelprijs van € 4,55 per meter (vanaf 100 m, lengtes gemengd).`}
+                ? t("Staffelprijs lariks: € 4,55 per meter (u bestelt {0} m).", lariks.metres)
+                : t("Lariks schaaldelen: nog {0} m tot de staffelprijs van € 4,55 per meter (vanaf 100 m, lengtes gemengd).", lariks.missing)}
             </p>
           )}
           <DeliveryEstimator lines={priced} onPostcode={onPostcode} />
@@ -230,34 +224,29 @@ export default function CartView() {
             <div className="mt-4 flex gap-2 rounded-xl border border-accent/25 bg-accent/5 px-3.5 py-3 text-sm leading-6 text-ink/80">
               <Clock aria-hidden className="mt-1 h-4 w-4 shrink-0 text-accent-deep" />
               <div>
-                <strong className="text-ink">Op bestelling:</strong> u vraagt deze artikelen gewoon mee aan; wij mailen u de levertermijn.
-                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink/65">
+                {rich(t("<0>Op bestelling:</0> u vraagt deze artikelen gewoon mee aan; wij mailen u de levertermijn."), (c) => <strong className="text-ink">{c}</strong>)}<ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink/65">
                   {notes.map((note) => (
-                    <li key={note}>{note}</li>
+                    <li key={note}>{tr(note)}</li>
                   ))}
                 </ul>
               </div>
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link href="/shop/" className="inline-flex items-center gap-1.5 font-medium text-accent hover:text-accent-deep">
-              <ArrowLeft className="h-4 w-4" /> Verder winkelen
-            </Link>
-            <button type="button" onClick={clearCart} className="font-medium text-ink/55 hover:text-red-700">
-              Winkelmandje leegmaken
-            </button>
+            <Link href={to("/shop/")} className="inline-flex items-center gap-1.5 font-medium text-accent hover:text-accent-deep">
+              <ArrowLeft className="h-4 w-4" />{" "}{t("Verder winkelen")}</Link>
+            <button type="button" onClick={clearCart} className="font-medium text-ink/55 hover:text-red-700">{t("Winkelmandje leegmaken")}</button>
           </div>
         </section>
       )}
-      <section aria-label={canPay && !asRequest && !sent ? "Afrekenen" : "Bestelling versturen"} className="lg:sticky lg:top-24">
+      <section aria-label={canPay && !asRequest && !sent ? t("Afrekenen") : t("Bestelling versturen")} className="lg:sticky lg:top-24">
         {canPay && !asRequest && !sent ? (
           <CheckoutCard total={cartTotal(lines)} online={Boolean(checkout?.online)} href={checkoutHref} onRequest={() => setAsRequest(true)} />
         ) : (
           <>
             {canPay && !sent && (
               <button type="button" onClick={() => setAsRequest(false)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent-deep hover:text-ink">
-                <ArrowLeft aria-hidden className="h-4 w-4" /> Toch meteen afrekenen en betalen
-              </button>
+                <ArrowLeft aria-hidden className="h-4 w-4" />{" "}{t("Toch meteen afrekenen en betalen")}</button>
             )}
             <OrderRequestForm
               lines={requestLines}

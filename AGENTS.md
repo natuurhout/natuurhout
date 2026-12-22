@@ -64,7 +64,15 @@ metadata, images, or configuration. Heed deprecation notices.
   Step 2 (shop) is done: `/fr/`, `/fr/produits/` ("Nos produits", one page; the Dutch group pages map to its anchors), `/fr/produit/<slug>/`,
   `/fr/contact/`, `/fr/a-propos/`, `/fr/conseils/` (the tips, `src/lib/artikels/fr.ts`). A new product needs a French name + slug (`src/lib/i18n/products.ts`), a text
   (`product-texts.ts`) and its option names in `fr.ts` (`npm test` says what is missing; until then it shows in Dutch).
-  What both homepages share is in `src/lib/home.ts`. Ordering (calculator, offerte, winkelmandje, afrekenen) is still Dutch.
+  What both homepages share is in `src/lib/home.ts`.
+  Step 3 (ordering) and the mails and PDFs of step 4 are done: `/fr/calculateur/`, `/fr/devis/`, `/fr/panier/`, `/fr/paiement/`, `/fr/paiement/merci/`.
+  The ordering components serve both languages: `useT()` (`src/lib/i18n/use-t.tsx`), texts in `fr-order.ts`; lines and delivery answers put
+  together in Dutch are translated on screen by `order-texts.ts` (the API answers and everything stored stay Dutch).
+  Forms send `lang` (and `textFr`: free forms as the customer saw them). It is kept in `orders.lang`, the request's `data` and the invoice's `data`.
+  A French customer gets every mail and PDF in French with the same in Dutch below / on the next page, one number (`fr-mail.ts`; `bothLanguages` in
+  `worker/shop/mail.ts`, `versions` in `pdf.ts`, `confirmationMail` in `quote-email.ts`): a new customer text there needs a French one.
+  Our own inbox mails and the backend stay Dutch with a "[FR]" / "Frans" label. Tested by `worker/shop/french-orders.test.ts`.
+  Still Dutch: terms, privacy, FAQ, the 404 and the Deal texts.
   `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.

@@ -73,6 +73,9 @@ export function fulfilBadge(o: Pick<OrderRow, "status" | "delivery">): Badge | s
 
 export const orderChip = (o: Pick<OrderRow, "status" | "paid_at" | "delivery">) => html`${paymentBadge(o)} ${fulfilBadge(o)}`;
 
+/** Ordered in French: the customer's mails and PDFs are in French and Dutch. */
+const frenchBadge = (o: Pick<OrderRow, "lang">) => (o.lang === "fr" ? html` <span class="b info plain" title="Bestelde in het Frans: mails en documenten zijn Frans + Nederlands">Frans</span>` : "");
+
 const channel = (o: Pick<OrderRow, "source">) => (o.source === "website" ? "Webshop" : o.source === "offerte" ? "Offerte" : "Manueel");
 const deliveryLabel = (o: Pick<OrderRow, "delivery">) => (o.delivery ? "Levering" : "Afhalen in Zele");
 
@@ -238,7 +241,7 @@ export function orderTable(ctx: Ctx, rows: (OrderRow & { line_count?: number })[
 ${rows.map(
   (o) => html`<tr data-href="${ctx.base}/bestellingen/${o.id}">${select ? html`<td class="sel"><input type="checkbox" name="id" value="${o.id}" aria-label="Selecteer ${o.number}"></td>` : ""}<td><a class="strong" href="${ctx.base}/bestellingen/${o.id}">#${o.number}</a>${
     o.mail_status === "mislukt" ? html` <span class="b critical plain" title="De mail naar de inbox is mislukt">mail mislukt</span>` : ""
-  }</td>
+  }${frenchBadge(o)}</td>
 <td title="${when(o.created_at)}">${shortDate(o.created_at)}</td>
 ${withCustomer ? html`<td class="cust">${o.company || o.name || o.email}</td>` : ""}
 <td>${channel(o)}</td><td class="num">${euro(o.total)}</td><td>${paymentBadge(o)}</td><td>${fulfilBadge(o)}</td>${
@@ -287,7 +290,7 @@ export async function ordersCsv(ctx: Ctx): Promise<Response> {
     .bind(...args)
     .all<ListRow>();
   const text = (b: Safe | string) => String(b).replace(/<[^>]+>/g, "").trim();
-  const headers = ["Bestelling", "Datum", "Klant", "Bedrijf", "E-mail", "Telefoon", "Adres", "Postcode", "Gemeente", "Kanaal", "Betaalstatus", "Afhandeling", "Leveringsmethode", "Artikelen", "Totaal", "Mededeling"];
+  const headers = ["Bestelling", "Datum", "Klant", "Bedrijf", "E-mail", "Telefoon", "Adres", "Postcode", "Gemeente", "Kanaal", "Betaalstatus", "Afhandeling", "Leveringsmethode", "Artikelen", "Totaal", "Mededeling", "Taal"];
   const cell = (v: unknown) => {
     let s = v === null || v === undefined ? "" : String(v);
     if (/^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s)) s = `'${s}`;
@@ -295,7 +298,7 @@ export async function ordersCsv(ctx: Ctx): Promise<Response> {
   };
   const rows = results.map((o) => [
     o.number, when(o.created_at), o.name, o.company, o.email, o.phone, o.street, o.postcode, o.city, channel(o),
-    text(paymentBadge(o)), text(fulfilBadge(o)), deliveryLabel(o), o.line_count, o.total.toFixed(2).replace(".", ","), o.ogm,
+    text(paymentBadge(o)), text(fulfilBadge(o)), deliveryLabel(o), o.line_count, o.total.toFixed(2).replace(".", ","), o.ogm, o.lang === "fr" ? "Frans" : "Nederlands",
   ]);
   const csv = "﻿" + [headers, ...rows].map((r) => r.map(cell).join(";")).join("\r\n");
   return new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="natuurhout-bestellingen-${todayBE()}.csv"` } });
@@ -367,7 +370,7 @@ async function parseLines(ctx: Ctx, form: FormData): Promise<NewLine[]> {
 
 // ---------------------------------------------------------------- new order
 
-type QuoteData = { lines?: { id?: number; group: string; label: string; detail: string; qty: number; unit: number | null }[]; street?: string; postcode?: string; city?: string; remarks?: string };
+type QuoteData = { lines?: { id?: number; group: string; label: string; detail: string; qty: number; unit: number | null }[]; street?: string; postcode?: string; city?: string; remarks?: string; lang?: string };
 
 export async function orderNew(ctx: Ctx): Promise<Response> {
   const p = ctx.url.searchParams;
@@ -375,6 +378,7 @@ export async function orderNew(ctx: Ctx): Promise<Response> {
   let contact: Record<string, string | number | null> | null = null;
   let prefill: Pick<NewLine, "variant_id" | "label" | "qty" | "unit">[] = [];
   let requestId: number | null = null;
+  let lang = "nl";
   let address = { street: "", postcode: "", city: "", remarks: "" };
   const fromRequest = Number(p.get("aanvraag"));
   if (fromRequest) {
@@ -394,6 +398,7 @@ export async function orderNew(ctx: Ctx): Promise<Response> {
         ? { variant_id: hit.variant.id, label: "", qty: l.qty, unit: parseFloat(hit.variant.price) }
         : { variant_id: null, label: [l.group, l.label, l.detail].filter(Boolean).join(" – ").slice(0, 200), qty: l.qty, unit: l.unit ?? 0 };
     });
+    if (data.lang === "fr") lang = "fr";
     address = { street: data.street ?? "", postcode: data.postcode ?? "", city: data.city ?? "", remarks: data.remarks ?? "" };
   } else if (Number(p.get("klant"))) {
     contact = await ctx.db.prepare("SELECT * FROM contacts WHERE id = ?").bind(Number(p.get("klant"))).first();
@@ -416,7 +421,8 @@ ${requestId ? html`<input type="hidden" name="request_id" value="${requestId}">`
       c("phone"),
     )}${f("vat_number", "Btw-nummer (bedrijf)", "")}</div>
 <div class="fields">${f("street", "Straat + nr", address.street || c("street"))}${f("postcode", "Postcode", address.postcode || c("postcode"))}${f("city", "Gemeente", address.city || c("city"))}
-<label>Levering<select name="delivery"><option value="0">Afhalen in Zele</option><option value="1">Levering</option></select></label></div>
+<label>Levering<select name="delivery"><option value="0">Afhalen in Zele</option><option value="1">Levering</option></select></label>
+<label>Taal klant<select name="lang"><option value="nl">Nederlands</option><option value="fr" ${lang === "fr" ? raw("selected") : ""}>Frans (mails en documenten Frans + Nederlands)</option></select></label></div>
 <label>Opmerking<textarea name="remarks">${address.remarks}</textarea></label></section>
 <section class="card"><h2>Regels</h2>${lineEditor(products, prefill, prefill.length ? 2 : 5)}</section>
 <div class="actions"><label style="margin:0">Toegewezen aan<select name="assigned_to">${userOptions(ctx, ctx.user.email)}</select></label><button>Bestelling aanmaken</button></div>
@@ -457,6 +463,7 @@ export async function orderCreate(ctx: Ctx, form: FormData): Promise<Response> {
     postcode: field(form, "postcode", 10),
     city: field(form, "city", 100),
     remarks: field(form, "remarks", 4000),
+    lang: field(form, "lang"),
     created_by: ctx.user.email,
     assigned_to: assigned && ctx.users.has(assigned) ? assigned : null,
     lines,
@@ -641,7 +648,7 @@ ${
     ctx,
     `Bestelling ${order.number}`,
     "bestellingen",
-    html`<div class="ph"><a class="back" href="${ctx.base}/bestellingen" aria-label="Terug naar bestellingen">${icon("back")}</a><h1>#${order.number} ${paymentBadge(order)} ${fulfilBadge(order)}</h1><span style="flex:1"></span>
+    html`<div class="ph"><a class="back" href="${ctx.base}/bestellingen" aria-label="Terug naar bestellingen">${icon("back")}</a><h1>#${order.number} ${paymentBadge(order)} ${fulfilBadge(order)}${frenchBadge(order)}</h1><span style="flex:1"></span>
 <a class="btn ghost" href="${post}/bevestiging.pdf" target="_blank">Afdrukken</a>${menu}
 <span class="seg"><a href="${siblings?.newer ? `${ctx.base}/bestellingen/${siblings.newer}` : "#"}" class="${siblings?.newer ? "" : "off"}" aria-label="Nieuwere bestelling">${icon("left")}</a><a href="${
       siblings?.older ? `${ctx.base}/bestellingen/${siblings.older}` : "#"
