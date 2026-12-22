@@ -39,7 +39,7 @@ export default function FrenchPrivacy() {
         <li><strong>Paiement&nbsp;:</strong> le montant, le mode de paiement et la réussite ou non du paiement. Lors d’un paiement en ligne, vous n’indiquez vos données de carte ou de banque que chez MultiSafepay&nbsp;; elles ne nous parviennent pas. En cas de virement, nous voyons le paiement sur notre compte.</li>
         <li><strong>Données techniques&nbsp;:</strong> votre adresse IP et les données de votre navigateur, que notre hébergeur conserve brièvement pour sécuriser le site web et empêcher les abus (comme le spam).</li>
         <li><strong>Nombre de visiteurs&nbsp;:</strong> nous comptons de manière anonyme combien de personnes visitent le site web et quelles pages elles consultent, sans cookies et sans conserver votre adresse IP. Un visiteur n’est reconnu que le jour même, grâce à un code qui change chaque jour&nbsp;; ensuite, ce code ne peut plus être relié à vous.</li>
-        <li><strong>Utilisation du site web</strong> dans Google Analytics et Meta&nbsp;: uniquement si vous autorisez les cookies statistiques ou marketing (voir notre <Link href="/cookiebeleid-eu/">politique de cookies</Link>, en néerlandais).</li>
+        <li><strong>Utilisation du site web</strong> dans Google Analytics et Meta&nbsp;: uniquement si vous autorisez les cookies statistiques ou marketing (voir notre <Link href="/fr/cookies/">politique de cookies</Link>).</li>
       </ul>
       <p>Nous ne demandons pas de données sensibles et ne créons pas de comptes d’utilisateur.</p>
 
@@ -129,7 +129,7 @@ export default function FrenchPrivacy() {
           <tr>
             <td>Votre choix de cookies et votre panier</td>
             <td>-</td>
-            <td>Dans votre propre navigateur, jusqu’à ce que vous les modifiiez ou les effaciez (voir la <Link href="/cookiebeleid-eu/">politique de cookies</Link>, en néerlandais).</td>
+            <td>Dans votre propre navigateur, jusqu’à ce que vous les modifiiez ou les effaciez (voir la <Link href="/fr/cookies/">politique de cookies</Link>).</td>
           </tr>
         </tbody>
       </table>
@@ -149,7 +149,7 @@ export default function FrenchPrivacy() {
         <li>de retirer à tout moment votre consentement aux cookies, via le bouton «&nbsp;Paramètres des cookies&nbsp;» en bas de chaque page.</li>
       </ul>
       <p>
-        Vous lirez comment faire sur la page <Link href="/verzoek-toegang-tot-data/">demande d’accès à vos données</Link> (en néerlandais), ou
+        Vous lirez comment faire sur la page <Link href="/fr/mes-donnees/">demande d’accès à vos données</Link>, ou
         écrivez-nous simplement à info@natuurhout.be. Nous répondons dans un délai d’un mois, et c’est gratuit.
       </p>
       <p>

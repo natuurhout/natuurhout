@@ -8,9 +8,9 @@ import { localHref, translate, type Lang } from "@/lib/i18n";
  * The legal pages (algemene voorwaarden, gebruiksvoorwaarden,
  * privacyverklaring, cookiebeleid, verzoek toegang tot data), rewritten in
  * Nov 2026 for the website as it works now (handbuilt-routes.json): a
- * readable column, the date of the last change, links between them. In French:
- * the algemene voorwaarden and the privacyverklaring (src/app/fr/); change the
- * Dutch and the French page together.
+ * readable column, the date of the last change, links between them. All
+ * five exist in French as well (src/app/fr/): change the Dutch and the French
+ * page together.
  */
 
 export const LEGAL_UPDATED = "25 november 2026";

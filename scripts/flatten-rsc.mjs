@@ -42,4 +42,6 @@ function visit(dir) {
 }
 
 visit(OUT);
+// The French 404 page: Cloudflare serves the nearest 404.html above a dead address.
+copyFileSync(join(OUT, "fr/404/index.html"), join(OUT, "fr/404.html"));
 console.log(`flatten-rsc: wrote ${copied} flattened RSC segment files`);

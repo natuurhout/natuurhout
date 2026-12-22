@@ -14,7 +14,8 @@
  * locally it answers at http://localhost:<port>/__beheer/ (needs
  * ADMIN_DEV_EMAIL in .dev.vars).
  *
- * Everything else goes to the static assets unchanged (404 → out/404.html);
+ * Everything else goes to the static assets unchanged (404 → out/404.html,
+ * below /fr/ out/fr/404.html);
  * raw *.html paths and /404/ answer 404 like on Vercel.
  */
 import { NO_OVERRIDES } from "../src/lib/catalog-overrides";
@@ -217,9 +218,9 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
 
   // Export artefacts that Next never served as URLs on Vercel: raw .html
   // files and the 404 page's own folder. Answer them with the 404 page.
-  if (path.endsWith(".html") || path === "/404/") {
+  if (path.endsWith(".html") || path === "/404/" || path === "/fr/404/") {
     return env.ASSETS.fetch(
-      new Request(new URL("/__not-found__/", url), request),
+      new Request(new URL(path.startsWith("/fr/") ? "/fr/__not-found__/" : "/__not-found__/", url), request),
     );
   }
 

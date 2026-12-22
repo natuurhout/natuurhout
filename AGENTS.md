@@ -57,7 +57,7 @@ metadata, images, or configuration. Heed deprecation notices.
   `src/lib/tracking.ts` / `src/lib/cart.ts`, payment and delivery) and update `LEGAL_UPDATED`.
   The old WooCommerce account URLs redirect (`next.config.ts`).
 - French site (started Dec 2026, step 1 = the shell): pages below `src/app/fr/`, Dutch pages in `src/app/(nl)/` (same URLs);
-  each has its own root layout around `src/components/SiteShell.tsx`, the 404 is `src/app/global-not-found.tsx`.
+  each has its own root layout around `src/components/SiteShell.tsx`, the Dutch 404 is `src/app/global-not-found.tsx`.
   Texts: `src/lib/i18n/` (the Dutch text is the key, `fr.ts` the translation; a new Dutch text in a shared component
   needs a French one). Translate only what is shown: volume pricing, deals and stock read the Dutch titles and labels.
   A new French page goes in `FR_ROUTES` (`routes.ts`); links to pages that are not in it go to the Dutch page.
@@ -72,8 +72,9 @@ metadata, images, or configuration. Heed deprecation notices.
   A French customer gets every mail and PDF in French with the same in Dutch below / on the next page, one number (`fr-mail.ts`; `bothLanguages` in
   `worker/shop/mail.ts`, `versions` in `pdf.ts`, `confirmationMail` in `quote-email.ts`): a new customer text there needs a French one.
   Our own inbox mails and the backend stay Dutch with a "[FR]" / "Frans" label. Tested by `worker/shop/french-orders.test.ts`.
-  Terms and privacy are translated (`/fr/conditions-generales/`, `/fr/confidentialite/`): change the Dutch and the French page together.
-  Still Dutch: gebruiksvoorwaarden, cookiebeleid, verzoek toegang tot data, FAQ, the 404 and the Deal texts.
+  The five legal pages and the FAQ are translated (`/fr/conditions-generales/`, `/fr/conditions-utilisation/`, `/fr/confidentialite/`, `/fr/cookies/`,
+  `/fr/mes-donnees/`, `/fr/faq/`): change the Dutch and the French page together. French 404: `src/app/fr/404/`, copied to `out/fr/404.html` after the build.
+  Still Dutch: the Deal texts (not shown on the French site).
   `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.

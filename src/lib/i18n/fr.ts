@@ -120,6 +120,12 @@ export const FR = {
   "Cookiebeleid (EU)": "Politique de cookies (UE)",
   "Cookie-instellingen": "Paramètres des cookies",
 
+  // 404
+  "Deze pagina bestaat niet (meer)": "Cette page n’existe pas (ou plus)",
+  "Misschien is de link verouderd of bevat het adres een tikfout. Gebruik de zoekfunctie bovenaan, of kies hieronder wat u zoekt.":
+    "Le lien est peut-être périmé ou l’adresse contient une faute de frappe. Utilisez la recherche en haut de la page ou choisissez ci-dessous ce que vous cherchez.",
+  "Prijs berekenen": "Calculer le prix",
+
   // Cookie banner
   "Cookies op natuurhout.be": "Cookies sur natuurhout.be",
   "We gebruiken cookies om te meten hoe de site gebruikt wordt (statistieken) en om onze advertenties af te stemmen (marketing). Noodzakelijke cookies staan altijd aan. Lees ons":
