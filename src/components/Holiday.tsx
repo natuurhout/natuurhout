@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { HOLIDAY_NOTICE, holidayNoticeShown } from "@/lib/opening-hours";
+import { localHref, translate, translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * The holiday notice (HOLIDAY_NOTICE in src/lib/opening-hours.ts). Like the deals,
@@ -23,16 +25,18 @@ function useHolidayNotice(): boolean {
 
 /** Strip above the header on every page. */
 export function HolidayBanner() {
+  const lang = useLang();
+  const t = translator(lang);
   if (!useHolidayNotice()) return null;
   return (
     <Link
-      href="/contact/#openingsuren"
+      href={localHref(lang, "/contact/#openingsuren")}
       className="block bg-brand-dark px-4 py-2 text-center text-[13px] leading-5 text-white hover:bg-black sm:text-sm"
     >
       <CalendarDays aria-hidden className="mr-1.5 inline h-4 w-4 -translate-y-px text-accent-bright" />
-      <strong>{HOLIDAY_NOTICE.title}</strong> {HOLIDAY_NOTICE.short}:{" "}
-      <span className="hidden md:inline">do 24/12 en wo 30/12 open tot 12:00, gesloten 25–26/12 en 31/12–3/1.</span>{" "}
-      <span className="whitespace-nowrap underline decoration-white/40 underline-offset-2">Bekijk de uren</span>
+      <strong>{translate(lang, HOLIDAY_NOTICE.title)}</strong> {translate(lang, HOLIDAY_NOTICE.short)}:{" "}
+      <span className="hidden md:inline">{t("do 24/12 en wo 30/12 open tot 12:00, gesloten 25–26/12 en 31/12–3/1.")}</span>{" "}
+      <span className="whitespace-nowrap underline decoration-white/40 underline-offset-2">{t("Bekijk de uren")}</span>
       <ArrowRight aria-hidden className="ml-1 inline h-3.5 w-3.5 -translate-y-px" />
     </Link>
   );

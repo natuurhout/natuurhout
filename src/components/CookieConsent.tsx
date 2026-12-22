@@ -9,8 +9,12 @@ import {
   saveConsent,
   type Consent,
 } from "@/lib/tracking";
+import { localHref, translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 export default function CookieConsent() {
+  const lang = useLang();
+  const t = translator(lang);
   const [open, setOpen] = useState(false);
   const [statistics, setStatistics] = useState(false);
   const [marketing, setMarketing] = useState(false);
@@ -46,18 +50,18 @@ export default function CookieConsent() {
       className="fixed inset-x-3 bottom-3 z-40 mx-auto max-h-[70vh] max-w-xl overflow-y-auto rounded-card border border-line bg-white p-4 text-[13px] leading-5 sm:text-sm sm:leading-6 text-ink shadow-xl shadow-ink/20 sm:inset-x-6 sm:bottom-6 sm:p-6"
     >
       <p className="font-display text-base font-semibold sm:text-lg">
-        Cookies op natuurhout.be
+        {t("Cookies op natuurhout.be")}
       </p>
       <p className="mt-1 text-ink/75">
-        We gebruiken cookies om te meten hoe de site gebruikt wordt
-        (statistieken) en om onze advertenties af te stemmen (marketing).
-        Noodzakelijke cookies staan altijd aan. Lees ons{" "}
-        <Link href="/cookiebeleid-eu/" className="underline underline-offset-2">
-          cookiebeleid
+        {t(
+          "We gebruiken cookies om te meten hoe de site gebruikt wordt (statistieken) en om onze advertenties af te stemmen (marketing). Noodzakelijke cookies staan altijd aan. Lees ons",
+        )}{" "}
+        <Link href={localHref(lang, "/cookiebeleid-eu/")} className="underline underline-offset-2">
+          {t("cookiebeleid")}
         </Link>{" "}
-        en onze{" "}
-        <Link href="/privacyverklaring/" className="underline underline-offset-2">
-          privacyverklaring
+        {t("en onze")}{" "}
+        <Link href={localHref(lang, "/privacyverklaring/")} className="underline underline-offset-2">
+          {t("privacyverklaring")}
         </Link>
         .
       </p>
@@ -69,7 +73,7 @@ export default function CookieConsent() {
             disabled
             className="h-5 w-5 accent-accent sm:h-4 sm:w-4"
           />{" "}
-          Noodzakelijk
+          {t("Noodzakelijk")}
         </label>
         <label className="inline-flex min-h-9 items-center gap-2">
           <input
@@ -78,7 +82,7 @@ export default function CookieConsent() {
             onChange={(e) => setStatistics(e.target.checked)}
             className="h-5 w-5 accent-accent sm:h-4 sm:w-4"
           />{" "}
-          Statistieken
+          {t("Statistieken")}
         </label>
         <label className="inline-flex min-h-9 items-center gap-2">
           <input
@@ -87,7 +91,7 @@ export default function CookieConsent() {
             onChange={(e) => setMarketing(e.target.checked)}
             className="h-5 w-5 accent-accent sm:h-4 sm:w-4"
           />{" "}
-          Marketing
+          {t("Marketing")}
         </label>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:flex sm:flex-wrap">
@@ -96,21 +100,21 @@ export default function CookieConsent() {
           onClick={() => choose({ statistics: true, marketing: true })}
           className="col-span-2 rounded-full bg-accent px-5 py-2.5 font-medium text-white transition-colors hover:bg-accent-deep"
         >
-          Alles accepteren
+          {t("Alles accepteren")}
         </button>
         <button
           type="button"
           onClick={() => choose({ statistics, marketing })}
           className="rounded-full border border-ink/20 px-4 py-2.5 font-medium transition-colors hover:border-ink/40 sm:px-5"
         >
-          Keuze opslaan
+          {t("Keuze opslaan")}
         </button>
         <button
           type="button"
           onClick={() => choose({ statistics: false, marketing: false })}
           className="rounded-full border border-ink/20 px-5 py-2.5 font-medium text-ink/70 sm:border-transparent transition-colors hover:text-ink"
         >
-          Weigeren
+          {t("Weigeren")}
         </button>
       </div>
     </div>

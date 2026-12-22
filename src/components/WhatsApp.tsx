@@ -1,4 +1,5 @@
-import { WHATSAPP } from "@/lib/contact";
+import { whatsAppHref } from "@/lib/contact";
+import { translator, type Lang } from "@/lib/i18n";
 
 /* WhatsApp's own glyph (lucide has no brand icons). */
 export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -14,13 +15,13 @@ export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) 
  * price-list total (data-sticky-cta, see globals.css), where it would cover
  * the order button; those pages carry a WhatsApp link in their contact card.
  */
-export default function WhatsAppFloat() {
+export default function WhatsAppFloat({ lang }: { lang: Lang }) {
   return (
     <a
-      href={WHATSAPP.href}
+      href={whatsAppHref(lang)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Stuur ons een bericht via WhatsApp"
+      aria-label={translator(lang)("Stuur ons een bericht via WhatsApp")}
       className="wa-float group fixed bottom-4 right-4 z-30 inline-flex h-14 items-center gap-2 rounded-full bg-[#25D366] pl-4 pr-4 text-sm font-bold text-[#0b3d1f] shadow-lg shadow-ink/25 transition-transform hover:scale-105 sm:bottom-6 sm:right-6 sm:pr-5"
     >
       <WhatsAppIcon className="h-6 w-6 shrink-0" />

@@ -56,6 +56,12 @@ metadata, images, or configuration. Heed deprecation notices.
   `src/app/<slug>/page.tsx`): keep them in step with the site (processors, cookies in
   `src/lib/tracking.ts` / `src/lib/cart.ts`, payment and delivery) and update `LEGAL_UPDATED`.
   The old WooCommerce account URLs redirect (`next.config.ts`).
+- French site (started Dec 2026, step 1 = the shell): pages below `src/app/fr/`, Dutch pages in `src/app/(nl)/` (same URLs);
+  each has its own root layout around `src/components/SiteShell.tsx`, the 404 is `src/app/global-not-found.tsx`.
+  Texts: `src/lib/i18n/` (the Dutch text is the key, `fr.ts` the translation; a new Dutch text in a shared component
+  needs a French one). Translate only what is shown: volume pricing, deals and stock read the Dutch titles and labels.
+  A new French page goes in `FR_ROUTES` (`routes.ts`); links to pages that are not in it go to the Dutch page.
+  `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.
 

@@ -6,6 +6,7 @@ import { isPermanentlyNoindexLegacyPath, legacyPages } from "@/lib/legacy";
 import { groupHref, pageLinks, productMenu, QUOTE_HREF } from "@/lib/navigation";
 import { NEW_PROJECTS, newProjectHref } from "@/lib/realisaties";
 import { ARTIKELS, artikelCard, artikelHref } from "@/lib/artikels";
+import { localHref, translate, translator, type Lang } from "@/lib/i18n";
 
 export type SearchKind = "Productgroep" | "Webshop" | "Pagina" | "Info" | "Realisatie";
 
@@ -52,13 +53,17 @@ const HIDDEN = new Set(["/", "/project/boerenlandhekken/"]);
 
 const shortTitle = (title: string) => title.split(" | ")[0].trim();
 
-function build(): SearchItem[] {
+function build(lang: Lang): SearchItem[] {
+  const t = translator(lang);
   const items: SearchItem[] = [];
   const seen = new Set<string>();
   const add = (item: SearchItem) => {
     if (seen.has(item.href)) return;
     seen.add(item.href);
-    items.push({ ...item, keywords: [item.keywords, SYNONYMS[item.href]].filter(Boolean).join(" ") || undefined });
+    // The Dutch name still finds the French item.
+    const title = translate(lang, item.title);
+    const keywords = [item.keywords, SYNONYMS[item.href], title !== item.title && item.title].filter(Boolean).join(" ") || undefined;
+    items.push({ ...item, title, href: localHref(lang, item.href), keywords });
   };
 
   const tilePhoto = new Map(categories.map((tile) => [tile.href, tile.src]));
@@ -67,7 +72,7 @@ function build(): SearchItem[] {
     legacyPages.find((page) => page.pathname === pathname)?.blocks.find((block) => block.type === "image")?.src;
 
   for (const group of productMenu) {
-    add({ title: `${group.title}: alle producten`, href: groupHref(group), kind: "Productgroep", keywords: group.links.map((link) => link.label).join(" "), image: tilePhoto.get(group.links[0].href) });
+    add({ title: `${translate(lang, group.title)}${lang === "fr" ? "\u00a0" : ""}: ${t("alle producten")}`, href: groupHref(group), kind: "Productgroep", keywords: group.links.map((link) => link.label).join(" "), image: tilePhoto.get(group.links[0].href) });
   }
   for (const group of productMenu) {
     for (const link of group.links) {
@@ -78,7 +83,7 @@ function build(): SearchItem[] {
         kind: "Productgroep",
         keywords: group.title,
         image: tilePhoto.get(link.href) ?? (product ? CARD_PHOTOS[product.handle] ?? product.images[0]?.src : firstPhoto(link.href)),
-        price: product?.priceFrom ? `vanaf ${formatPrice(product.priceFrom)}` : undefined,
+        price: product?.priceFrom ? `${t("vanaf")} ${formatPrice(product.priceFrom)}` : undefined,
       });
     }
   }
@@ -91,9 +96,11 @@ function build(): SearchItem[] {
       kind: "Webshop",
       keywords: product.tags.join(" "),
       image: CARD_PHOTOS[product.handle] ?? product.images[0]?.src,
-      price: product.priceFrom ? `vanaf ${formatPrice(product.priceFrom)}` : undefined,
+      price: product.priceFrom ? `${t("vanaf")} ${formatPrice(product.priceFrom)}` : undefined,
     });
   }
+  // Articles, projects and the WordPress pages are not translated.
+  if (lang === "fr") return items;
   for (const artikel of ARTIKELS) {
     add({ title: artikel.title, href: artikelHref(artikel), kind: "Info", keywords: `tips ${artikel.summary}`, image: artikelCard(artikel).src });
   }
@@ -115,4 +122,5 @@ function build(): SearchItem[] {
   return items;
 }
 
-export const searchIndex = build();
+const indexes = { nl: build("nl"), fr: build("fr") };
+export const searchIndex = (lang: Lang) => indexes[lang];

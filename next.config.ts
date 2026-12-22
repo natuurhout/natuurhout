@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Two root layouts (src/app/(nl), src/app/fr), so the 404 page is src/app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   // Hosted on Cloudflare Workers as a static export (./out). The Worker in
   // worker/index.ts serves /api/offerte/ and reproduces trailingSlash and the
   // redirects() below (it imports this file), with the same 308s as Next.

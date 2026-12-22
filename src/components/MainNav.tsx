@@ -8,10 +8,12 @@ import { ArrowRight, ChevronDown, Mail, Menu, Phone, Search, ShoppingCart, Smart
 import OpeningStatus from "@/components/OpeningStatus";
 import SearchBox from "@/components/SearchBox";
 import { cartCount, useCart } from "@/lib/cart";
-import { EMAIL, MOBILE, PHONE, WHATSAPP } from "@/lib/contact";
+import { EMAIL, MOBILE, PHONE, WHATSAPP, whatsAppHref } from "@/lib/contact";
 import { WhatsAppIcon } from "@/components/WhatsApp";
 import { groupHref, pageLinks, productMenu, PROMO_HREF, QUOTE_HREF } from "@/lib/navigation";
 import type { SearchItem } from "@/lib/search";
+import { localHref, translate, translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * The dark navigation bar (≥ 992px) and the compact mobile bar (< 992px).
@@ -23,8 +25,10 @@ import type { SearchItem } from "@/lib/search";
 /** The winkelmandje, with the number of pieces in it. */
 function CartLink({ className }: { className: string }) {
   const count = cartCount(useCart());
+  const lang = useLang();
+  const t = translator(lang);
   return (
-    <Link href="/winkelmandje/" aria-label={count ? `Winkelmandje: ${count} ${count === 1 ? "stuk" : "stuks"}` : "Winkelmandje"} className={`relative ${className}`}>
+    <Link href={localHref(lang, "/winkelmandje/")} aria-label={count ? `${t("Winkelmandje")}: ${count} ${count === 1 ? t("stuk") : t("stuks")}` : t("Winkelmandje")} className={`relative ${className}`}>
       <ShoppingCart aria-hidden className="h-[18px] w-[18px]" />
       {count > 0 && (
         <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold leading-none text-white">
@@ -39,6 +43,9 @@ const productPaths = productMenu.flatMap((group) => [groupHref(group), ...group.
 
 export default function MainNav({ searchItems, promoCount }: { searchItems: SearchItem[]; promoCount: number }) {
   const pathname = usePathname();
+  const lang = useLang();
+  const t = translator(lang);
+  const to = (href: string) => localHref(lang, href);
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProducts, setMobileProducts] = useState(false);
@@ -134,10 +141,10 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
     else links[Math.min(next, links.length - 1)]?.focus();
   }
 
-  const isActive = (href: string) => pathname.startsWith(href);
+  const isActive = (href: string) => pathname.startsWith(to(href));
   // The Promo's item only shows while there are promotions.
   const visibleLinks = pageLinks.filter((link) => link.href !== PROMO_HREF || promoCount > 0);
-  const productsActive = megaOpen || productPaths.some(isActive) || pathname === "/producten/";
+  const productsActive = megaOpen || productPaths.some(isActive) || pathname === to("/producten/");
 
   const navLink = (active: boolean) =>
     `relative flex h-16 items-center whitespace-nowrap px-2.5 text-[14px] font-semibold transition-colors after:absolute after:inset-x-2.5 after:bottom-0 after:h-1 after:origin-left after:bg-accent after:transition-transform xl:px-4 xl:text-[15px] xl:after:inset-x-4 ${
@@ -156,15 +163,15 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
       >
         <div className="mx-auto flex h-16 max-w-[1400px] items-center px-4 sm:px-6 lg:px-8">
           <Link
-            href="/"
-            aria-label="Natuurhout home"
+            href={to("/")}
+            aria-label={t("Natuurhout home")}
             inert={!stuck}
             className={`shrink-0 overflow-hidden transition-all duration-300 ease-out ${stuck ? "mr-3 max-w-[120px] opacity-100 xl:mr-5 xl:max-w-[160px]" : "mr-0 max-w-0 opacity-0"}`}
           >
             <Image src="/logo-natuurhout-licht.png" alt="Natuurhout" width={557} height={107} className="h-auto w-[112px] max-w-none xl:w-[150px]" />
           </Link>
 
-          <nav aria-label="Hoofdnavigatie" className="flex min-w-0 items-stretch">
+          <nav aria-label={t("Hoofdnavigatie")} className="flex min-w-0 items-stretch">
             <button
               ref={productButton}
               type="button"
@@ -185,27 +192,27 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
               aria-controls="producten-menu"
               aria-haspopup="true"
             >
-              Producten &amp; Prijzen
+              {t("Producten & Prijzen")}
               <ChevronDown aria-hidden className={`ml-1.5 h-4 w-4 transition-transform ${megaOpen ? "rotate-180" : ""}`} />
             </button>
             {visibleLinks.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={to(link.href)}
                 className={navLink(isActive(link.href))}
                 aria-current={isActive(link.href) ? "page" : undefined}
                 onPointerEnter={() => setMegaOpen(false)}
                 onFocus={() => setMegaOpen(false)}
               >
-                {link.label}
-                {link.href === PROMO_HREF && <PromoCount count={promoCount} />}
+                {translate(lang, link.label)}
+                {link.href === PROMO_HREF && <PromoCount count={promoCount} label={t("lopende promo's")} />}
               </Link>
             ))}
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 pl-3 xl:gap-3">
-            <Link href={QUOTE_HREF} className={`${primaryButton} h-10 px-3.5 text-[14px] xl:px-5`}>
-              Offerte aanvragen
+            <Link href={to(QUOTE_HREF)} className={`${primaryButton} h-10 px-3.5 text-[14px] xl:px-5`}>
+              {t("Offerte aanvragen")}
             </Link>
             <CartLink className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-white/45 text-white transition-colors hover:border-white hover:bg-white hover:text-brand-dark" />
           </div>
@@ -228,12 +235,12 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
                   <div key={group.title}>
                     <p className="border-b-2 border-accent pb-2 text-xs font-bold uppercase tracking-[0.1em] text-ink [hyphens:manual]">
                       <Link
-                        href={groupHref(group)}
+                        href={to(groupHref(group))}
                         onClick={() => setMegaOpen(false)}
-                        aria-current={pathname === groupHref(group) ? "page" : undefined}
+                        aria-current={pathname === to(groupHref(group)) ? "page" : undefined}
                         className="group/kop inline-flex items-center gap-1.5 transition-colors hover:text-accent-deep"
                       >
-                        {group.menuTitle ?? group.title}
+                        {translate(lang, group.menuTitle ?? group.title)}
                         <ArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-accent transition-transform group-hover/kop:translate-x-0.5" />
                       </Link>
                     </p>
@@ -241,14 +248,14 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
                       {group.links.map((link) => (
                         <li key={link.href}>
                           <Link
-                            href={link.href}
+                            href={to(link.href)}
                             onClick={() => setMegaOpen(false)}
                             aria-current={isActive(link.href) ? "page" : undefined}
                             className={`flex min-h-10 items-center border-b border-line py-2 text-sm font-semibold transition-colors hover:text-accent-deep ${
                               isActive(link.href) ? "text-accent-deep" : "text-ink"
                             }`}
                           >
-                            {link.label}
+                            {translate(lang, link.label)}
                           </Link>
                         </li>
                       ))}
@@ -258,20 +265,21 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
               </div>
               <div className="mt-7 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                 <div className="flex flex-wrap gap-x-8 gap-y-2">
-                  <Link href="/producten/" onClick={() => setMegaOpen(false)} className="inline-flex items-center gap-2 text-sm font-bold text-accent-deep hover:text-ink">
-                    Bekijk alle producten <ArrowRight aria-hidden className="h-4 w-4" />
+                  <Link href={to("/producten/")} onClick={() => setMegaOpen(false)} className="inline-flex items-center gap-2 text-sm font-bold text-accent-deep hover:text-ink">
+                    {t("Bekijk alle producten")} <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
-                  <Link href="/shop/" onClick={() => setMegaOpen(false)} className="inline-flex items-center gap-2 text-sm font-bold text-accent-deep hover:text-ink">
-                    Alle prijzen in de catalogus <ArrowRight aria-hidden className="h-4 w-4" />
+                  <Link href={to("/shop/")} onClick={() => setMegaOpen(false)} className="inline-flex items-center gap-2 text-sm font-bold text-accent-deep hover:text-ink">
+                    {t("Alle prijzen in de catalogus")} <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
                 </div>
                 {/* The calculator as a strip under the columns: six product groups need the full width. */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-sm bg-brand-soft px-5 py-3.5">
                   <p className="text-sm leading-6 text-ink/75">
-                    <strong className="font-bold text-ink">Afsluitingscalculator:</strong> kies houtsoort, hoogte en lengte, en krijg meteen een richtprijs met materiaallijst.
+                    <strong className="font-bold text-ink">{t("Afsluitingscalculator:")}</strong>{" "}
+                    {t("kies houtsoort, hoogte en lengte, en krijg meteen een richtprijs met materiaallijst.")}
                   </p>
-                  <Link href="/calculator/" onClick={() => setMegaOpen(false)} className={`${primaryButton} w-fit shrink-0 px-5 py-2.5 text-sm`}>
-                    Start de calculator <ArrowRight aria-hidden className="h-4 w-4" />
+                  <Link href={to("/calculator/")} onClick={() => setMegaOpen(false)} className={`${primaryButton} w-fit shrink-0 px-5 py-2.5 text-sm`}>
+                    {t("Start de calculator")} <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
                 </div>
               </div>
@@ -288,7 +296,7 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
         {/* Six items in a row: on small phones the logo and gaps shrink a bit;
             below 400px the call button goes (the numbers are in the menu). */}
         <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-1.5 px-4 min-[380px]:gap-2 sm:px-6">
-          <Link href="/" aria-label="Natuurhout home" className="mr-auto shrink-0">
+          <Link href={to("/")} aria-label={t("Natuurhout home")} className="mr-auto shrink-0">
             <Image src="/logo-natuurhout.png" alt="Natuurhout" width={557} height={107} className="h-auto w-[108px] min-[380px]:w-[128px] min-[400px]:w-[150px] sm:w-[190px]" preload />
           </Link>
           <button
@@ -299,7 +307,7 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
             }}
             aria-expanded={mobileSearch}
             aria-controls="mobiel-zoeken"
-            aria-label={mobileSearch ? "Zoeken sluiten" : "Zoeken"}
+            aria-label={mobileSearch ? t("Zoeken sluiten") : t("Zoeken")}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-line text-ink/70 transition-colors hover:border-accent hover:text-accent-deep"
           >
             {mobileSearch ? <X aria-hidden className="h-[18px] w-[18px]" /> : <Search aria-hidden className="h-[18px] w-[18px]" />}
@@ -307,13 +315,13 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
           <CartLink className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-line text-ink/70 transition-colors hover:border-accent hover:text-accent-deep" />
           <a
             href={PHONE.href}
-            aria-label={`Bel ons: ${PHONE.label}`}
+            aria-label={`${t("Bel ons:")} ${PHONE.label}`}
             className="hidden h-10 w-10 shrink-0 min-[400px]:inline-flex items-center justify-center rounded-sm border border-line text-accent-deep transition-colors hover:border-accent hover:bg-accent-deep hover:text-white"
           >
             <Phone aria-hidden className="h-[18px] w-[18px]" />
           </a>
-          <Link href={QUOTE_HREF} className={`${primaryButton} h-10 shrink-0 px-3 text-sm`}>
-            Offerte
+          <Link href={to(QUOTE_HREF)} className={`${primaryButton} h-10 shrink-0 px-3 text-sm`}>
+            {t("Offerte")}
           </Link>
           <button
             ref={hamburger}
@@ -324,7 +332,7 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
             }}
             aria-expanded={mobileOpen}
             aria-controls="mobiel-menu"
-            aria-label={mobileOpen ? "Menu sluiten" : "Menu openen"}
+            aria-label={mobileOpen ? t("Menu sluiten") : t("Menu openen")}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-brand-dark text-white transition-colors hover:bg-brand"
           >
             {mobileOpen ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
@@ -339,7 +347,7 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
 
         <nav
           id="mobiel-menu"
-          aria-label="Mobiele navigatie"
+          aria-label={t("Mobiele navigatie")}
           hidden={!mobileOpen}
           className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white shadow-xl"
         >
@@ -353,59 +361,59 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
                   aria-controls="mobiel-producten"
                   className="flex w-full items-center justify-between py-3.5 text-left text-[15px] font-bold text-ink"
                 >
-                  Producten &amp; Prijzen
+                  {t("Producten & Prijzen")}
                   <ChevronDown aria-hidden className={`h-5 w-5 text-ink/60 transition-transform ${mobileProducts ? "rotate-180" : ""}`} />
                 </button>
                 <div id="mobiel-producten" hidden={!mobileProducts} className="pb-3">
                   {productMenu.map((group) => (
                     <div key={group.title} className="mt-2">
                       <Link
-                        href={groupHref(group)}
+                        href={to(groupHref(group))}
                         onClick={() => closeMobile()}
                         className="flex items-center gap-1.5 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-deep hover:text-ink"
                       >
-                        {group.title}
+                        {translate(lang, group.title)}
                         <ArrowRight aria-hidden className="h-3.5 w-3.5" />
                       </Link>
                       <ul className="mt-1">
                         {group.links.map((link) => (
                           <li key={link.href}>
                             <Link
-                              href={link.href}
+                              href={to(link.href)}
                               onClick={() => closeMobile()}
                               aria-current={isActive(link.href) ? "page" : undefined}
                               className="block rounded-sm px-3 py-2 text-sm font-medium text-ink/85 hover:bg-ground hover:text-ink"
                             >
-                              {link.label}
+                              {translate(lang, link.label)}
                             </Link>
                           </li>
                         ))}
                       </ul>
                     </div>
                   ))}
-                  <Link href="/producten/" onClick={() => closeMobile()} className="mt-2 inline-flex items-center gap-2 px-3 py-2 text-sm font-bold text-accent-deep">
-                    Bekijk alle producten <ArrowRight aria-hidden className="h-4 w-4" />
+                  <Link href={to("/producten/")} onClick={() => closeMobile()} className="mt-2 inline-flex items-center gap-2 px-3 py-2 text-sm font-bold text-accent-deep">
+                    {t("Bekijk alle producten")} <ArrowRight aria-hidden className="h-4 w-4" />
                   </Link>
                 </div>
               </li>
               {visibleLinks.map((link) => (
                 <li key={link.href}>
                   <Link
-                    href={link.href}
+                    href={to(link.href)}
                     onClick={() => closeMobile()}
                     aria-current={isActive(link.href) ? "page" : undefined}
                     className={`flex items-center py-3.5 text-[15px] font-bold ${isActive(link.href) ? "text-accent-deep" : "text-ink"}`}
                   >
-                    {link.label}
-                    {link.href === PROMO_HREF && <PromoCount count={promoCount} />}
+                    {translate(lang, link.label)}
+                    {link.href === PROMO_HREF && <PromoCount count={promoCount} label={t("lopende promo's")} />}
                   </Link>
                 </li>
               ))}
             </ul>
 
             <div className="mt-4 grid gap-2.5">
-              <Link href={QUOTE_HREF} onClick={() => closeMobile()} className={`${primaryButton} h-12 px-5 text-[15px]`}>
-                Offerte aanvragen
+              <Link href={to(QUOTE_HREF)} onClick={() => closeMobile()} className={`${primaryButton} h-12 px-5 text-[15px]`}>
+                {t("Offerte aanvragen")}
               </Link>
             </div>
 
@@ -415,13 +423,14 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
                 <Phone aria-hidden className="h-4 w-4 text-accent" /> {PHONE.label}
               </a>
               <a href={MOBILE.href} className="flex items-center gap-2 font-semibold text-ink hover:text-accent-deep">
-                <Smartphone aria-hidden className="h-4 w-4 text-accent" /> Gsm {MOBILE.label}
+                <Smartphone aria-hidden className="h-4 w-4 text-accent" /> {t("Gsm")} {MOBILE.label}
               </a>
-              <a href={WHATSAPP.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-ink hover:text-accent-deep">
+              <a href={whatsAppHref(lang)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-ink hover:text-accent-deep">
                 <WhatsAppIcon className="h-4 w-4 text-[#1da851]" /> WhatsApp ({WHATSAPP.label})
               </a>
               <a href={EMAIL.href} className="flex items-center gap-2 font-semibold text-ink hover:text-accent-deep">
                 <Mail aria-hidden className="h-4 w-4 text-accent" /> {EMAIL.label}
+                {lang === "fr" && <span className="font-normal text-ink/60">(de préférence)</span>}
               </a>
             </div>
           </div>
@@ -432,11 +441,11 @@ export default function MainNav({ searchItems, promoCount }: { searchItems: Sear
 }
 
 /** Number of current promotions, as a small orange badge after "Promo's". */
-function PromoCount({ count }: { count: number }) {
+function PromoCount({ count, label }: { count: number; label: string }) {
   return (
     <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold leading-none text-white">
       {count}
-      <span className="sr-only"> lopende promo&apos;s</span>
+      <span className="sr-only"> {label}</span>
     </span>
   );
 }

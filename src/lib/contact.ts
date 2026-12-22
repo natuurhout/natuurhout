@@ -27,6 +27,9 @@ export const WHATSAPP = {
   href: `https://wa.me/3252558858?text=${encodeURIComponent("Hallo Natuurhout, ")}`,
 };
 
+/** The WhatsApp link with its opening words in the language of the page. */
+export const whatsAppHref = (lang: "nl" | "fr") => (lang === "fr" ? WHATSAPP.href.replace("Hallo", "Bonjour") : WHATSAPP.href);
+
 /*
  * Google Business profile score, copied by hand from Google (no API key):
  * update the rating when it changes. Checked 8 Oct 2026 (4,9 from 30
