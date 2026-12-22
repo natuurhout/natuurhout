@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mainPage } from "@/lib/canonical-pages";
+import { productHref, productTitle, translate, translator, type Lang } from "@/lib/i18n";
 import { ArrowRight } from "lucide-react";
 import {
   compareAtPrice,
@@ -15,10 +15,13 @@ import { CARD_PHOTOS } from "@/lib/extra-photos";
 // Commerce tile: framed white card on the grey ground, square media matching
 // the catalogue's dominant 1:1 shop photography, a two-line title box so
 // prices line up across a row, and price plus action pinned to the bottom.
-// Titles and prices stay verbatim shop data — never reworded or rounded.
-export default function ProductCard({ product }: { product: Product }) {
+// Titles and prices stay verbatim shop data — never reworded or rounded
+// (in French the title comes from src/lib/i18n/products.ts).
+export default function ProductCard({ product, lang = "nl" }: { product: Product; lang?: Lang }) {
+  const t = translator(lang);
+  const title = productTitle(lang, product);
   const card = CARD_PHOTOS[product.handle];
-  const img = card ? { src: card, alt: product.title } : product.images[0];
+  const img = card ? { src: card, alt: title } : product.images[0];
   const hasRange =
     product.priceFrom && product.priceTo && product.priceFrom !== product.priceTo;
   // The card shows priceFrom, so its "was" price and percentage must come from
@@ -37,14 +40,14 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <Link
-      href={mainPage(product.handle)}
+      href={productHref(lang, product.handle)}
       className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg hover:shadow-ink/10"
     >
       <div className="relative aspect-square overflow-hidden bg-brand-soft/50">
         {img ? (
           <Image
             src={img.src}
-            alt={img.alt}
+            alt={lang === "fr" ? title : img.alt}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -58,17 +61,17 @@ export default function ProductCard({ product }: { product: Product }) {
           )}
           {promoOnly && (
             <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">
-              Promo
+              {t("Promo")}
             </span>
           )}
           {product.sale && (
             <span className="rounded-full bg-accent-deep px-2.5 py-1 text-xs font-semibold text-white">
-              Sale
+              {t("Sale")}
             </span>
           )}
           {!product.available && (
             <span className="rounded-full bg-ink/85 px-2.5 py-1 text-xs font-medium text-white">
-              {orderTerm(product.handle).badge}
+              {translate(lang, orderTerm(product.handle).badge)}
             </span>
           )}
         </div>
@@ -76,12 +79,12 @@ export default function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col p-4">
         <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-ink group-hover:text-accent">
-          {product.title}
+          {title}
         </h3>
         <div className="mt-auto flex items-end justify-between gap-3 pt-3">
           <p className="leading-tight">
             {hasRange && (
-              <span className="mr-1 text-xs text-ink/55">vanaf</span>
+              <span className="mr-1 text-xs text-ink/55">{t("vanaf")}</span>
             )}
             {product.priceFrom && (
               <span className="text-lg font-semibold text-ink">

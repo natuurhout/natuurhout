@@ -91,8 +91,9 @@ export function orderTerm(handle: string): OrderTerm {
 }
 
 /** For a large order of a product made to order (all its variants together), or null. */
-export function bulkNote(handle: string, qty: number): string | null {
+export function bulkNote(handle: string, qty: number, lang: "nl" | "fr" = "nl"): string | null {
   const above = orderTerm(handle).bulkAbove;
   if (above === undefined || qty <= above) return null;
+  if (lang === "fr") return `Plus de ${above} portillons\u00a0: la fabrication et la livraison peuvent alors durer un peu plus de ±3 jours ouvrables. Nous vous communiquons le délai par e-mail.`;
   return `Meer dan ${above} poorten: dan kunnen productie en levering wat langer duren dan ±3 werkdagen. We laten u de levertermijn per mail weten.`;
 }

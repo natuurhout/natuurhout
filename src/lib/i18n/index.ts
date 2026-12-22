@@ -1,4 +1,6 @@
+import { mainPage, SHOP_CANONICAL } from "@/lib/canonical-pages";
 import { FR } from "./fr";
+import { FR_PRODUCTS } from "./products";
 import { FR_ROUTES } from "./routes";
 
 /*
@@ -18,9 +20,23 @@ export const translator = (lang: Lang) => (text: keyof typeof FR) => (lang === "
 /** For texts from data (menu, products): Dutch while there is no translation yet. */
 export const translate = (lang: Lang, text: string): string => (lang === "fr" && (FR as Record<string, string>)[text]) || text;
 
+const productPath = (handle: string) => `/fr/produit/${FR_PRODUCTS[handle]?.slug ?? handle}/`;
+
+// A /project/ page two products share (SHOP_CANONICAL) opens the first of the two.
+const PROJECT_PAGES = Object.fromEntries(Object.entries(SHOP_CANONICAL).reverse().map(([handle, path]) => [path, productPath(handle)]));
+
 /** The French address of a Dutch page (query and hash kept); the Dutch page while there is no French one. */
 export function localHref(lang: Lang, href: string): string {
   if (lang === "nl") return href;
   const [, path, rest] = /^([^?#]*)(.*)$/.exec(href)!;
-  return (FR_ROUTES[path] ?? path) + rest;
+  const handle = /^\/shop\/([\w-]+)\/$/.exec(path)?.[1];
+  const target = handle ? productPath(handle) : (FR_ROUTES[path] ?? PROJECT_PAGES[path] ?? path);
+  return target.includes("#") ? target : target + rest;
 }
+
+/** A product's page: in Dutch its main page, in French always its own page. */
+export const productHref = (lang: Lang, handle: string) => (lang === "fr" ? productPath(handle) : mainPage(handle));
+
+/** A product's name; a promo card has a title of its own (in fr.ts). */
+export const productTitle = (lang: Lang, product: { handle: string; title: string }): string =>
+  lang === "fr" ? ((FR as Record<string, string>)[product.title] ?? FR_PRODUCTS[product.handle]?.title ?? product.title) : product.title;

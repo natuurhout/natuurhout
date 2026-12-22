@@ -19,6 +19,7 @@
  */
 import { NO_OVERRIDES } from "../src/lib/catalog-overrides";
 import { SOLD_OUT_PIECES } from "../src/lib/catalog";
+import { FR_PRODUCTS } from "../src/lib/i18n/products";
 import { loadCatalog, singlePieceStock } from "./shop/catalog";
 import nextConfig from "../next.config";
 import { ADMIN_HOST, handleAdmin, type AdminEnv } from "./admin";
@@ -173,6 +174,8 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
   // A sold-out single piece has no page any more (SOLD_OUT_PIECES in src/lib/catalog.ts).
   const piece = /^\/shop\/([\w-]+)\/?$/.exec(path)?.[1];
   if (piece && SOLD_OUT_PIECES.has(piece)) return new Response(null, { status: 302, headers: { Location: "/shop/" } });
+  if ([...SOLD_OUT_PIECES].some((handle) => path.replace(/\/$/, "") === `/fr/produit/${FR_PRODUCTS[handle]?.slug ?? handle}`))
+    return new Response(null, { status: 302, headers: { Location: "/fr/boutique/" } });
 
   for (const { pattern, names, destination } of await compile()) {
     const match = pattern.exec(path);

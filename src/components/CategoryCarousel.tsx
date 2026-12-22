@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import type { CategoryTile } from "@/lib/categories";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 
 const INTERVAL_MS = 2800;
@@ -17,6 +19,7 @@ const INTERVAL_MS = 2800;
  * reduced motion, and with the pause button (WCAG 2.2.2).
  */
 export default function CategoryCarousel({ tiles }: { tiles: CategoryTile[] }) {
+  const t = translator(useLang());
   const trackRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -55,19 +58,19 @@ export default function CategoryCarousel({ tiles }: { tiles: CategoryTile[] }) {
       onBlur={() => setHovered(false)}
     >
       <div className="mb-4 flex justify-end gap-2">
-        <button type="button" onClick={() => step(-1)} aria-label="Vorige productgroep" className={buttonClass}>
+        <button type="button" onClick={() => step(-1)} aria-label={t("Vorige productgroep")} className={buttonClass}>
           <ChevronLeft className="h-4 w-4" />
         </button>
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Carrousel pauzeren" : "Carrousel afspelen"}
+          aria-label={playing ? t("Carrousel pauzeren") : t("Carrousel afspelen")}
           aria-pressed={!playing}
           className={buttonClass}
         >
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
-        <button type="button" onClick={() => step(1)} aria-label="Volgende productgroep" className={buttonClass}>
+        <button type="button" onClick={() => step(1)} aria-label={t("Volgende productgroep")} className={buttonClass}>
           <ChevronRight className="h-4 w-4" />
         </button>
       </div>
@@ -75,8 +78,8 @@ export default function CategoryCarousel({ tiles }: { tiles: CategoryTile[] }) {
       <div
         ref={trackRef}
         role="region"
-        aria-roledescription="carrousel"
-        aria-label="Onze productgroepen"
+        aria-roledescription={t("carrousel")}
+        aria-label={t("Onze productgroepen")}
         className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {tiles.map((tile) => (

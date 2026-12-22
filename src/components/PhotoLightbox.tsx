@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 export type LightboxPhoto = { src: string; alt: string };
 
@@ -17,6 +19,7 @@ export type LightboxPhoto = { src: string; alt: string };
  * gallery follow the photo the visitor ended on.
  */
 export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPhoto[]; onChange?: (index: number) => void }) {
+  const t = translator(useLang());
   const [index, setIndex] = useState<number | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -86,7 +89,7 @@ export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPh
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Foto's van het project"
+      aria-label={t("Foto's van het project")}
       className="fixed inset-0 z-[100] flex flex-col bg-[#1c1f21]/95 text-white backdrop-blur-sm"
       onClick={(event) => event.target === event.currentTarget && close()}
     >
@@ -99,7 +102,7 @@ export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPh
           type="button"
           onClick={close}
           className="grid h-11 w-11 place-items-center rounded-full bg-white/10 transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-          aria-label="Sluiten"
+          aria-label={t("Sluiten")}
         >
           <X aria-hidden className="h-6 w-6" />
         </button>
@@ -131,7 +134,7 @@ export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPh
               type="button"
               onClick={() => go(-1)}
               className="absolute left-2 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-ink/60 ring-1 ring-white/20 transition-colors hover:bg-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:left-4"
-              aria-label="Vorige foto"
+              aria-label={t("Vorige foto")}
             >
               <ChevronLeft aria-hidden className="h-7 w-7" />
             </button>
@@ -139,7 +142,7 @@ export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPh
               type="button"
               onClick={() => go(1)}
               className="absolute right-2 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-ink/60 ring-1 ring-white/20 transition-colors hover:bg-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent sm:right-4"
-              aria-label="Volgende foto"
+              aria-label={t("Volgende foto")}
             >
               <ChevronRight aria-hidden className="h-7 w-7" />
             </button>
@@ -159,7 +162,7 @@ export default function PhotoLightbox({ photos, onChange }: { photos: LightboxPh
                 className={`relative block h-14 w-20 overflow-hidden rounded-lg ring-2 transition sm:h-16 sm:w-24 ${
                   i === index ? "ring-accent" : "opacity-60 ring-transparent hover:opacity-100"
                 }`}
-                aria-label={`Foto ${i + 1}`}
+                aria-label={`${t("Foto")} ${i + 1}`}
                 aria-current={i === index}
               >
                 <Image src={thumb.src} alt="" fill sizes="96px" className="object-cover" />

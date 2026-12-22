@@ -2,6 +2,8 @@
 
 import { Clock, Minus, Plus } from "lucide-react";
 import { useId } from "react";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 import { orderTerm } from "@/lib/made-to-order";
 
 export function Chip({
@@ -137,13 +139,14 @@ export function Field({
   hint?: string;
   children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => React.ReactNode;
 }) {
+  const t = translator(useLang());
   const id = useId();
   const messageId = `${id}-msg`;
   return (
     <div>
       <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
-        {required ? <span className="text-accent"> *</span> : <span className="font-normal text-ink/50"> (optioneel)</span>}
+        {required ? <span className="text-accent"> *</span> : <span className="font-normal text-ink/50">{` (${t("optioneel")})`}</span>}
       </label>
       <div className="mt-1.5">
         {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error || hint ? messageId : undefined })}

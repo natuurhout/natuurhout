@@ -21,12 +21,15 @@ import { volumeUnits } from "@/lib/volume-pricing";
 import { backorderNote } from "@/lib/order-limits";
 import { useStock } from "@/lib/stock";
 import { oakWithPostsaver } from "@/lib/price-updates";
+import { localHref, productTitle, translate, translator, type Lang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * Price list buy box: one row per shop variant with its price and a quantity,
  * so every price is visible without clicking through options. Variant titles
  * and prices are verbatim shop data. Several products (e.g. loose postsavers
- * and posts with a postsaver) share one total.
+ * and posts with a postsaver) share one total. On the French site the texts are
+ * translated where they are shown; the basket lines stay Dutch (volume pricing reads them).
  *
  * This site replaced natuurhout.shop (Xander, Oct 2026) and has no online
  * checkout. The chosen lines go into the winkelmandje (src/lib/cart.ts, sent
@@ -82,6 +85,7 @@ function Stepper({
   onChange: (n: number) => void;
   label: string;
 }) {
+  const t = translator(useLang());
   const btn =
     "grid h-9 w-9 place-items-center text-ink/60 transition-colors hover:text-accent disabled:text-ink/25 disabled:hover:text-ink/25";
   return (
@@ -91,7 +95,7 @@ function Stepper({
         className={`${btn} rounded-l-full`}
         onClick={() => onChange(Math.max(0, value - 1))}
         disabled={value <= 0}
-        aria-label={`Minder ${label}`}
+        aria-label={`${t("Minder")} ${label}`}
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
@@ -106,14 +110,14 @@ function Stepper({
           onChange(Number.isFinite(n) ? Math.min(n, 999) : 0);
         }}
         onFocus={(e) => e.target.select()}
-        aria-label={`Aantal ${label}`}
+        aria-label={`${t("Aantal")} ${label}`}
         className="h-9 w-9 bg-transparent text-center text-sm font-semibold tabular-nums outline-none placeholder:text-ink/35 focus:bg-ground"
       />
       <button
         type="button"
         className={`${btn} rounded-r-full`}
         onClick={() => onChange(Math.min(999, value + 1))}
-        aria-label={`Meer ${label}`}
+        aria-label={`${t("Meer")} ${label}`}
       >
         <Plus className="h-3.5 w-3.5" />
       </button>
@@ -122,14 +126,14 @@ function Stepper({
 }
 
 /** A choice's own photo beside its name; it opens large in the product's photo viewer. */
-function VariantPhoto({ photo, children }: { photo: { src: string; alt: string }; children: React.ReactNode }) {
+function VariantPhoto({ photo, children }: { photo: { src: string; alt: string; label: string }; children: React.ReactNode }) {
   return (
     <span className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
       <a
         href={photo.src}
         data-lightbox-src={photo.src}
         className="relative block h-8 w-10 shrink-0 cursor-zoom-in overflow-hidden rounded-md border border-line bg-[#f0f0f0] sm:h-11 sm:w-14"
-        aria-label={`Foto: ${photo.alt}`}
+        aria-label={`${photo.label}: ${photo.alt}`}
       >
         <Image src={photo.src} alt="" fill sizes="56px" className="object-cover" />
       </a>
@@ -151,6 +155,9 @@ function PriceTable({
   setQty: (id: number, n: number) => void;
   stock: Record<number, number>;
 }) {
+  const lang = useLang();
+  const t = translator(lang);
+  const term = orderTerm(product.handle);
   const multi = columns.length > 1;
   // When nothing is in stock the banner above the table says it once.
   const allOnOrder = product.variants.every((v) => !v.available);
@@ -161,20 +168,22 @@ function PriceTable({
         <tr>
           {columns.map((name) => (
             <th key={name} scope="col" className={`px-4 py-2.5 sm:px-5 ${multi ? "hidden sm:table-cell" : ""}`}>
-              {name}
+              {translate(lang, name)}
             </th>
           ))}
           {multi && (
             <th scope="col" className="px-4 py-2.5 sm:hidden">
-              {columns.join(" · ")}
+              {columns.map((name) => translate(lang, name)).join(" · ")}
             </th>
           )}
-          <th scope="col" className="px-2 py-2.5 text-right">Prijs</th>
-          <th scope="col" className="px-4 py-2.5 text-right sm:px-5">Aantal</th>
+          <th scope="col" className="px-2 py-2.5 text-right">{t("Prijs")}</th>
+          <th scope="col" className="px-4 py-2.5 text-right sm:px-5">{t("Aantal")}</th>
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ variant, cells, roll, continued }, i) => {
+        {rows.map(({ variant, cells: dutchCells, roll, continued }, i) => {
+          const cells = dutchCells.map((cell) => (variant.title === "Default Title" ? productTitle(lang, product) : translate(lang, cell)));
+          const photo = variantPhoto(product.handle, variant.id);
           const n = qty[variant.id] ?? 0;
           const was = compareAtPrice(variant);
           const price = parseFloat(variant.price);
@@ -194,27 +203,27 @@ function PriceTable({
                     c === 0 ? "font-medium" : ""
                   }`}
                 >
-                  {c === 0 && !continued && variantPhoto(product.handle, variant.id) ? (
-                    <VariantPhoto photo={variantPhoto(product.handle, variant.id)!}>{cell}</VariantPhoto>
+                  {c === 0 && !continued && photo ? (
+                    <VariantPhoto photo={{ src: photo.src, alt: lang === "fr" ? cell : photo.alt, label: t("Foto") }}>{cell}</VariantPhoto>
                   ) : c === 0 && continued ? (
                     <span className="sr-only">{cell}</span>
                   ) : (
                     cell
                   )}
                   {c === cells.length - 1 && roll !== null && (
-                    <span className="block text-xs font-normal text-ink/50">rol van {roll} m</span>
+                    <span className="block text-xs font-normal text-ink/50">{t("rol van")} {roll} m</span>
                   )}
                 </td>
               ))}
               {multi && (
                 <td className="px-4 py-2.5 align-middle font-medium sm:hidden">
                   {label}
-                  {roll !== null && <span className="block text-xs font-normal text-ink/50">rol van {roll} m</span>}
+                  {roll !== null && <span className="block text-xs font-normal text-ink/50">{t("rol van")} {roll} m</span>}
                 </td>
               )}
               <td className="whitespace-nowrap px-2 py-2.5 text-right align-middle">
                 {variant.promo && (
-                  <span className="mb-0.5 inline-block rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">Promo</span>
+                  <span className="mb-0.5 inline-block rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">{t("Promo")}</span>
                 )}
                 <span className={`block font-semibold ${was !== null || variant.promo ? "text-accent-deep" : ""}`}>{formatPrice(price)}</span>
                 {was !== null && <span className="block text-xs text-ink/45 line-through">{formatPrice(was)}</span>}
@@ -222,13 +231,13 @@ function PriceTable({
               </td>
               <td className="px-4 py-2 text-right align-middle sm:px-5">
                 <Stepper value={n} label={label} onChange={(value) => setQty(variant.id, value)} />
-                {backorderNote(stock[variant.id], n, orderTerm(product.handle).later) && (
-                  <span className="mt-1 ml-auto block max-w-56 text-left text-[11px] font-medium leading-4 text-accent-deep">{backorderNote(stock[variant.id], n, orderTerm(product.handle).later)}</span>
+                {backorderNote(stock[variant.id], n) && (
+                  <span className="mt-1 ml-auto block max-w-56 text-left text-[11px] font-medium leading-4 text-accent-deep">{backorderNote(stock[variant.id], n, term.later && translate(lang, term.later), lang)}</span>
                 )}
-                {!variant.available && (!allOnOrder || orderTerm(product.handle).short) && (
+                {!variant.available && (!allOnOrder || term.short) && (
                   <span className="mt-1 block text-[11px] font-medium leading-4 text-ink/55">
                     {/* "Op aanvraag, gemaakt in ±3 werkdagen" → two lines that never break inside */}
-                    {(orderTerm(product.handle).short ?? "op aanvraag*").split(", ").map((part, i) => (
+                    {translate(lang, term.short ?? "op aanvraag*").split(", ").map((part, i) => (
                       <span key={i} className="block whitespace-nowrap">
                         {part}
                       </span>
@@ -257,6 +266,8 @@ const NOTES: Record<string, string> = {
 const allOnProductOrder = (product: Product) => product.variants.every((v) => !v.available);
 
 export default function PriceList({ products: shown }: { products: Product[] }) {
+  const lang: Lang = useLang();
+  const t = translator(lang);
   // Eiken palen come with a request-only list of the same posts with a postsaver.
   const products = useMemo(
     () => shown.flatMap((product) => (product.handle === "eiken-palen" ? [product, oakWithPostsaver(product)].filter((p): p is Product => p !== null) : [product])),
@@ -324,7 +335,7 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
 
   function buyNow() {
     addLines();
-    router.push("/afrekenen/");
+    router.push(localHref(lang, "/afrekenen/"));
   }
 
   function openForm() {
@@ -340,16 +351,19 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
     <div>
       <div className="overflow-hidden rounded-card border border-line bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-line bg-brand-dark px-4 py-3 text-white sm:px-5">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.16em]">Prijslijst</h2>
-          <span className="text-xs text-white/70">Alle prijzen incl. btw</span>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.16em]">{t("Prijslijst")}</h2>
+          <span className="text-xs text-white/70">{t("Alle prijzen incl. btw")}</span>
         </div>
         {products.map((product, i) => {
           const soldOut = product.variants.some((v) => !v.available);
+          const term = orderTerm(product.handle);
+          const bulk = bulkNote(product.handle, product.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0), lang);
+          const note = NOTES[product.handle] ?? rentNote(product.handle);
           return (
             <div key={product.handle} className={i > 0 ? "border-t-4 border-ground" : ""}>
               {products.length > 1 && (
                 <h3 className="border-b border-line px-4 pb-2 pt-4 font-display text-base font-semibold sm:px-5">
-                  {product.title}
+                  {productTitle(lang, product)}
                 </h3>
               )}
               <PriceTable product={product} list={lists[i]} qty={qty} setQty={setQty} stock={stock} />
@@ -358,19 +372,19 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
                 <p className="flex items-start gap-2 border-t border-line bg-ground/60 px-4 py-2.5 text-xs leading-5 text-ink/65 sm:px-5">
                   <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink/45" />
                   <span>
-                    <strong className="font-semibold text-ink/80">{allOnProductOrder(product) || orderTerm(product.handle).short ? orderTerm(product.handle).badge : "* Op aanvraag"}:</strong>{" "}
-                    {orderTerm(product.handle).note}
+                    <strong className="font-semibold text-ink/80">{translate(lang, allOnProductOrder(product) || term.short ? term.badge : "* Op aanvraag")}{lang === "fr" && "\u00a0"}:</strong>{" "}
+                    {translate(lang, term.note)}
                   </span>
                 </p>
               )}
-              {bulkNote(product.handle, product.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0)) && (
+              {bulk && (
                 <p className="flex items-start gap-2 border-t border-line bg-accent/5 px-4 py-2.5 text-xs font-medium leading-5 text-accent-deep sm:px-5">
                   <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  <span>{bulkNote(product.handle, product.variants.reduce((n, v) => n + (qty[v.id] ?? 0), 0))}</span>
+                  <span>{bulk}</span>
                 </p>
               )}
-              {(NOTES[product.handle] ?? rentNote(product.handle)) && (
-                <p className="border-t border-line px-4 py-2.5 text-xs text-ink/55 sm:px-5">{NOTES[product.handle] ?? rentNote(product.handle)}</p>
+              {note && (
+                <p className="border-t border-line px-4 py-2.5 text-xs text-ink/55 sm:px-5">{translate(lang, note)}</p>
               )}
             </div>
           );
@@ -380,54 +394,54 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
       {/* Totals: sticks to the bottom of the screen while a long list scrolls */}
       <div data-sticky-cta className="sticky bottom-3 z-10 mt-4 rounded-card border border-line bg-white/95 p-4 shadow-lg shadow-ink/10 backdrop-blur sm:px-5">
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-ink/60">Subtotaal{pieces > 0 ? ` (${pieces} ${pieces === 1 ? "stuk" : "stuks"})` : ""}</dt>
+          <dt className="text-ink/60">{t("Subtotaal")}{pieces > 0 ? ` (${pieces} ${pieces === 1 ? t("stuk") : t("stuks")})` : ""}</dt>
           <dd className="text-right tabular-nums">{formatPrice(total)}</dd>
           {saved > 0 && (
             <>
-              <dt className="text-accent-deep">{staffel.some((u) => u !== null) ? "Staffelprijs: u bespaart" : "U bespaart"}</dt>
+              <dt className="text-accent-deep">{staffel.some((u) => u !== null) ? t("Staffelprijs: u bespaart") : t("U bespaart")}</dt>
               <dd className="text-right tabular-nums text-accent-deep">−{formatPrice(saved)}</dd>
             </>
           )}
         </dl>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
           <p>
-            <span className="block text-xs text-ink/60">Totaal incl. btw</span>
+            <span className="block text-xs text-ink/60">{t("Totaal incl. btw")}</span>
             <span className="text-2xl font-semibold tabular-nums">{formatPrice(total)}</span>
           </p>
           {lines.length > 0 ? (
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <button type="button" onClick={addLines} className={`${button} bg-accent text-white hover:bg-accent-deep`}>
                 <ShoppingCart className="h-4 w-4" />
-                In winkelmandje
+                {t("In winkelmandje")}
               </button>
               <button type="button" onClick={buyNow} className={`${button} border border-brand/25 bg-white text-ink hover:border-accent hover:text-accent-deep`}>
                 <Send className="h-4 w-4" />
-                Meteen bestellen
+                {t("Meteen bestellen")}
               </button>
             </div>
           ) : (
             <span className={`${button} bg-ink/10 text-ink/50`}>
               <ShoppingCart className="h-4 w-4" />
-              Kies een aantal
+              {t("Kies een aantal")}
             </span>
           )}
         </div>
         {added > 0 && lines.length === 0 ? (
           <p role="status" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-sm text-ink/80">
             <span className="flex items-center gap-1.5 font-medium text-ink">
-              <Check className="h-4 w-4 text-emerald-700" /> {added} {added === 1 ? "stuk" : "stuks"} toegevoegd aan uw winkelmandje
+              <Check className="h-4 w-4 text-emerald-700" /> {added} {added === 1 ? t("stuk") : t("stuks")} {t("toegevoegd aan uw winkelmandje")}
             </span>
-            <Link href="/winkelmandje/" className="font-semibold text-accent-deep underline underline-offset-2 hover:text-ink">
-              Bekijk winkelmandje ({inCart})
+            <Link href={localHref(lang, "/winkelmandje/")} className="font-semibold text-accent-deep underline underline-offset-2 hover:text-ink">
+              {t("Bekijk winkelmandje")} ({inCart})
             </Link>
           </p>
         ) : (
           inCart > 0 &&
           lines.length === 0 && (
             <p className="mt-3 text-sm text-ink/65">
-              In uw winkelmandje: {inCart} {inCart === 1 ? "stuk" : "stuks"}.{" "}
-              <Link href="/winkelmandje/" className="font-semibold text-accent-deep underline underline-offset-2 hover:text-ink">
-                Bekijk en reken af
+              {t("In uw winkelmandje:")} {inCart} {inCart === 1 ? t("stuk") : t("stuks")}.{" "}
+              <Link href={localHref(lang, "/winkelmandje/")} className="font-semibold text-accent-deep underline underline-offset-2 hover:text-ink">
+                {t("Bekijk en reken af")}
               </Link>
             </p>
           )
@@ -435,15 +449,13 @@ export default function PriceList({ products: shown }: { products: Product[] }) 
       </div>
       <p className="mt-2.5 text-xs leading-5 text-ink/55">
         {onOrder.length > 0 ? (
-          <>
-            Uw keuze bevat artikelen op bestelling: u bestelt ze gewoon mee en wij mailen u de levertermijn.
-          </>
+          t("Uw keuze bevat artikelen op bestelling: u bestelt ze gewoon mee en wij mailen u de levertermijn.")
         ) : inStock.length > 0 ? (
-          "Betaal meteen online (Bancontact, kaart, iDEAL) of via overschrijving."
+          t("Betaal meteen online (Bancontact, kaart, iDEAL) of via overschrijving.")
         ) : (
-          "Kies hierboven per uitvoering hoeveel u wilt en leg het in uw winkelmandje: zo bestelt u producten van verschillende pagina's in één keer, ook wat op bestelling is."
+          t("Kies hierboven per uitvoering hoeveel u wilt en leg het in uw winkelmandje: zo bestelt u producten van verschillende pagina's in één keer, ook wat op bestelling is.")
         )}{" "}
-        Levering mogelijk: de kosten hangen af van de locatie. Afhalen kan in Zele.
+        {t("Levering mogelijk: de kosten hangen af van de locatie. Afhalen kan in Zele.")}
       </p>
 
       {showForm && (

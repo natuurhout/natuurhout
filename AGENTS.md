@@ -61,6 +61,10 @@ metadata, images, or configuration. Heed deprecation notices.
   Texts: `src/lib/i18n/` (the Dutch text is the key, `fr.ts` the translation; a new Dutch text in a shared component
   needs a French one). Translate only what is shown: volume pricing, deals and stock read the Dutch titles and labels.
   A new French page goes in `FR_ROUTES` (`routes.ts`); links to pages that are not in it go to the Dutch page.
+  Step 2 (shop) is done: `/fr/`, `/fr/boutique/` (one page; the Dutch group pages map to its anchors), `/fr/produit/<slug>/`,
+  `/fr/contact/`, `/fr/a-propos/`. A new product needs a French name + slug (`src/lib/i18n/products.ts`), a text
+  (`product-texts.ts`) and its option names in `fr.ts` (`npm test` says what is missing; until then it shows in Dutch).
+  What both homepages share is in `src/lib/home.ts`. Ordering (calculator, offerte, winkelmandje, afrekenen) is still Dutch.
   `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.

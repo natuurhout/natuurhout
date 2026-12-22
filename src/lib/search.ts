@@ -1,4 +1,3 @@
-import { mainPage } from "@/lib/canonical-pages";
 import { categories } from "@/lib/categories";
 import { formatPrice, getProduct, isListed, products } from "@/lib/catalog";
 import { CARD_PHOTOS } from "@/lib/extra-photos";
@@ -6,7 +5,7 @@ import { isPermanentlyNoindexLegacyPath, legacyPages } from "@/lib/legacy";
 import { groupHref, pageLinks, productMenu, QUOTE_HREF } from "@/lib/navigation";
 import { NEW_PROJECTS, newProjectHref } from "@/lib/realisaties";
 import { ARTIKELS, artikelCard, artikelHref } from "@/lib/artikels";
-import { localHref, translate, translator, type Lang } from "@/lib/i18n";
+import { localHref, productHref, productTitle, translate, translator, type Lang } from "@/lib/i18n";
 
 export type SearchKind = "Productgroep" | "Webshop" | "Pagina" | "Info" | "Realisatie";
 
@@ -58,12 +57,13 @@ function build(lang: Lang): SearchItem[] {
   const items: SearchItem[] = [];
   const seen = new Set<string>();
   const add = (item: SearchItem) => {
-    if (seen.has(item.href)) return;
-    seen.add(item.href);
+    const href = localHref(lang, item.href);
+    if (seen.has(href)) return;
+    seen.add(href);
     // The Dutch name still finds the French item.
     const title = translate(lang, item.title);
     const keywords = [item.keywords, SYNONYMS[item.href], title !== item.title && item.title].filter(Boolean).join(" ") || undefined;
-    items.push({ ...item, title, href: localHref(lang, item.href), keywords });
+    items.push({ ...item, title, href, keywords });
   };
 
   const tilePhoto = new Map(categories.map((tile) => [tile.href, tile.src]));
@@ -91,10 +91,10 @@ function build(lang: Lang): SearchItem[] {
   for (const product of products) {
     if (!isListed(product)) continue;
     add({
-      title: product.title,
-      href: mainPage(product.handle),
+      title: productTitle(lang, product),
+      href: productHref(lang, product.handle),
       kind: "Webshop",
-      keywords: product.tags.join(" "),
+      keywords: [...product.tags, ...(lang === "fr" ? [product.title] : [])].join(" "),
       image: CARD_PHOTOS[product.handle] ?? product.images[0]?.src,
       price: product.priceFrom ? `${t("vanaf")} ${formatPrice(product.priceFrom)}` : undefined,
     });
