@@ -383,7 +383,7 @@ export const FR_ORDER = {
   "Opmerking (optioneel)": "Remarque (facultatif)",
   "Bijvoorbeeld wanneer u het nodig hebt of waar we mogen leveren.": "Par exemple la date souhaitée ou l’endroit où nous pouvons livrer.",
   "Ik ga akkoord met de <0>algemene voorwaarden</0> en de <1>privacyverklaring</1>.":
-    "J’accepte les <0>conditions générales</0> et la <1>déclaration de confidentialité</1> (en néerlandais).",
+    "J’accepte les <0>conditions générales</0> et la <1>déclaration de confidentialité</1>.",
   "Even geduld…": "Un instant…",
   Betalen: "Payer",
   Overzicht: "Récapitulatif",

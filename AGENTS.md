@@ -72,7 +72,8 @@ metadata, images, or configuration. Heed deprecation notices.
   A French customer gets every mail and PDF in French with the same in Dutch below / on the next page, one number (`fr-mail.ts`; `bothLanguages` in
   `worker/shop/mail.ts`, `versions` in `pdf.ts`, `confirmationMail` in `quote-email.ts`): a new customer text there needs a French one.
   Our own inbox mails and the backend stay Dutch with a "[FR]" / "Frans" label. Tested by `worker/shop/french-orders.test.ts`.
-  Still Dutch: terms, privacy, FAQ, the 404 and the Deal texts.
+  Terms and privacy are translated (`/fr/conditions-generales/`, `/fr/confidentialite/`): change the Dutch and the French page together.
+  Still Dutch: gebruiksvoorwaarden, cookiebeleid, verzoek toegang tot data, FAQ, the 404 and the Deal texts.
   `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.

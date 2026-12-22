@@ -115,6 +115,8 @@ export const FR = {
   Gebruiksvoorwaarden: "Conditions d’utilisation",
   Privacyverklaring: "Déclaration de confidentialité",
   "Verzoek toegang tot data": "Demande d’accès aux données",
+  Cookiebeleid: "Politique de cookies",
+  "Verzoek toegang tot uw gegevens": "Demande d’accès à vos données",
   "Cookiebeleid (EU)": "Politique de cookies (UE)",
   "Cookie-instellingen": "Paramètres des cookies",
 

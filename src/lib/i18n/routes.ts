@@ -23,6 +23,8 @@ export const FR_ROUTES: Record<string, string> = {
   "/winkelmandje/": "/fr/panier/",
   "/afrekenen/": "/fr/paiement/",
   "/afrekenen/bedankt/": "/fr/paiement/merci/",
+  "/algemene-voorwaarden-van-beho-comm-v/": "/fr/conditions-generales/",
+  "/privacyverklaring/": "/fr/confidentialite/",
   "/shop/": "/fr/produits/",
   "/producten/": "/fr/produits/",
   "/veelgesteldevragen/": "/fr/produits/#faq",
