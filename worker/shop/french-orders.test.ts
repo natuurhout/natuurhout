@@ -9,7 +9,7 @@ import { build } from "esbuild";
 const { outputFiles } = await build({
   stdin: {
     contents: `export * as mail from "./worker/shop/mail"; export * as pdf from "./worker/shop/pdf"; export * as quote from "./src/lib/quote-email";
-      export * from "./src/lib/i18n/order-texts"; export { FR_ORDER } from "./src/lib/i18n/fr-order"; export { FR } from "./src/lib/i18n/fr"; export { products } from "./src/lib/catalog";
+      export * from "./src/lib/i18n/order-texts"; export { FR_ORDER } from "./src/lib/i18n/fr-order"; export { FR } from "./src/lib/i18n/fr"; export { products } from "./src/lib/catalog"; export * as i18n from "./src/lib/i18n"; export { FR_ROUTES } from "./src/lib/i18n/routes";
       export * as model from "./src/components/calculator/model"; export { calculatorData } from "./src/lib/calculator"; export { validateCustomGate } from "./src/lib/calculator-pricing";`,
     resolveDir: process.cwd(),
   },
@@ -137,4 +137,14 @@ test("the choices on the free form are translated", () => {
   const choices = [...readFileSync("src/components/quote/FreeQuoteForm.tsx", "utf8").matchAll(/^const [A-Z]+ = \[([^\]]+)\]/gm)].flatMap(([, list]) => [...list.matchAll(/"([^"]+)"/g)].map((x) => x[1]));
   assert.ok(choices.length > 10);
   assert.deepEqual(choices.filter((c) => unknown(c).length || /\b(Kastanje|Robinia|Plaatsing)\b/.test(m.frenchText(c))), []);
+});
+
+test("NL / FR goes to the same page and back", () => {
+  const { dutchHref, localHref, productHref } = m.i18n;
+  assert.equal(dutchHref("/fr/"), "/");
+  assert.equal(dutchHref("/fr/onbekend/"), "/");
+  assert.equal(localHref("fr", "/shop/kastanje/"), "/fr/produits/");
+  assert.equal(dutchHref("/fr/produit/portillon-premium-chataignier/"), "/project/franse-poorten/");
+  for (const path of Object.values(m.FR_ROUTES) as string[]) if (!path.includes("#")) assert.equal(localHref("fr", dutchHref(path)), path);
+  for (const { handle } of m.products) assert.equal(dutchHref(productHref("fr", handle)), productHref("nl", handle));
 });

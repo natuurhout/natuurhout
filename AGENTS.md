@@ -75,7 +75,8 @@ metadata, images, or configuration. Heed deprecation notices.
   The five legal pages and the FAQ are translated (`/fr/conditions-generales/`, `/fr/conditions-utilisation/`, `/fr/confidentialite/`, `/fr/cookies/`,
   `/fr/mes-donnees/`, `/fr/faq/`): change the Dutch and the French page together. French 404: `src/app/fr/404/`, copied to `out/fr/404.html` after the build.
   Still Dutch: the Deal texts (not shown on the French site).
-  `FR_LIVE` stays `false` (noindex, no links to /fr/) until Natuurhout approves the French site. Contact in French: preferably by email.
+  Live since 22 Dec 2026 (`FR_LIVE` in `routes.ts`; `false` hides it again): NL / FR in the header (`LanguageSwitch.tsx`), hreflang only in
+  the sitemap (`src/app/sitemap.ts`; a French page with `noindex` goes in its `FR_NOINDEX`). Contact in French: preferably by email.
 - Legacy media is mirrored at its original path below
   `public/wp-content/uploads/`. Never reintroduce WordPress hotlinks.
 

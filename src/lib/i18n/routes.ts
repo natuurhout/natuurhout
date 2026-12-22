@@ -29,6 +29,7 @@ export const FR_ROUTES: Record<string, string> = {
   "/cookiebeleid-eu/": "/fr/cookies/",
   "/verzoek-toegang-tot-data/": "/fr/mes-donnees/",
   "/shop/": "/fr/produits/",
+  "/shop/kastanje/": "/fr/produits/",
   "/producten/": "/fr/produits/",
   "/veelgesteldevragen/": "/fr/faq/",
   "/aanbiedingen-2/": "/fr/produits/#sale",
@@ -44,5 +45,5 @@ export const FR_ROUTES: Record<string, string> = {
   "/project/maatwerk-poorten/": "/fr/produit/portillon-premium-chataignier/",
 };
 
-/** False until Natuurhout approves the French site: /fr/ is then noindex and nothing links to it. */
-export const FR_LIVE = false;
+/** Live since 22 Dec 2026. False hides the French site again: noindex, no NL / FR in the header, not in the sitemap. */
+export const FR_LIVE = true;

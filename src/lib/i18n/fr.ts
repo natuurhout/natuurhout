@@ -1,12 +1,12 @@
 /*
  * French texts, by the Dutch text they replace. Wood terms still have to be
- * checked by a French speaker before FR_LIVE (routes.ts) goes on.
+ * checked by a French speaker.
  */
 export const FR = {
   // Header
   "Familiebedrijf · 15 jaar ervaring": "Entreprise familiale · 15 ans d’expérience",
   "Op voorraad: binnen de week geleverd": "En stock\u00a0: livré dans la semaine",
-  "Eigen levering in heel België": "Livraison par nos soins dans toute la Belgique",
+  "Eigen levering in heel België": "Nous livrons dans toute la Belgique",
   "Hulp bij inladen en advies": "Aide au chargement et conseils",
   "op 5 sterren op Google": "étoiles sur 5 sur Google",
   "op Google": "sur Google",

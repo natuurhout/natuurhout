@@ -30,8 +30,15 @@ export function localHref(lang: Lang, href: string): string {
   if (lang === "nl") return href;
   const [, path, rest] = /^([^?#]*)(.*)$/.exec(href)!;
   const handle = /^\/shop\/([\w-]+)\/$/.exec(path)?.[1];
-  const target = handle ? productPath(handle) : (FR_ROUTES[path] ?? PROJECT_PAGES[path] ?? path);
+  const target = FR_ROUTES[path] ?? (handle ? productPath(handle) : (PROJECT_PAGES[path] ?? path));
   return target.includes("#") ? target : target + rest;
+}
+
+/** The Dutch address of a French page; the Dutch homepage for an unknown one. */
+export function dutchHref(path: string): string {
+  const slug = /^\/fr\/produit\/([\w-]+)\/$/.exec(path)?.[1];
+  if (slug) return mainPage(Object.keys(FR_PRODUCTS).find((handle) => FR_PRODUCTS[handle].slug === slug) ?? slug);
+  return Object.keys(FR_ROUTES).find((dutch) => FR_ROUTES[dutch] === path) ?? "/";
 }
 
 /** A product's page: in Dutch its main page, in French always its own page. */

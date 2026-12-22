@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Mail, Phone, Star } from "lucide-react";
+import LanguageSwitch from "@/components/LanguageSwitch";
 import MainNav from "@/components/MainNav";
 import OpeningStatus from "@/components/OpeningStatus";
 import SearchBox from "@/components/SearchBox";
@@ -8,6 +9,7 @@ import { EMAIL, GOOGLE_REVIEWS, MOBILE, PHONE } from "@/lib/contact";
 import { promotions } from "@/lib/catalog";
 import { searchIndex } from "@/lib/search";
 import { localHref, translator, type Lang } from "@/lib/i18n";
+import { FR_LIVE } from "@/lib/i18n/routes";
 
 // Natuurhout's strengths (Xander): family business for about 15 years, a big
 // stock and quick delivery, deliveries done by themselves, help loading and
@@ -33,7 +35,7 @@ export default function Navbar({ lang }: { lang: Lang }) {
   return (
     <header className="sticky -top-9 z-40 desk:-top-[124px]">
       <div className="bg-brand text-white">
-        <div className="mx-auto flex h-9 max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 desk:h-10 lg:px-8">
+        <div className="mx-auto flex h-9 max-w-[1400px] items-center justify-between gap-2 px-4 sm:px-6 desk:h-10 desk:gap-6 lg:px-8">
           {/* Google score and USPs: one at a time on small screens (rotating), all from 992px. */}
           <ul className="usp-rotate text-[13px] font-semibold desk:text-sm">
             <li>
@@ -59,7 +61,10 @@ export default function Navbar({ lang }: { lang: Lang }) {
               </li>
             ))}
           </ul>
-          <OpeningStatus dark className="hidden shrink-0 desk:inline-flex" />
+          <div className="flex h-full shrink-0 items-center gap-5">
+            <OpeningStatus dark className="hidden shrink-0 desk:inline-flex" />
+            {FR_LIVE && <LanguageSwitch />}
+          </div>
         </div>
       </div>
 
