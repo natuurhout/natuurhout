@@ -108,8 +108,46 @@ const beveren = (name: string, alt: string, landscape = false): ProjectPhoto => 
   height: landscape ? 1200 : 1600,
 });
 
+const sintNiklaas = (name: string, alt: string, width = 1600, height = 1200): ProjectPhoto => ({
+  src: `/fotos/realisaties/sint-niklaas-kastanje-hekwerk-poorten-${name}.jpg`,
+  alt,
+  width,
+  height,
+});
+
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "sint-niklaas-kastanje-hekwerk-poorten",
+    title: "Project Sint-Niklaas – Kastanje hekwerk 1 m met poorten",
+    summary: "Kastanje hekwerk van 1 m hoog met een latafstand van 4/5 cm en kastanje poorten rond de nieuwe speeltuin van een schoolgebouw in Sint-Niklaas, geplaatst door Natuurhout.",
+    description: [
+      "Op de speelplaats van een schoolgebouw in Sint-Niklaas plaatsten we kastanje hekwerk rond de nieuwe groenzone. Het hekwerk is 1 m hoog, met een latafstand van 4/5 cm: de latten staan dicht genoeg bij elkaar zodat kinderen er niet door kunnen.",
+      "Het hekwerk staat op een betonnen boord, gespannen tussen kastanje palen met een kastanje ligger bovenaan. In de hoeken houden schoren het hekwerk strak gespannen.",
+      "In het hekwerk kwamen kastanje poorten in dezelfde hoogte, met een schuine schoor die de poort recht houdt en zware poortpalen aan beide kanten. Zo blijft de zone toegankelijk voor onderhoud en voor de kinderen, onder begeleiding.",
+    ],
+    products: [
+      { href: "/project/rasterwerk-kastanjehout/", label: "Kastanje hekwerk 1 m (4/5 cm)" },
+      { href: "/shop/kastanje-poorten/", label: "Kastanje poorten" },
+      { href: "/project/kastanjepalen/", label: "Kastanje palen" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      sintNiklaas("01-poort-hekwerk", "Kastanje poort in kastanje hekwerk van 1 m op de speelplaats van een school in Sint-Niklaas", 1600, 1128),
+      sintNiklaas("02-poort-zijkant", "Kastanje poort en hekwerk op een betonnen boord, gezien van opzij"),
+      sintNiklaas("03-poort-dichtbij", "De kastanje poort van dichtbij, met schuine schoor en zware poortpalen", 1200, 1600),
+      sintNiklaas("04-overzicht", "Overzicht van het kastanje hekwerk rond de groenzone van de school", 1200, 1600),
+      sintNiklaas("05-speelplaats", "Kastanje hekwerk rond de nieuwe groenzone op de speelplaats"),
+      sintNiklaas("06-hoek-poort", "Kastanje hekwerk met poort in de hoek van de groenzone"),
+      sintNiklaas("07-hoek", "Hoek van het kastanje hekwerk op de betonnen boord"),
+      sintNiklaas("08-lange-zijde", "De lange zijde van het kastanje hekwerk, met de schoolgebouwen erachter"),
+      sintNiklaas("09-langs-gebouw", "Kastanje hekwerk van 1 m langs het schoolgebouw"),
+      sintNiklaas("10-poort-voorkant", "Kastanje poort van voren, met schoor en liggers", 1200, 1600),
+      sintNiklaas("11-poort-scharnieren", "Kastanje poort met verzinkte scharnieren in het hekwerk"),
+      sintNiklaas("12-detail-draad", "Detail van het kastanje hekwerk: latten met verzinkte draad, 4/5 cm uit elkaar", 1200, 1600),
+      sintNiklaas("13-plaatsing", "Tijdens de plaatsing: kastanje palen en liggers worden gezet"),
+    ],
+  },
   {
     slug: "beveren-cleft-field-poorten",
     title: "Project Beveren – Cleft & Field poorten",
@@ -392,6 +430,7 @@ export const getNewProject = (slug: string) => NEW_PROJECTS.find((project) => pr
 const PROJECTS: Record<Kind, string[]> = {
   hekwerk: [
     "/project/project-zele/",
+    "/realisaties/sint-niklaas-kastanje-hekwerk-poorten/",
     "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
     "/realisaties/ninove-kastanje-hekwerk-premium-poort/",
     "/realisaties/mariakerke-kastanje-hekwerk-maatwerk-poortjes/",
