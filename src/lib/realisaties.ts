@@ -94,8 +94,41 @@ const wachtebeke = (name: string, alt: string, landscape = false): ProjectPhoto 
   height: landscape ? 1200 : 1600,
 });
 
+const lokeren = (name: string, alt: string, width: number, height: number): ProjectPhoto => ({
+  src: `/fotos/realisaties/lokeren-robinia-poorten-${name}.jpg`,
+  alt,
+  width,
+  height,
+});
+
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "lokeren-robinia-poorten-hekwerk",
+    title: "Project Lokeren – Robinia poorten & hekwerk",
+    summary: "Een dubbele en een enkele robinia poort van 1,20 m hoog naast elkaar, met een stuk robinia hekwerk, geplaatst door Natuurhout in Lokeren.",
+    description: [
+      "In Lokeren plaatsten we robinia poorten en robinia hekwerk van 1,20 m hoog. Naast de woning kwam een enkele poort van 1 m breed, met daarnaast een dubbele poort van twee vleugels van 1,50 m. Zo is er een doorgang van 3 m breed, waar ook een wagen door kan.",
+      "Bij een dubbele poort werken we altijd met een vaste poort en een looppoort. De vaste poort zetten we vast met een grondgrendel, de looppoort is de vleugel die u dagelijks opent. Zo blijft de vaste poort altijd goed staan en heeft de looppoort een stevig punt om tegen te sluiten. Dat geeft de hele poort extra stevigheid.",
+      "De poorten hangen aan stevige gezaagde robinia palen, met zware verzinkte scharnieren. Naast de dubbele poort loopt een stuk robinia hekwerk van 1,20 m langs de border.",
+      "Robinia is een van de duurzaamste houtsoorten van Europa en vergrijst mooi met de jaren, zonder behandeling.",
+    ],
+    products: [
+      { href: "/shop/robinia-poort/", label: "Robinia poorten" },
+      { href: "/project/robinia-rasterwerk/", label: "Robinia hekwerk" },
+      { href: "/shop/vierkant-gezaagde-robinia-palen/", label: "Gezaagde robinia palen" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      lokeren("01-vooraanzicht", "Enkele en dubbele robinia poort van 1,20 m hoog naast elkaar in Lokeren", 1600, 1200),
+      lokeren("02-overzicht", "De robinia poorten met het robinia hekwerk ernaast, onder de boom", 1400, 1400),
+      lokeren("03-dubbele-poort", "Dubbele robinia poort met zware verzinkte scharnieren en een grondgrendel op de vaste poort", 1400, 1400),
+      lokeren("04-enkele-poort", "Enkele robinia poort van 1 m breed naast de woning", 1400, 1400),
+      lokeren("05-poort-hekwerk", "De dubbele robinia poort schuin gezien, met het robinia hekwerk erachter", 1400, 1400),
+      lokeren("06-hekwerk", "Robinia hekwerk van 1,20 m naast de poortpaal, langs de border", 1200, 1600),
+      lokeren("07-hekwerk-zijkant", "De robinia poort en het hekwerk van opzij gezien", 1200, 1600),
+    ],
+  },
   {
     slug: "wachtebeke-dubbele-maatwerkpoort-eiken-palen",
     title: "Project Wachtebeke – Kastanje premium maatwerkpoorten op eiken palen",
@@ -378,7 +411,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-destelbergen/",
   ],
   "post-rail": ["/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
-  robinia: ["/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
+  robinia: ["/realisaties/lokeren-robinia-poorten-hekwerk/", "/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
   lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
   eiken: ["/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
