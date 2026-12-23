@@ -101,8 +101,39 @@ const lokeren = (name: string, alt: string, width: number, height: number): Proj
   height,
 });
 
+const beveren = (name: string, alt: string, landscape = false): ProjectPhoto => ({
+  src: `/fotos/realisaties/beveren-cleft-field-poorten-${name}.jpg`,
+  alt,
+  width: landscape ? 1600 : 1200,
+  height: landscape ? 1200 : 1600,
+});
+
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "beveren-cleft-field-poorten",
+    title: "Project Beveren – Cleft & Field poorten",
+    summary: "Een Cleft & Field poort van 3,60 m voor de oprit en twee smalle Cleft & Field poortjes van 1 m en 90 cm in de tuinpaden, geplaatst door Natuurhout in Beveren.",
+    description: [
+      "In Beveren plaatsten we drie Cleft & Field poorten. Aan de oprit kwam een brede poort van 3,60 m, zodat er met de wagen door gereden kan worden. De poort hangt aan zware vierkante poortpalen met verzinkte scharnieren.",
+      "In de tuin kwamen twee smalle poortjes van 1 m en 90 cm breed tussen de paden: een onder de pergola en een tussen de haag, aan de kant van de straat. Ze sluiten de tuin af zonder het zicht te nemen.",
+      "Cleft & Field poorten worden gemaakt uit gekloofd hout, met ruwe liggers en een schoorbalk die de poort recht houdt. Ze passen mooi in een landelijke tuin en vergrijzen met de jaren, zonder behandeling.",
+    ],
+    products: [
+      { href: "/project/cleft-field-veldpoorten/", label: "Cleft & Field veldpoorten" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      beveren("01-oprit", "Cleft & Field poort van 3,60 m breed voor de oprit in Beveren", true),
+      beveren("02-pergola", "Smal Cleft & Field poortje onder de pergola, tussen de tuinpaden"),
+      beveren("03-pergola-pad", "Het tuinpad onder de blauweregen naar het Cleft & Field poortje"),
+      beveren("04-pergola-dichtbij", "Het poortje onder de pergola van dichtbij, met verzinkte scharnier"),
+      beveren("05-pergola-straatkant", "Het poortje onder de pergola gezien vanaf de straatkant"),
+      beveren("06-haagpoort", "Cleft & Field poortje tussen de haag, gezien vanuit de tuin"),
+      beveren("07-haagpoort-akker", "Het poortje in de haag aan de straatkant, met de akker erachter"),
+      beveren("08-haagpoort-beslag", "Detail van het poortje met verzinkte scharnieren en sluiting"),
+    ],
+  },
   {
     slug: "lokeren-robinia-poorten-hekwerk",
     title: "Project Lokeren – Robinia poorten & hekwerk",
@@ -404,6 +435,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/rasterwerk120cm-moerkerke/",
   ],
   "cleft-field": [
+    "/realisaties/beveren-cleft-field-poorten/",
     "/project/project-waasmunster-cleft-field-poorten-1-50m-2x-2-40m/",
     "/project/project-keerbergen-cleftfield-poort-3-60m/",
     "/project/project-lebbeke-cleft-field-poort/",
