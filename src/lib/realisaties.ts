@@ -115,18 +115,18 @@ export const NEW_PROJECTS: NewProject[] = [
     title: "Project Beveren – Cleft & Field poorten",
     summary: "Een Cleft & Field poort van 3,60 m voor de oprit en twee smalle Cleft & Field poortjes van 1 m en 90 cm in de tuinpaden, geplaatst door Natuurhout in Beveren.",
     description: [
-      "In Beveren plaatsten we drie Cleft & Field poorten. Aan de oprit kwam een brede poort van 3,60 m, zodat er met de wagen door gereden kan worden. De poort hangt aan zware vierkante poortpalen met verzinkte scharnieren.",
-      "In de tuin kwamen twee smalle poortjes van 1 m en 90 cm breed tussen de paden: een onder de pergola en een tussen de haag, aan de kant van de straat. Ze sluiten de tuin af zonder het zicht te nemen.",
+      "In Beveren plaatsten we drie Cleft & Field poorten. Aan de oprit kwam een brede poort van 3,60 m, zodat er met de wagen door gereden kan worden. De poort hangt aan zware eiken palen van 15 x 15 cm, met verzinkte scharnieren.",
+      "In de tuin kwamen twee smalle poortjes van 1 m en 90 cm breed tussen de paden: een onder de pergola en een tussen de haag, aan de kant van de straat. Deze poortjes hangen aan eiken palen van 12,5 x 12,5 cm. Ze sluiten de tuin af zonder het zicht te nemen.",
       "Cleft & Field poorten worden gemaakt uit gekloofd hout, met ruwe liggers en een schoorbalk die de poort recht houdt. Ze passen mooi in een landelijke tuin en vergrijzen met de jaren, zonder behandeling.",
     ],
     products: [
       { href: "/project/cleft-field-veldpoorten/", label: "Cleft & Field veldpoorten" },
+      { href: "/project/eiken-palen/", label: "Eiken palen 15 x 15 en 12,5 x 12,5 cm" },
       { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
     ],
     photos: [
       beveren("01-oprit", "Cleft & Field poort van 3,60 m breed voor de oprit in Beveren", true),
       beveren("02-pergola", "Smal Cleft & Field poortje onder de pergola, tussen de tuinpaden"),
-      beveren("03-pergola-pad", "Het tuinpad onder de blauweregen naar het Cleft & Field poortje"),
       beveren("04-pergola-dichtbij", "Het poortje onder de pergola van dichtbij, met verzinkte scharnier"),
       beveren("05-pergola-straatkant", "Het poortje onder de pergola gezien vanaf de straatkant"),
       beveren("06-haagpoort", "Cleft & Field poortje tussen de haag, gezien vanuit de tuin"),
@@ -446,7 +446,7 @@ const PROJECTS: Record<Kind, string[]> = {
   robinia: ["/realisaties/lokeren-robinia-poorten-hekwerk/", "/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
   lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
-  eiken: ["/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
+  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
   halfrond: ["/realisaties/menen-kastanje-poort-hekwerk/"],
 };
 
