@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import type { SearchItem, SearchKind } from "@/lib/search";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 const MAX_RESULTS = 8;
 const KIND_WEIGHT: Record<SearchKind, number> = { Productgroep: 40, Webshop: 30, Pagina: 20, Info: 10, Realisatie: 0 };
@@ -56,6 +58,7 @@ export default function SearchBox({
   autoFocus?: boolean;
   onNavigate?: () => void;
 }) {
+  const t = translator(useLang());
   const router = useRouter();
   const id = useId();
   const listId = `${id}-resultaten`;
@@ -114,7 +117,7 @@ export default function SearchBox({
   return (
     <div ref={rootRef} role="search" className={`relative ${className}`}>
       <label htmlFor={`${id}-veld`} className="sr-only">
-        Zoeken op de website
+        {t("Zoeken op de website")}
       </label>
       <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/45" />
       <input
@@ -128,7 +131,7 @@ export default function SearchBox({
         aria-activedescendant={showList && results[active] ? `${id}-r${active}` : undefined}
         autoComplete="off"
         enterKeyHint="search"
-        placeholder="Zoek een product, bv. robinia poort"
+        placeholder={t("Zoek een product, bv. robinia poort")}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);
@@ -146,7 +149,7 @@ export default function SearchBox({
             setQuery("");
             inputRef.current?.focus();
           }}
-          aria-label="Zoekveld leegmaken"
+          aria-label={t("Zoekveld leegmaken")}
           className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink/45 hover:text-ink"
         >
           <X aria-hidden className="h-4 w-4" />
@@ -157,7 +160,7 @@ export default function SearchBox({
         hidden={!showList}
         className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-line bg-white text-left shadow-xl shadow-ink/15"
       >
-        <ul id={listId} role="listbox" aria-label="Zoekresultaten" className="max-h-[min(70vh,28rem)] overflow-y-auto py-1.5">
+        <ul id={listId} role="listbox" aria-label={t("Zoekresultaten")} className="max-h-[min(70vh,28rem)] overflow-y-auto py-1.5">
           {results.map((item, index) => (
             <li
               key={item.href}
@@ -181,7 +184,7 @@ export default function SearchBox({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-ink">{item.title}</span>
                 <span className="block text-xs text-ink/55">
-                  {item.kind}
+                  {t(item.kind)}
                   {item.price ? ` · ${item.price}` : ""}
                 </span>
               </span>
@@ -190,7 +193,7 @@ export default function SearchBox({
         </ul>
         {results.length === 0 && (
           <p className="px-4 py-3 text-sm text-ink/65">
-            Niets gevonden voor “{query.trim()}”. Bel ons of stuur een WhatsApp, we helpen u graag verder.
+            {t("Niets gevonden voor")} “{query.trim()}”. {t("Bel ons of stuur een WhatsApp, we helpen u graag verder.")}
           </p>
         )}
       </div>

@@ -61,6 +61,8 @@
     align-items: center;
     gap: 0.5rem;
     white-space: nowrap;
+    /* Never under the NL / FR switch next to it (smallest phones). */
+    overflow: hidden;
     opacity: 0;
     visibility: hidden;
     animation: usp-cycle 20s infinite;

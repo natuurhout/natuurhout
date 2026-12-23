@@ -4,6 +4,8 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import PhotoLightbox from "@/components/PhotoLightbox";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * Small product photo with thumbnails, kept to the side of the price list so
@@ -23,6 +25,7 @@ const arrowBesideStrip =
   "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-white text-ink/70 transition-colors hover:border-accent hover:text-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent";
 
 export default function ProductGallery({ images, badge }: { images: GalleryImage[]; badge?: string }) {
+  const t = translator(useLang());
   const [index, setIndex] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
@@ -55,7 +58,7 @@ export default function ProductGallery({ images, badge }: { images: GalleryImage
         <a
           href={img.src}
           data-lightbox-index={index}
-          aria-label={`${img.alt || "Foto"} vergroten`}
+          aria-label={`${img.alt || t("Foto")} ${t("vergroten")}`}
           className="group relative block aspect-[4/3] cursor-zoom-in overflow-hidden rounded-card bg-white ring-1 ring-line md:aspect-square"
         >
           {/* Photos come in every format: the whole photo is shown, and a blurred
@@ -72,15 +75,15 @@ export default function ProductGallery({ images, badge }: { images: GalleryImage
             className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1.5 text-xs font-semibold text-white opacity-90 transition-opacity group-hover:opacity-100"
           >
             <Expand className="h-3.5 w-3.5" />
-            {count > 1 ? `${index + 1} / ${count}` : "Vergroten"}
+            {count > 1 ? `${index + 1} / ${count}` : t("Vergroten")}
           </span>
         </a>
         {count > 1 && (
           <>
-            <button type="button" onClick={() => go(-1)} className={`${arrowOnPhoto} left-2.5`} aria-label="Vorige foto">
+            <button type="button" onClick={() => go(-1)} className={`${arrowOnPhoto} left-2.5`} aria-label={t("Vorige foto")}>
               <ChevronLeft aria-hidden className="h-5 w-5" />
             </button>
-            <button type="button" onClick={() => go(1)} className={`${arrowOnPhoto} right-2.5`} aria-label="Volgende foto">
+            <button type="button" onClick={() => go(1)} className={`${arrowOnPhoto} right-2.5`} aria-label={t("Volgende foto")}>
               <ChevronRight aria-hidden className="h-5 w-5" />
             </button>
           </>
@@ -88,7 +91,7 @@ export default function ProductGallery({ images, badge }: { images: GalleryImage
       </div>
       {count > 1 && (
         <div className="mx-auto mt-2.5 flex max-w-md items-center gap-2 md:max-w-none">
-          <button type="button" onClick={() => go(-1)} className={arrowBesideStrip} aria-label="Vorige foto">
+          <button type="button" onClick={() => go(-1)} className={arrowBesideStrip} aria-label={t("Vorige foto")}>
             <ChevronLeft aria-hidden className="h-4 w-4" />
           </button>
           <div ref={strip} className="flex min-w-0 flex-1 gap-2 overflow-x-auto scroll-smooth px-0.5 py-1">
@@ -100,14 +103,14 @@ export default function ProductGallery({ images, badge }: { images: GalleryImage
                 className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg ring-2 transition ${
                   i === index ? "ring-accent" : "ring-line hover:ring-brand/40"
                 }`}
-                aria-label={`Afbeelding ${i + 1}`}
+                aria-label={`${t("Afbeelding")} ${i + 1}`}
                 aria-current={i === index}
               >
                 <Image src={im.src} alt={im.alt} fill sizes="3.5rem" className="object-cover" />
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => go(1)} className={arrowBesideStrip} aria-label="Volgende foto">
+          <button type="button" onClick={() => go(1)} className={arrowBesideStrip} aria-label={t("Volgende foto")}>
             <ChevronRight aria-hidden className="h-4 w-4" />
           </button>
         </div>

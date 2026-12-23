@@ -10,6 +10,7 @@ import { bulkNote, orderTerm } from "@/lib/made-to-order";
 import { formatPrice } from "@/lib/catalog";
 import { ADDRESS, PHONE } from "@/lib/contact";
 import PaymentLogos, { SecuredBy } from "@/components/PaymentLogos";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * /afrekenen/ (checkout v2): the basket from /winkelmandje/, paid at once.
@@ -86,6 +87,7 @@ function Choice({
 }
 
 export default function Checkout() {
+  const { lang, t, tr, rich, to } = useT();
   const cart = useCart();
   const [f, setF] = useState({ email: "", phone: "", name: "", company: "", vat: "", street: "", postcode: "", city: "", remarks: "" });
   // A remark the customer typed in the calculator before "Bestellen".
@@ -210,13 +212,13 @@ export default function Checkout() {
   }, [answeredHere, found, postcode]);
 
   const errors: Record<string, string> = {};
-  if (!EMAIL.test(f.email.trim())) errors.email = "Vul een geldig e-mailadres in.";
-  if (delivery && !f.phone.trim()) errors.phone = "Vul uw gsm-nummer in: zo kunnen we u bereiken voor de levering.";
-  if (f.name.trim().length < 2) errors.name = "Vul uw naam in.";
-  if (delivery && !f.street.trim()) errors.street = "Vul straat en nummer in.";
-  if (delivery && !/^\d{4}$/.test(postcode)) errors.postcode = "Een Belgische postcode van 4 cijfers.";
-  if (delivery && !f.city.trim()) errors.city = "Vul de gemeente in.";
-  if (!terms) errors.terms = "Ga akkoord met de algemene voorwaarden.";
+  if (!EMAIL.test(f.email.trim())) errors.email = t("Vul een geldig e-mailadres in.");
+  if (delivery && !f.phone.trim()) errors.phone = t("Vul uw gsm-nummer in: zo kunnen we u bereiken voor de levering.");
+  if (f.name.trim().length < 2) errors.name = t("Vul uw naam in.");
+  if (delivery && !f.street.trim()) errors.street = t("Vul straat en nummer in.");
+  if (delivery && !/^\d{4}$/.test(postcode)) errors.postcode = t("Een Belgische postcode van 4 cijfers.");
+  if (delivery && !f.city.trim()) errors.city = t("Vul de gemeente in.");
+  if (!terms) errors.terms = t("Ga akkoord met de algemene voorwaarden.");
   const shown = attempted ? errors : {};
 
   const invalid = new Set(quote?.invalid ?? []);
@@ -241,6 +243,7 @@ export default function Checkout() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          lang,
           lines: basket,
           delivery,
           method,
@@ -258,10 +261,10 @@ export default function Checkout() {
         window.location.href = result.redirect;
         return;
       }
-      setError(result.error || `Er ging iets mis. Probeer het opnieuw of bel ${PHONE.label}.`);
+      setError(result.error ? tr(result.error) : t("Er ging iets mis. Probeer het opnieuw of bel {0}.", PHONE.label));
       setStatus("error");
     } catch {
-      setError("Geen verbinding. Probeer het opnieuw.");
+      setError(t("Geen verbinding. Probeer het opnieuw."));
       setStatus("error");
     }
   }
@@ -270,11 +273,10 @@ export default function Checkout() {
     return (
       <div className="max-w-2xl rounded-card border border-line bg-white p-6 sm:p-8">
         <ShoppingCart aria-hidden className="h-8 w-8 text-accent" />
-        <p className="mt-3 font-display text-xl font-semibold">Uw winkelmandje is leeg</p>
-        <p className="mt-2 text-sm leading-6 text-ink/70">Kies eerst producten in de prijslijsten.</p>
-        <Link href="/shop/" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-deep hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Naar de webshop
-        </Link>
+        <p className="mt-3 font-display text-xl font-semibold">{t("Uw winkelmandje is leeg")}</p>
+        <p className="mt-2 text-sm leading-6 text-ink/70">{t("Kies eerst producten in de prijslijsten.")}</p>
+        <Link href={to("/shop/")} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-deep hover:underline">
+          <ArrowLeft className="h-4 w-4" />{" "}{t("Naar de webshop")}</Link>
       </div>
     );
   }
@@ -283,13 +285,10 @@ export default function Checkout() {
   if (avail && !avail.ready) {
     return (
       <div className="max-w-2xl rounded-card border border-line bg-white p-6 sm:p-8">
-        <p className="font-display text-xl font-semibold">Online afrekenen is nog niet beschikbaar</p>
-        <p className="mt-2 text-sm leading-6 text-ink/70">
-          Verstuur uw bestelling vanuit het winkelmandje: wij bevestigen ze per mail, met de betaalgegevens. Of bel {PHONE.label}.
-        </p>
-        <Link href="/winkelmandje/" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-deep hover:underline">
-          <ArrowLeft className="h-4 w-4" /> Terug naar het winkelmandje
-        </Link>
+        <p className="font-display text-xl font-semibold">{t("Online afrekenen is nog niet beschikbaar")}</p>
+        <p className="mt-2 text-sm leading-6 text-ink/70">{t("Verstuur uw bestelling vanuit het winkelmandje: wij bevestigen ze per mail, met de betaalgegevens. Of bel {0}.", PHONE.label)}</p>
+        <Link href={to("/winkelmandje/")} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-deep hover:underline">
+          <ArrowLeft className="h-4 w-4" />{" "}{t("Terug naar het winkelmandje")}</Link>
       </div>
     );
   }
@@ -312,22 +311,19 @@ export default function Checkout() {
                 <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-ink/70 px-1 text-[11px] font-semibold text-white">{line.qty}</span>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-medium text-ink">{priced?.product ?? line.product}</span>
-                {(priced ? priced.label : line.label) && <span className="block text-ink/60">{priced ? priced.label : line.label}</span>}
+                <span className="block font-medium text-ink">{tr(priced?.product ?? line.product)}</span>
+                {(priced ? priced.label : line.label) && <span className="block text-ink/60">{tr(priced ? priced.label : line.label)}</span>}
                 {priced?.note && (
                   <span className="block text-xs text-amber-700">
-                    {priced.note === "op bestelling" ? orderTerm(line.handle).note : priced.note}
+                    {tr(priced.note === "op bestelling" ? orderTerm(line.handle).note : priced.note)}
                   </span>
                 )}
-                {cart.filter((l) => l.handle === line.handle).at(-1)?.id === line.id && bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0)) && (
-                  <span className="block text-xs text-amber-700">{bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0))}</span>
+                {cart.filter((l) => l.handle === line.handle).at(-1)?.id === line.id && bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0), lang) && (
+                  <span className="block text-xs text-amber-700">{bulkNote(line.handle, cart.reduce((n, l) => n + (l.handle === line.handle ? l.qty : 0), 0), lang)}</span>
                 )}
                 {bad && (
-                  <span className="mt-1 flex items-center gap-2 text-xs font-medium text-red-700">
-                    Niet online te bestellen (vraag een offerte)
-                    <button type="button" onClick={() => setCartQty(line.id, 0)} className="inline-flex items-center gap-1 underline">
-                      <Trash2 className="h-3 w-3" /> verwijderen
-                    </button>
+                  <span className="mt-1 flex items-center gap-2 text-xs font-medium text-red-700">{t("Niet online te bestellen (vraag een offerte)")}<button type="button" onClick={() => setCartQty(line.id, 0)} className="inline-flex items-center gap-1 underline">
+                      <Trash2 className="h-3 w-3" />{" "}{t("verwijderen")}</button>
                   </span>
                 )}
               </span>
@@ -339,84 +335,78 @@ export default function Checkout() {
       <div className="rounded-xl border border-line bg-white p-3.5">
         <label className="flex items-center justify-between gap-3 text-sm">
           <span className="flex items-center gap-1.5 font-semibold text-ink">
-            <Truck aria-hidden className="h-4 w-4 text-accent" /> Leveringskost berekenen
-          </span>
+            <Truck aria-hidden className="h-4 w-4 text-accent" />{" "}{t("Leveringskost berekenen")}</span>
           <input
             className="w-24 rounded-lg border border-line px-2.5 py-1.5 text-center text-sm tabular-nums outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
             inputMode="numeric"
             maxLength={4}
-            placeholder="Postcode"
-            aria-label="Postcode voor de leveringskost"
+            placeholder={t("Postcode")}
+            aria-label={t("Postcode voor de leveringskost")}
             value={f.postcode}
             onChange={(e) => set({ postcode: e.target.value.replace(/\D/g, "") })}
           />
         </label>
         <div aria-live="polite" className="mt-2 text-xs leading-5 text-ink/65">
           {!/^\d{4}$/.test(postcode) ? (
-            <p>Vul uw postcode in: u ziet meteen wat levering kost en of er een minimumbedrag geldt.</p>
+            <p>{t("Vul uw postcode in: u ziet meteen wat levering kost en of er een minimumbedrag geldt.")}</p>
           ) : boxFailed ? (
             <PriceFailure status={availabilityFailed} onRetry={retryAvailability} />
           ) : !availability?.delivery ? (
-            <p>Even berekenen…</p>
+            <p>{t("Even berekenen…")}</p>
           ) : availability.delivery.ok ? (
             <>
               <p className="flex items-baseline justify-between gap-3">
-                <span>
-                  Naar <strong className="text-ink">{placeLabel}</strong>
-                  {availability.delivery.km !== null ? ` (± ${Math.round(availability.delivery.km)} km)` : ""}
+                <span>{rich(t("Naar <0>{0}</0>{1}", placeLabel, availability.delivery.km !== null ? ` (± ${Math.round(availability.delivery.km)} km)` : ""), (c) => <strong className="text-ink">{c}</strong>)}
                 </span>
                 <strong className="whitespace-nowrap text-sm text-ink tabular-nums">
-                  {availability.delivery.price === 0 ? "Gratis" : formatPrice(availability.delivery.price)}
+                  {availability.delivery.price === 0 ? t("Gratis") : formatPrice(availability.delivery.price)}
                 </strong>
               </p>
-              <p>{availability.minimum !== null ? `Minimum voor levering hier: ${formatPrice(availability.minimum)}, dat haalt u.` : "Geen minimumbedrag voor levering hier."}</p>
+              <p>{availability.minimum !== null ? t("Minimum voor levering hier: {0}, dat haalt u.", formatPrice(availability.minimum)) : t("Geen minimumbedrag voor levering hier.")}</p>
             </>
           ) : availability.short > 0 && availability.minimum !== null ? (
-            <p className="text-amber-800">
-              Levering naar <strong>{placeLabel}</strong> kan vanaf {formatPrice(availability.minimum)}: nog <strong>{formatPrice(availability.short)}</strong> bijbestellen.
-              {typeof availability.atMinimum === "number" && (
-                <> Levering kost dan <strong>{availability.atMinimum === 0 ? "niets" : formatPrice(availability.atMinimum)}</strong>.</>
+            <p className="text-amber-800">{rich(t("Levering naar <0>{0}</0> kan vanaf {1}: nog <1>{2}</1> bijbestellen.", placeLabel, formatPrice(availability.minimum), formatPrice(availability.short)), (c) => <strong>{c}</strong>, (c) => <strong>{c}</strong>)}{typeof availability.atMinimum === "number" && (
+                <>{" "}{rich(t("Levering kost dan <0>{0}</0>.", availability.atMinimum === 0 ? t("niets") : formatPrice(availability.atMinimum)), (c) => <strong>{c}</strong>)}</>
               )}
             </p>
           ) : (
-            <p className="text-red-700">{availability.delivery.reason.replace(/\s*Afhalen in Zele kan altijd\.?/i, "") || "Naar deze postcode leveren we niet via de webshop."}</p>
+            <p className="text-red-700">{tr(availability.delivery.reason.replace(/\s*Afhalen in Zele kan altijd\.?/i, "") || "Naar deze postcode leveren we niet via de webshop.")}</p>
           )}
           <p className="mt-1 flex items-center gap-1 text-ink/55">
-            <Store aria-hidden className="h-3.5 w-3.5" /> Afhalen in Zele is altijd gratis.
-          </p>
+            <Store aria-hidden className="h-3.5 w-3.5" />{" "}{t("Afhalen in Zele is altijd gratis.")}</p>
         </div>
       </div>
       <DealNote lines={cart} className="mb-4" />
       <dl className="space-y-2 border-t border-line pt-4 text-sm">
         <div className="flex justify-between">
-          <dt className="text-ink/70">Subtotaal</dt>
+          <dt className="text-ink/70">{t("Subtotaal")}</dt>
           <dd className="tabular-nums">{quote ? formatPrice(quote.subtotal) : "…"}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-ink/70">
-            {!delivery ? "Afhalen in Zele" : quote?.delivery?.km != null ? `Levering naar ${quote.delivery.label} (± ${Math.round(quote.delivery.km)} km)` : "Levering"}
+            {!delivery ? t("Afhalen in Zele") : quote?.delivery?.km != null ? t("Levering naar {0} (± {1} km)", quote.delivery.label, Math.round(quote.delivery.km)) : t("Levering")}
           </dt>
           <dd className="text-right tabular-nums">
             {!delivery
-              ? "Gratis"
+              ? t("Gratis")
               : !/^\d{4}$/.test(postcode)
-                ? <span className="text-ink/55">Vul uw postcode in</span>
+                ? <span className="text-ink/55">{t("Vul uw postcode in")}</span>
                 : !quote
                   ? "…"
                   : quote.delivery?.ok
                     ? quote.delivery.price === 0
-                      ? "Gratis"
+                      ? t("Gratis")
                       : formatPrice(quote.delivery.price)
                     : short > 0 && quote.minimum !== null
-                      ? <span className="text-amber-800">Vanaf {formatPrice(quote.minimum)}</span>
-                      : <span className="text-red-700">Niet via de webshop</span>}
+                      ? <span className="text-amber-800">{t("Vanaf {0}", formatPrice(quote.minimum))}</span>
+                      : <span className="text-red-700">{t("Niet via de webshop")}</span>}
           </dd>
         </div>
         <div className="flex items-baseline justify-between border-t border-line pt-3">
-          <dt className="font-display text-lg font-semibold">Totaal</dt>
+          <dt className="font-display text-lg font-semibold">{t("Totaal")}</dt>
           <dd className="font-display text-xl font-bold tabular-nums">{total !== null && !unpriced ? formatPrice(total) : "…"}</dd>
         </div>
-        {quote && <p className="text-right text-xs text-ink/55">incl. {formatPrice(quote.vat)} btw (21%)</p>}
+        {quote && <p className="text-right text-xs text-ink/55">{t("incl. {0} btw (21%)", formatPrice(quote.vat))}</p>}
       </dl>
       {quoteFailed !== null && !(delivery && boxFailed) && <PriceFailure status={quoteFailed} onRetry={retryQuote} className="text-sm" />}
     </div>
@@ -426,26 +416,26 @@ export default function Checkout() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
       <form ref={formRef} onSubmit={submit} noValidate className="relative order-2 space-y-8 lg:order-1">
         <section>
-          <h2 className="font-display text-xl font-semibold">Contact</h2>
+          <h2 className="font-display text-xl font-semibold">{t("Contact")}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field label="E-mailadres *" error={shown.email}>
+            <Field label={t("E-mailadres *")} error={shown.email}>
               <input type="email" className={input} autoComplete="email" value={f.email} aria-invalid={Boolean(shown.email)} onChange={(e) => set({ email: e.target.value })} />
             </Field>
-            <Field label={delivery ? "Gsm-nummer *" : "Telefoon of gsm (optioneel)"} error={shown.phone}>
+            <Field label={delivery ? t("Gsm-nummer *") : t("Telefoon of gsm (optioneel)")} error={shown.phone}>
               <input type="tel" className={input} autoComplete="tel" value={f.phone} aria-invalid={Boolean(shown.phone)} onChange={(e) => set({ phone: e.target.value })} />
-              {delivery && !shown.phone && <span className="mt-1 block text-xs text-ink/55">Nodig voor de levering: zo kunnen we u bereiken.</span>}
+              {delivery && !shown.phone && <span className="mt-1 block text-xs text-ink/55">{t("Nodig voor de levering: zo kunnen we u bereiken.")}</span>}
             </Field>
           </div>
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-semibold">Levering</h2>
-          <p className="mt-1 text-sm text-ink/60">Vul uw postcode in: dan ziet u meteen of en voor hoeveel we leveren. Afhalen in Zele kan altijd.</p>
+          <h2 className="font-display text-xl font-semibold">{t("Levering")}</h2>
+          <p className="mt-1 text-sm text-ink/60">{t("Vul uw postcode in: dan ziet u meteen of en voor hoeveel we leveren. Afhalen in Zele kan altijd.")}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-            <Field label={delivery ? "Postcode *" : "Postcode"} error={shown.postcode}>
+            <Field label={delivery ? t("Postcode *") : t("Postcode")} error={shown.postcode}>
               <input className={input} inputMode="numeric" maxLength={4} autoComplete="postal-code" value={f.postcode} aria-invalid={Boolean(shown.postcode)} onChange={(e) => set({ postcode: e.target.value })} />
             </Field>
-            <Field label={delivery ? "Gemeente *" : "Gemeente"} error={shown.city}>
+            <Field label={delivery ? t("Gemeente *") : t("Gemeente")} error={shown.city}>
               <input className={input} autoComplete="address-level2" value={f.city} aria-invalid={Boolean(shown.city)} onChange={(e) => set({ city: e.target.value })} />
             </Field>
           </div>
@@ -455,15 +445,14 @@ export default function Checkout() {
               onSelect={() => choose(true)}
               disabled={deliveryBlocked}
               icon={<Truck className="h-4 w-4 text-accent" />}
-              title={availability?.delivery?.ok ? `Leveren · ${availability.delivery.price === 0 ? "gratis" : formatPrice(availability.delivery.price)}` : "Leveren"}
+              title={availability?.delivery?.ok ? t("Leveren · {0}", availability.delivery.price === 0 ? t("gratis") : formatPrice(availability.delivery.price)) : t("Leveren")}
             >
               {deliveryBlocked
-                ? "Niet mogelijk voor deze bestelling: zie hieronder."
-                : "Wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we komen leveren."}
+                ? t("Niet mogelijk voor deze bestelling: zie hieronder.")
+                : t("Wij voeren de leveringen zelf uit en contacteren u op voorhand wanneer we komen leveren.")}
             </Choice>
-            <Choice checked={!delivery} onSelect={() => choose(false)} icon={<Store className="h-4 w-4 text-accent" />} title="Afhalen in Zele (gratis)">
-              {ADDRESS.street}, {ADDRESS.city}. We laten weten wanneer het klaarstaat.
-            </Choice>
+            <Choice checked={!delivery} onSelect={() => choose(false)} icon={<Store className="h-4 w-4 text-accent" />} title={t("Afhalen in Zele (gratis)")}>
+              {t("{0}, {1}. We laten weten wanneer het klaarstaat.", ADDRESS.street, ADDRESS.city)}</Choice>
           </div>
           {availability && availability.short > 0 && (
             <div className="mt-3">
@@ -476,25 +465,24 @@ export default function Checkout() {
             </div>
           )}
           <div className="mt-4 grid gap-3">
-            <Field label="Naam *" error={shown.name}>
+            <Field label={t("Naam *")} error={shown.name}>
               <input className={input} autoComplete="name" value={f.name} aria-invalid={Boolean(shown.name)} onChange={(e) => set({ name: e.target.value })} />
             </Field>
             {delivery && (
-              <Field label="Straat en nummer *" error={shown.street}>
+              <Field label={t("Straat en nummer *")} error={shown.street}>
                 <input className={input} autoComplete="street-address" value={f.street} aria-invalid={Boolean(shown.street)} onChange={(e) => set({ street: e.target.value })} />
               </Field>
             )}
           </div>
           <label className="mt-4 flex items-center gap-2 text-sm text-ink/75">
             <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} className="h-4 w-4 accent-accent" />
-            <Building2 className="h-4 w-4 text-ink/50" aria-hidden /> Factuur op bedrijfsnaam
-          </label>
+            <Building2 className="h-4 w-4 text-ink/50" aria-hidden />{" "}{t("Factuur op bedrijfsnaam")}</label>
           {business && (
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label="Bedrijfsnaam">
+              <Field label={t("Bedrijfsnaam")}>
                 <input className={input} autoComplete="organization" value={f.company} onChange={(e) => set({ company: e.target.value })} />
               </Field>
-              <Field label="Btw-nummer">
+              <Field label={t("Btw-nummer")}>
                 <input className={input} placeholder="BE0123.456.789" value={f.vat} onChange={(e) => set({ vat: e.target.value })} />
               </Field>
             </div>
@@ -502,17 +490,16 @@ export default function Checkout() {
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-semibold">Betaling</h2>
+          <h2 className="font-display text-xl font-semibold">{t("Betaling")}</h2>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/60">
-            <Lock className="h-3.5 w-3.5" aria-hidden /> Alle betalingen zijn beveiligd.
-          </p>
+            <Lock className="h-3.5 w-3.5" aria-hidden />{" "}{t("Alle betalingen zijn beveiligd.")}</p>
           <div className="mt-3">
             {onlineAllowed && (
               <Choice
                 checked={method === "online"}
                 onSelect={() => setMethod("online")}
                 icon={<CreditCard className="h-4 w-4 text-accent" />}
-                title={avail && !avail.online ? "Online betalen (TEST)" : "Online betalen"}
+                title={avail && !avail.online ? t("Online betalen (TEST)") : t("Online betalen")}
               >
                 <PaymentLogos className="mt-1.5" />
                 <span className="mt-2 block">
@@ -520,15 +507,13 @@ export default function Checkout() {
                 </span>
               </Choice>
             )}
-            <Choice checked={method === "overschrijving"} onSelect={() => setMethod("overschrijving")} icon={<Landmark className="h-4 w-4 text-accent" />} title="Overschrijving">
-              U krijgt ons rekeningnummer en een gestructureerde mededeling (met QR-code). We maken de bestelling klaar zodra de betaling binnen is.
-            </Choice>
+            <Choice checked={method === "overschrijving"} onSelect={() => setMethod("overschrijving")} icon={<Landmark className="h-4 w-4 text-accent" />} title={t("Overschrijving")}>{t("U krijgt ons rekeningnummer en een gestructureerde mededeling (met QR-code). We maken de bestelling klaar zodra de betaling binnen is.")}</Choice>
           </div>
         </section>
 
         <section>
-          <Field label="Opmerking (optioneel)">
-            <textarea rows={3} className={`${input} resize-y`} placeholder="Bijvoorbeeld wanneer u het nodig hebt of waar we mogen leveren." value={f.remarks} onChange={(e) => set({ remarks: e.target.value })} />
+          <Field label={t("Opmerking (optioneel)")}>
+            <textarea rows={3} className={`${input} resize-y`} placeholder={t("Bijvoorbeeld wanneer u het nodig hebt of waar we mogen leveren.")} value={f.remarks} onChange={(e) => set({ remarks: e.target.value })} />
           </Field>
         </section>
 
@@ -547,17 +532,7 @@ export default function Checkout() {
         <div className="space-y-4 border-t border-line pt-6">
           <label className="flex items-start gap-3 text-sm leading-6 text-ink/75">
             <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} aria-invalid={Boolean(shown.terms)} className="mt-1 h-4 w-4 accent-accent" />
-            <span>
-              Ik ga akkoord met de{" "}
-              <a href="/algemene-voorwaarden-van-beho-comm-v/" target="_blank" className="font-medium text-accent-deep underline">
-                algemene voorwaarden
-              </a>{" "}
-              en de{" "}
-              <a href="/privacyverklaring/" target="_blank" className="font-medium text-accent-deep underline">
-                privacyverklaring
-              </a>
-              .
-            </span>
+            <span>{rich(t("Ik ga akkoord met de <0>algemene voorwaarden</0> en de <1>privacyverklaring</1>."), (c) => <a href={to("/algemene-voorwaarden-van-beho-comm-v/")} target="_blank" className="font-medium text-accent-deep underline">{c}</a>, (c) => <a href={to("/privacyverklaring/")} target="_blank" className="font-medium text-accent-deep underline">{c}</a>)}</span>
           </label>
           {shown.terms && <p className="-mt-2 text-xs font-medium text-red-700">{shown.terms}</p>}
           {error && (
@@ -572,18 +547,17 @@ export default function Checkout() {
           >
             <Lock className="h-4 w-4" aria-hidden />
             {status === "sending"
-              ? "Even geduld…"
-              : `${method === "online" ? "Betalen" : "Bestelling plaatsen"}${total !== null && !unpriced ? ` · ${formatPrice(total)}` : ""}`}
+              ? t("Even geduld…")
+              : `${method === "online" ? t("Betalen") : t("Bestelling plaatsen")}${total !== null && !unpriced ? ` · ${formatPrice(total)}` : ""}`}
           </button>
-          <Link href="/winkelmandje/" className="inline-flex items-center gap-2 text-sm font-medium text-ink/65 hover:text-accent-deep">
-            <ArrowLeft className="h-4 w-4" /> Terug naar het winkelmandje
-          </Link>
+          <Link href={to("/winkelmandje/")} className="inline-flex items-center gap-2 text-sm font-medium text-ink/65 hover:text-accent-deep">
+            <ArrowLeft className="h-4 w-4" />{" "}{t("Terug naar het winkelmandje")}</Link>
         </div>
       </form>
 
       <aside className="order-1 lg:order-2">
         <div className="rounded-card border border-line bg-[#f7f5f1] p-5 sm:p-6 lg:sticky lg:top-24">
-          <h2 className="mb-4 font-display text-lg font-semibold">Overzicht</h2>
+          <h2 className="mb-4 font-display text-lg font-semibold">{t("Overzicht")}</h2>
           {summary}
         </div>
       </aside>

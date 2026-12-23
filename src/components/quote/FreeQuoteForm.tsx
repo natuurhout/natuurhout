@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { Chip, Field, Question, inputClass } from "@/components/calculator/ui";
 import { EMAIL, MOBILE, PHONE } from "@/lib/contact";
 import { trackLead } from "@/lib/tracking";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * Free quote request for everything the calculator does not cover: made to
@@ -58,6 +59,7 @@ async function shrink(file: File): Promise<Photo> {
 }
 
 export default function FreeQuoteForm() {
+  const { lang, t, tr, rich, to } = useT();
   const [what, setWhat] = useState<string[]>([]);
   const [woods, setWoods] = useState<string[]>([]);
   const [f, setF] = useState({
@@ -85,11 +87,11 @@ export default function FreeQuoteForm() {
     list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
   const errors: Record<string, string> = {};
-  if (f.description.trim().length < 10) errors.description = "Beschrijf kort wat u nodig hebt.";
-  if (!f.name.trim()) errors.name = "Vul uw naam in.";
-  if (!EMAIL_PATTERN.test(f.email.trim())) errors.email = "Vul een geldig e-mailadres in.";
-  if (f.delivery && !f.postcode.trim()) errors.postcode = "Vul de postcode in voor de levering.";
-  if (!agreed) errors.agree = "Vink dit aan om uw aanvraag te versturen.";
+  if (f.description.trim().length < 10) errors.description = t("Beschrijf kort wat u nodig hebt.");
+  if (!f.name.trim()) errors.name = t("Vul uw naam in.");
+  if (!EMAIL_PATTERN.test(f.email.trim())) errors.email = t("Vul een geldig e-mailadres in.");
+  if (f.delivery && !f.postcode.trim()) errors.postcode = t("Vul de postcode in voor de levering.");
+  if (!agreed) errors.agree = t("Vink dit aan om uw aanvraag te versturen.");
   const shown: Record<string, string | undefined> = attempted ? errors : {};
 
   async function addPhotos(files: FileList | null) {
@@ -97,14 +99,14 @@ export default function FreeQuoteForm() {
     setPhotoError("");
     const room = MAX_PHOTOS - photos.length;
     const chosen = [...files].filter((file) => file.type.startsWith("image/")).slice(0, room);
-    if (files.length > room) setPhotoError(`U kunt maximaal ${MAX_PHOTOS} foto's meesturen.`);
+    if (files.length > room) setPhotoError(t("U kunt maximaal {0} foto's meesturen.", MAX_PHOTOS));
     setPhotoBusy(true);
     const added: Photo[] = [];
     for (const file of chosen) {
       try {
         added.push(await shrink(file));
       } catch {
-        setPhotoError(`"${file.name}" kunnen we niet lezen. Probeer een JPG- of PNG-foto.`);
+        setPhotoError(t("\"{0}\" kunnen we niet lezen. Probeer een JPG- of PNG-foto.", file.name));
       }
     }
     setPhotos((current) => [...current, ...added].slice(0, MAX_PHOTOS));
@@ -118,24 +120,25 @@ export default function FreeQuoteForm() {
     });
   }
 
-  function text() {
+  /** The request as text: in Dutch for Natuurhout, and with say = tr as the French customer sees it. */
+  function text(say: (dutch: string) => string = (dutch) => dutch) {
     return [
-      "Offerteaanvraag via de offertepagina",
+      say("Offerteaanvraag via de offertepagina"),
       "",
-      `Gevraagd: ${what.length ? what.join(", ") : "niet aangeduid"}`,
-      `Houtsoort: ${woods.length ? woods.join(", ") : "niet aangeduid"}`,
-      f.sizes.trim() ? `Afmetingen / aantallen: ${f.sizes.trim()}` : "",
+      `${say("Gevraagd")}: ${what.length ? what.map(say).join(", ") : say("niet aangeduid")}`,
+      `${say("Houtsoort")}: ${woods.length ? woods.map(say).join(", ") : say("niet aangeduid")}`,
+      f.sizes.trim() ? `${say("Afmetingen / aantallen")}: ${f.sizes.trim()}` : "",
       "",
-      "Omschrijving:",
+      say("Omschrijving:"),
       f.description.trim(),
-      photos.length ? `\nFoto's: ${photos.length} (in bijlage)` : "",
+      photos.length ? `\n${say("Foto's")}: ${photos.length} ${say("(in bijlage)")}` : "",
       "",
-      `Naam: ${f.name.trim()}`,
-      `E-mail: ${f.email.trim()}`,
-      ...(f.phone.trim() ? [`Telefoon: ${f.phone.trim()}`] : []),
+      `${say("Naam")}: ${f.name.trim()}`,
+      `${say("E-mail")}: ${f.email.trim()}`,
+      ...(f.phone.trim() ? [`${say("Telefoon")}: ${f.phone.trim()}`] : []),
       f.delivery
-        ? `Levering: ja, naar ${[f.street.trim(), `${f.postcode.trim()} ${f.city.trim()}`.trim()].filter(Boolean).join(", ")}`
-        : "Levering: nee, wordt afgehaald in Zele",
+        ? `${say("Levering: ja, naar")} ${[f.street.trim(), `${f.postcode.trim()} ${f.city.trim()}`.trim()].filter(Boolean).join(", ")}`
+        : say("Levering: nee, wordt afgehaald in Zele"),
     ]
       .filter((line, i, all) => line !== "" || all[i - 1] !== "")
       .join("\n");
@@ -155,6 +158,7 @@ export default function FreeQuoteForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: "vraag",
+          lang,
           page: window.location.pathname,
           name: f.name,
           email: f.email,
@@ -164,6 +168,7 @@ export default function FreeQuoteForm() {
           postcode: f.postcode,
           city: f.city,
           text: text(),
+          textFr: lang === "fr" ? text(tr) : undefined,
           photos: photos.map(({ name, data }) => ({ name, data })),
           website: honeypot,
           elapsedMs: Math.round(performance.now()),
@@ -190,46 +195,44 @@ export default function FreeQuoteForm() {
     return (
       <div role="status" className="rounded-card border border-emerald-600/30 bg-emerald-50 p-6 sm:p-8">
         <CheckCircle2 aria-hidden className="h-8 w-8 text-emerald-600" />
-        <p className="mt-3 font-display text-2xl font-semibold">Bedankt, uw aanvraag is verstuurd!</p>
+        <p className="mt-3 font-display text-2xl font-semibold">{t("Bedankt, uw aanvraag is verstuurd!")}</p>
         <p className="mt-2 max-w-2xl leading-7 text-ink/75">
-          {confirmed ? "U ontvangt zo dadelijk een bevestiging met een overzicht per mail. " : ""}
-          We bekijken uw aanvraag zo snel mogelijk en sturen u onze offerte op {f.email.trim()}.
-        </p>
+          {t("{0}We bekijken uw aanvraag zo snel mogelijk en sturen u onze offerte op {1}.", confirmed ? t("U ontvangt zo dadelijk een bevestiging met een overzicht per mail.") + " " : "", f.email.trim())}</p>
       </div>
     );
   }
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="relative scroll-mt-24 space-y-8 rounded-card border border-line bg-white p-5 sm:p-8">
-      <Question title="Waarvoor wilt u een offerte?" hint="Duid aan wat van toepassing is — meerdere keuzes kan.">
+      <Question title={t("Waarvoor wilt u een offerte?")} hint={t("Duid aan wat van toepassing is — meerdere keuzes kan.")}>
         <div className="flex flex-wrap gap-2">
           {WHAT.map((item) => (
             <Chip key={item} active={what.includes(item)} onClick={() => setWhat((list) => toggle(list, item))}>
-              {item}
+              {tr(item)}
             </Chip>
           ))}
         </div>
       </Question>
 
-      <Question title="Welke houtsoort?" hint="Twijfelt u? Dan adviseren we u graag.">
+      <Question title={t("Welke houtsoort?")} hint={t("Twijfelt u? Dan adviseren we u graag.")}>
         <div className="flex flex-wrap gap-2">
           {WOODS.map((wood) => (
             <Chip key={wood} active={woods.includes(wood)} onClick={() => setWoods((list) => toggle(list, wood))}>
-              {wood}
+              {tr(wood)}
             </Chip>
           ))}
         </div>
       </Question>
 
       <div className="grid gap-5">
-        <Field label="Afmetingen of aantallen" hint="Bijvoorbeeld: 25 meter, 1,20 m hoog, één poort van 1 m breed.">
+        <Field label={t("Afmetingen of aantallen")} hint={t("Bijvoorbeeld: 25 meter, 1,20 m hoog, één poort van 1 m breed.")}>
           {(p) => <input {...p} className={inputClass} value={f.sizes} onChange={(e) => set({ sizes: e.target.value })} />}
         </Field>
         <Field
-          label="Omschrijving van uw vraag"
+          label={t("Omschrijving van uw vraag")}
           required
           error={shown.description}
-          hint={shown.description ? undefined : "Hoe meer we weten (ondergrond, hoeken, plaatsing, timing …), hoe juister de offerte."}
+          hint={shown.description ? undefined : t("Hoe meer we weten (ondergrond, hoeken, plaatsing, timing …), hoe juister de offerte.")}
         >
           {(p) => (
             <textarea
@@ -243,16 +246,16 @@ export default function FreeQuoteForm() {
         </Field>
       </div>
 
-      <Question title="Foto's van de situatie" hint={`Optioneel, maximaal ${MAX_PHOTOS}. Handig voor maatwerk en plaatsing.`}>
+      <Question title={t("Foto's van de situatie")} hint={t("Optioneel, maximaal {0}. Handig voor maatwerk en plaatsing.", MAX_PHOTOS)}>
         <div className="flex flex-wrap items-start gap-3">
           {photos.map((photo, i) => (
             <div key={photo.preview} className="relative h-24 w-24 overflow-hidden rounded-xl ring-1 ring-line">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-              <img src={photo.preview} alt={`Foto ${i + 1}: ${photo.name}`} className="h-full w-full object-cover" />
+              <img src={photo.preview} alt={t("Foto {0}: {1}", i + 1, photo.name)} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => removePhoto(i)}
-                aria-label={`Foto ${i + 1} verwijderen`}
+                aria-label={t("Foto {0} verwijderen", i + 1)}
                 className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-ink/80 text-white hover:bg-ink"
               >
                 <X aria-hidden className="h-4 w-4" />
@@ -265,9 +268,7 @@ export default function FreeQuoteForm() {
                 <Loader2 aria-hidden className="h-6 w-6 animate-spin" />
               ) : (
                 <span className="grid justify-items-center gap-1">
-                  <Camera aria-hidden className="h-6 w-6" />
-                  Foto toevoegen
-                </span>
+                  <Camera aria-hidden className="h-6 w-6" />{t("Foto toevoegen")}</span>
               )}
               <input
                 type="file"
@@ -287,36 +288,36 @@ export default function FreeQuoteForm() {
       </Question>
 
       <div className="space-y-5 border-t border-line pt-8">
-        <h3 className="font-display text-xl font-semibold">Uw gegevens</h3>
+        <h3 className="font-display text-xl font-semibold">{t("Uw gegevens")}</h3>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Naam" required error={shown.name}>
+          <Field label={t("Naam")} required error={shown.name}>
             {(p) => <input {...p} className={inputClass} autoComplete="name" value={f.name} onChange={(e) => set({ name: e.target.value })} />}
           </Field>
-          <Field label="E-mailadres" required error={shown.email} hint={shown.email ? undefined : "Hierop sturen we uw offerte."}>
+          <Field label={t("E-mailadres")} required error={shown.email} hint={shown.email ? undefined : t("Hierop sturen we uw offerte.")}>
             {(p) => <input {...p} type="email" className={inputClass} autoComplete="email" value={f.email} onChange={(e) => set({ email: e.target.value })} />}
           </Field>
-          <Field label="Telefoon of gsm" hint="Handig als we iets willen nagaan.">
+          <Field label={t("Telefoon of gsm")} hint={t("Handig als we iets willen nagaan.")}>
             {(p) => <input {...p} type="tel" className={inputClass} autoComplete="tel" value={f.phone} onChange={(e) => set({ phone: e.target.value })} />}
           </Field>
         </div>
-        <Question title="Levering">
+        <Question title={t("Levering")}>
           <div className="flex flex-wrap gap-2">
-            <Chip active={!f.delivery} onClick={() => set({ delivery: false })}>Ik haal af in Zele</Chip>
-            <Chip active={f.delivery} onClick={() => set({ delivery: true })}>Graag leveren</Chip>
+            <Chip active={!f.delivery} onClick={() => set({ delivery: false })}>{t("Ik haal af in Zele")}</Chip>
+            <Chip active={f.delivery} onClick={() => set({ delivery: true })}>{t("Graag leveren")}</Chip>
           </div>
         </Question>
         {f.delivery && (
           <div className="grid gap-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)]">
-            <Field label="Straat en nummer">
+            <Field label={t("Straat en nummer")}>
               {(p) => <input {...p} className={inputClass} autoComplete="street-address" value={f.street} onChange={(e) => set({ street: e.target.value })} />}
             </Field>
-            <Field label="Postcode" required error={shown.postcode}>
+            <Field label={t("Postcode")} required error={shown.postcode}>
               {(p) => <input {...p} className={inputClass} inputMode="numeric" autoComplete="postal-code" value={f.postcode} onChange={(e) => set({ postcode: e.target.value })} />}
             </Field>
-            <Field label="Gemeente">
+            <Field label={t("Gemeente")}>
               {(p) => <input {...p} className={inputClass} autoComplete="address-level2" value={f.city} onChange={(e) => set({ city: e.target.value })} />}
             </Field>
-            <p className="-mt-2 text-xs text-ink/55 sm:col-span-3">De leveringskosten hangen af van de locatie; we nemen ze op in uw offerte.</p>
+            <p className="-mt-2 text-xs text-ink/55 sm:col-span-3">{t("De leveringskosten hangen af van de locatie; we nemen ze op in uw offerte.")}</p>
           </div>
         )}
       </div>
@@ -342,27 +343,19 @@ export default function FreeQuoteForm() {
             aria-invalid={Boolean(shown.agree)}
             className="mt-1 h-4 w-4 accent-accent"
           />
-          <span>
-            Ik ga ermee akkoord dat Natuurhout mijn gegevens gebruikt om deze aanvraag te beantwoorden (zie onze{" "}
-            <a href="/privacyverklaring/" target="_blank" className="underline underline-offset-2 hover:text-accent-deep">privacyverklaring</a>).
-          </span>
+          <span>{rich(t("Ik ga ermee akkoord dat Natuurhout mijn gegevens gebruikt om deze aanvraag te beantwoorden (zie onze <0>privacyverklaring</0>)."), (c) => <a href={to("/privacyverklaring/")} target="_blank" className="underline underline-offset-2 hover:text-accent-deep">{c}</a>)}</span>
         </label>
         {shown.agree && <p className="mt-1 text-xs font-medium text-red-700">{shown.agree}</p>}
       </div>
 
       {attempted && Object.keys(errors).length > 0 && (
-        <p className="text-sm font-medium text-red-700">Vul de aangeduide velden aan.</p>
+        <p className="text-sm font-medium text-red-700">{t("Vul de aangeduide velden aan.")}</p>
       )}
       {status === "error" && (
-        <p className="text-sm font-medium text-red-700">
-          Versturen lukte niet. Probeer het opnieuw, bel {PHONE.label} of {MOBILE.label}, of mail naar {EMAIL.label}.
-        </p>
+        <p className="text-sm font-medium text-red-700">{t("Versturen lukte niet. Probeer het opnieuw, bel {0} of {1}, of mail naar {2}.", PHONE.label, MOBILE.label, EMAIL.label)}</p>
       )}
       {status === "mailto" && (
-        <p className="text-sm text-ink/70">
-          Uw mailprogramma is geopend met de aanvraag — verstuur die mail naar {EMAIL.label}
-          {photos.length ? " en voeg uw foto's er zelf aan toe" : ""}.
-        </p>
+        <p className="text-sm text-ink/70">{t("Uw mailprogramma is geopend met de aanvraag — verstuur die mail naar {0}{1}.", EMAIL.label, photos.length ? " " + t("en voeg uw foto's er zelf aan toe") + "" : "")}</p>
       )}
 
       <button
@@ -371,7 +364,7 @@ export default function FreeQuoteForm() {
         className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent-deep px-7 py-3.5 text-[15px] font-bold text-white transition-colors hover:bg-[#9a520d] disabled:opacity-60 sm:w-auto"
       >
         <Send aria-hidden className="h-4 w-4" />
-        {status === "sending" ? "Bezig met versturen…" : "Offerte aanvragen"}
+        {status === "sending" ? t("Bezig met versturen…") : t("Offerte aanvragen")}
       </button>
     </form>
   );

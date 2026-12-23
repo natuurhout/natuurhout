@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import type { Product } from "@/lib/catalog";
+import { localHref, translate, translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * One collection rail on the homepage. Native scroll-snap does the moving, so
@@ -18,13 +20,16 @@ import type { Product } from "@/lib/catalog";
 
 export default function ProductSlider({
   products,
-  title,
+  title: dutchTitle,
   href,
 }: {
   products: Product[];
   title: string;
   href: string;
 }) {
+  const lang = useLang();
+  const t = translator(lang);
+  const title = translate(lang, dutchTitle);
   const trackRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
@@ -61,8 +66,8 @@ export default function ProductSlider({
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
         <div className="flex items-center gap-3">
-          <Link href={href} className="text-sm font-medium text-accent hover:text-accent-deep">
-            Alles bekijken →
+          <Link href={localHref(lang, href)} className="text-sm font-medium text-accent hover:text-accent-deep">
+            {`${t("Alles bekijken")} →`}
           </Link>
           {overflows && (
             <div className="hidden gap-2 sm:flex">
@@ -70,7 +75,7 @@ export default function ProductSlider({
                 type="button"
                 onClick={() => page(-1)}
                 disabled={atStart}
-                aria-label={`${title}: vorige producten`}
+                aria-label={`${title}: ${t("vorige producten")}`}
                 className={arrowClass}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -79,7 +84,7 @@ export default function ProductSlider({
                 type="button"
                 onClick={() => page(1)}
                 disabled={atEnd}
-                aria-label={`${title}: volgende producten`}
+                aria-label={`${title}: ${t("volgende producten")}`}
                 className={arrowClass}
               >
                 <ChevronRight className="h-4 w-4" />
@@ -99,7 +104,7 @@ export default function ProductSlider({
             key={product.handle}
             className="w-[60%] shrink-0 snap-start sm:w-[38%] lg:w-[23.5%]"
           >
-            <ProductCard product={product} />
+            <ProductCard product={product} lang={lang} />
           </div>
         ))}
       </div>

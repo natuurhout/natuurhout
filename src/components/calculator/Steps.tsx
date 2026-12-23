@@ -56,6 +56,7 @@ import GateSwing from "@/components/calculator/GateSwing";
 import { variantPhoto } from "@/lib/product-copy";
 import type { PickType } from "@/lib/calculator-pricing";
 import { Chip, MetersInput, OptionCard, OrderNote, Question, Stepper, soldOutSuffix } from "@/components/calculator/ui";
+import { useT } from "@/lib/i18n/use-t";
 
 export type StepProps = {
   data: CalculatorData;
@@ -80,26 +81,27 @@ const TYPES: { id: ProductType; title: string; text: string; image: string }[] =
 ];
 
 export function KeuzeStep({ data, state, update }: StepProps) {
+  const { t, tr } = useT();
   function toggle(id: ProductType) {
     update((s) => toggleType(s, id));
   }
   return (
-    <Question title="Wat wilt u berekenen?" hint="Kies één of meer producten. U kunt ook enkel een poort, palen of plaatsingsmateriaal kiezen.">
+    <Question title={t("Wat wilt u berekenen?")} hint={t("Kies één of meer producten. U kunt ook enkel een poort, palen of plaatsingsmateriaal kiezen.")}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {TYPES.map((t) => {
-          const active = state.types.includes(t.id);
+        {TYPES.map((type) => {
+          const active = state.types.includes(type.id);
           return (
             <button
-              key={t.id}
+              key={type.id}
               type="button"
               aria-pressed={active}
-              onClick={() => toggle(t.id)}
+              onClick={() => toggle(type.id)}
               className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-colors ${
                 active ? "border-accent ring-2 ring-accent" : "border-brand/15 hover:border-accent"
               }`}
             >
               <span className="relative block aspect-[16/9] w-full bg-brand-soft">
-                <Image src={typeImage(data, t.id) ?? t.image} alt="" fill sizes="(max-width: 640px) 100vw, 280px" className="object-cover" />
+                <Image src={typeImage(data, type.id) ?? type.image} alt="" fill sizes="(max-width: 640px) 100vw, 280px" className="object-cover" />
                 <span
                   className={`absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full border-2 text-xs font-bold ${
                     active ? "border-accent bg-accent text-white" : "border-white bg-white/80 text-transparent"
@@ -110,8 +112,8 @@ export function KeuzeStep({ data, state, update }: StepProps) {
                 </span>
               </span>
               <span className="block p-3.5">
-                <span className="block font-semibold text-ink">{t.title}</span>
-                <span className="mt-0.5 block text-xs text-ink/60">{t.text}</span>
+                <span className="block font-semibold text-ink">{tr(type.title)}</span>
+                <span className="mt-0.5 block text-xs text-ink/60">{tr(type.text)}</span>
               </span>
             </button>
           );
@@ -124,6 +126,7 @@ export function KeuzeStep({ data, state, update }: StepProps) {
 /* 2. Hekwerk -------------------------------------------------------- */
 
 export function HekwerkStep({ data, state, update }: StepProps) {
+  const { t, tr } = useT();
   const setLine = (id: number, patch: Partial<State["fences"][number]>) =>
     update((s) => ({ ...s, fences: s.fences.map((l) => (l.id === id ? { ...l, ...patch } : l)) }));
 
@@ -138,18 +141,17 @@ export function HekwerkStep({ data, state, update }: StepProps) {
           <section key={line.id} className={index > 0 ? "rounded-xl border border-line p-4 sm:p-5" : ""}>
             {index > 0 && (
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold">Extra hekwerk {index + 1}</h3>
+                <h3 className="font-display text-lg font-semibold">{t("Extra hekwerk {0}", index + 1)}</h3>
                 <button
                   type="button"
                   onClick={() => update((s) => ({ ...s, fences: s.fences.filter((l) => l.id !== line.id) }))}
                   className="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" /> Verwijderen
-                </button>
+                  <Trash2 className="h-4 w-4" />{" "}{t("Verwijderen")}</button>
               </div>
             )}
             <div className="space-y-7">
-              <Question title="Welke houtsoort?">
+              <Question title={t("Welke houtsoort?")}>
                 <div className="flex flex-wrap gap-2">
                   {data.fences.map((f) => (
                     <Chip
@@ -161,13 +163,13 @@ export function HekwerkStep({ data, state, update }: StepProps) {
                         setLine(line.id, { handle: f.handle, height: keep, variantId: null, rolls: null });
                       }}
                     >
-                      {f.title}
+                      {tr(f.title)}
                     </Chip>
                   ))}
                 </div>
               </Question>
 
-              <Question title="Welke hoogte?">
+              <Question title={t("Welke hoogte?")}>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {heights.map((h) => {
                     const cheapest = fence.rolls.filter((r) => r.height === h).sort((a, b) => a.price - b.price)[0];
@@ -177,7 +179,7 @@ export function HekwerkStep({ data, state, update }: StepProps) {
                         active={h === line.height}
                         onClick={() => setLine(line.id, { height: h, variantId: null, rolls: null })}
                         title={`${h} cm`}
-                        note={`vanaf ${formatPrice(cheapest.price)}/rol`}
+                        note={t("vanaf {0}/rol", formatPrice(cheapest.price))}
                       />
                     );
                   })}
@@ -185,15 +187,15 @@ export function HekwerkStep({ data, state, update }: StepProps) {
               </Question>
 
               {resolved && (
-                <Question title="Welke latafstand?" hint="Met een kleinere latafstand oogt het hekwerk dichter en houdt het kleine dieren beter tegen.">
+                <Question title={t("Welke latafstand?")} hint={t("Met een kleinere latafstand oogt het hekwerk dichter en houdt het kleine dieren beter tegen.")}>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {resolved.options.map((r) => (
                       <OptionCard
                         key={r.variantId}
                         active={r.variantId === resolved.roll.variantId}
                         onClick={() => setLine(line.id, { variantId: r.variantId, rolls: null })}
-                        title={`${r.spacing} — rol van ${r.rollLength} m`}
-                        note={`${formatPrice(r.price)}/rol${soldOutSuffix(r.available)}`}
+                        title={t("{0} — rol van {1} m", r.spacing, r.rollLength)}
+                        note={t("{0}/rol{1}", formatPrice(r.price), tr(soldOutSuffix(r.available)))}
                       />
                     ))}
                   </div>
@@ -201,17 +203,17 @@ export function HekwerkStep({ data, state, update }: StepProps) {
                 </Question>
               )}
 
-              <Question title="Hoeveel lopende meter?">
+              <Question title={t("Hoeveel lopende meter?")}>
                 <MetersInput value={line.meters} onChange={(m) => setLine(line.id, { meters: m, rolls: null })} />
               </Question>
 
               {resolved && (
                 <Question
-                  title="Aantal rollen"
-                  hint={`Aanbevolen: ${recommended} ${recommended === 1 ? "rol" : "rollen"} van ${resolved.roll.rollLength} m voor ${line.meters} m.`}
+                  title={t("Aantal rollen")}
+                  hint={t("Aanbevolen: {0} {1} van {2} m voor {3} m.", recommended, recommended === 1 ? t("rol") : t("rollen"), resolved.roll.rollLength, line.meters)}
                 >
                   <Stepper
-                    label="Aantal rollen"
+                    label={t("Aantal rollen")}
                     value={fenceRollCount(data, line)}
                     min={1}
                     onChange={(v) => setLine(line.id, { rolls: v })}
@@ -233,8 +235,7 @@ export function HekwerkStep({ data, state, update }: StepProps) {
         }
         className="inline-flex items-center gap-2 rounded-full border border-dashed border-accent px-5 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/5"
       >
-        <Plus className="h-4 w-4" /> Extra hekwerk van een andere hoogte
-      </button>
+        <Plus className="h-4 w-4" />{" "}{t("Extra hekwerk van een andere hoogte")}</button>
     </div>
   );
 }
@@ -242,25 +243,26 @@ export function HekwerkStep({ data, state, update }: StepProps) {
 /* 3. Vlechtschermen ------------------------------------------------- */
 
 export function SchermenStep({ data, state, update }: StepProps) {
+  const { t, tr, rich, lang } = useT();
   const s = screenResolved(data, state);
-  if (!s) return <p className="text-ink/60">Er zijn momenteel geen vlechtschermen beschikbaar.</p>;
+  if (!s) return <p className="text-ink/60">{t("Er zijn momenteel geen vlechtschermen beschikbaar.")}</p>;
   const set = (patch: Partial<State["screen"]>) => update((st) => ({ ...st, screen: { ...st.screen, ...patch } }));
   return (
     <div className="space-y-7">
-      <Question title="Welk vlechtscherm?">
+      <Question title={t("Welk vlechtscherm?")}>
         <div className="grid gap-2 sm:grid-cols-2">
           {data.screens.map((o) => (
             <OptionCard
               key={o.handle}
               active={o.handle === s.option.handle}
               onClick={() => set({ handle: o.handle, variantId: null })}
-              title={o.label}
-              note={`vanaf ${formatPrice(Math.min(...o.sizes.map((z) => z.price)))}/scherm`}
+              title={tr(o.label)}
+              note={t("vanaf {0}/scherm", formatPrice(Math.min(...o.sizes.map((z) => z.price))))}
             />
           ))}
         </div>
       </Question>
-      <Question title="Welke maat?" hint="Hoogte × breedte van één scherm.">
+      <Question title={t("Welke maat?")} hint={t("Hoogte × breedte van één scherm.")}>
         <div className="grid gap-2 sm:grid-cols-3">
           {s.option.sizes.map((z) => (
             <OptionCard
@@ -268,22 +270,20 @@ export function SchermenStep({ data, state, update }: StepProps) {
               active={z.variantId === s.size.variantId}
               onClick={() => set({ variantId: z.variantId })}
               title={`${z.height} × ${z.width} cm`}
-              note={`${formatPrice(z.price)}/scherm${soldOutSuffix(z.available)}`}
+              note={t("{0}/scherm{1}", formatPrice(z.price), tr(soldOutSuffix(z.available)))}
             />
           ))}
         </div>
         {!s.size.available && <OrderNote handle={s.option.handle} />}
       </Question>
-      <Question title="Hoeveel schermen?" hint={`Tussen de schermen en aan beide uiteinden komt een paal van ±${SCREEN_POST_CM} cm. De palen kiest u in de volgende stap.`}>
-        <Stepper label="Aantal schermen" value={s.count} min={1} onChange={(v) => set({ count: v })} />
+      <Question title={t("Hoeveel schermen?")} hint={t("Tussen de schermen en aan beide uiteinden komt een paal van ±{0} cm. De palen kiest u in de volgende stap.", SCREEN_POST_CM)}>
+        <Stepper label={t("Aantal schermen")} value={s.count} min={1} onChange={(v) => set({ count: v })} />
       </Question>
       <div className="rounded-xl bg-brand-soft/60 p-4 text-sm text-ink/80">
-        <p className="font-semibold text-ink">Uw vlechtschermen</p>
+        <p className="font-semibold text-ink">{t("Uw vlechtschermen")}</p>
         <p className="mt-1">
-          {s.count} {s.count === 1 ? "scherm" : "schermen"} van {s.size.width} cm + {s.count + 1} palen van ±{SCREEN_POST_CM} cm →{" "}
-          <strong>samen ca. {formatMeters(s.lengthCm)} lang</strong>.
-        </p>
-        <p className="mt-1 text-ink/65">U heeft altijd één paal meer dan schermen: een begin- en eindpaal en één tussen elke twee schermen.</p>
+          {rich(t("{0} {1} van {2} cm + {3} palen van ±{4} cm → <0>samen ca. {5} lang</0>.", s.count, s.count === 1 ? t("scherm") : t("schermen"), s.size.width, s.count + 1, SCREEN_POST_CM, formatMeters(s.lengthCm)), (c) => <strong>{c}</strong>)}</p>
+        <p className="mt-1 text-ink/65">{t("U heeft altijd één paal meer dan schermen: een begin- en eindpaal en één tussen elke twee schermen.")}</p>
       </div>
     </div>
   );
@@ -292,30 +292,30 @@ export function SchermenStep({ data, state, update }: StepProps) {
 /* 4. Post & Rail ---------------------------------------------------- */
 
 export function PostRailStep({ data, state, update }: StepProps) {
+  const { t, rich } = useT();
   const pr = data.postRail;
-  if (!pr) return <p className="text-ink/60">Post &amp; Rail is momenteel niet beschikbaar.</p>;
+  if (!pr) return <p className="text-ink/60">{t("Post & Rail is momenteel niet beschikbaar.")}</p>;
   const set = (patch: Partial<State["postRail"]>) => update((s) => ({ ...s, postRail: { ...s.postRail, ...patch } }));
   const q = postRailFor(state.postRail.meters, state.postRail.corners, state.postRail.rails);
   return (
     <div className="space-y-7">
-      <Question title="Hoeveel liggers?" hint="Drie liggers is steviger en houdt ook kleinere dieren beter tegen.">
+      <Question title={t("Hoeveel liggers?")} hint={t("Drie liggers is steviger en houdt ook kleinere dieren beter tegen.")}>
         <div className="grid gap-2 sm:grid-cols-2">
-          <OptionCard active={state.postRail.rails === 2} onClick={() => set({ rails: 2 })} title="2 liggers" note={`paal met 2 gaten · ${formatPrice(pr.post2.price)}/paal`} />
-          <OptionCard active={state.postRail.rails === 3} onClick={() => set({ rails: 3 })} title="3 liggers" note={`paal met 3 gaten · ${formatPrice(pr.post3.price)}/paal`} />
+          <OptionCard active={state.postRail.rails === 2} onClick={() => set({ rails: 2 })} title={t("2 liggers")} note={t("paal met 2 gaten · {0}/paal", formatPrice(pr.post2.price))} />
+          <OptionCard active={state.postRail.rails === 3} onClick={() => set({ rails: 3 })} title={t("3 liggers")} note={t("paal met 3 gaten · {0}/paal", formatPrice(pr.post3.price))} />
         </div>
       </Question>
-      <Question title="Hoeveel lopende meter?">
+      <Question title={t("Hoeveel lopende meter?")}>
         <MetersInput value={state.postRail.meters} presets={[10, 20, 30, 50, 100]} onChange={(m) => set({ meters: m })} />
       </Question>
-      <Question title="Hoeveel hoeken?" hint="Elke hoek begint een nieuwe rechte lijn.">
-        <Stepper label="Aantal hoeken" value={state.postRail.corners} onChange={(v) => set({ corners: v })} />
+      <Question title={t("Hoeveel hoeken?")} hint={t("Elke hoek begint een nieuwe rechte lijn.")}>
+        <Stepper label={t("Aantal hoeken")} value={state.postRail.corners} onChange={(v) => set({ corners: v })} />
       </Question>
       <div className="rounded-xl bg-brand-soft/60 p-4 text-sm text-ink/80">
-        <p className="font-semibold text-ink">Uw Post &amp; Rail</p>
+        <p className="font-semibold text-ink">{t("Uw Post & Rail")}</p>
         <p className="mt-1">
-          {q.sections} vakken van max. 2,90 m → <strong>{q.posts} palen</strong> en <strong>{q.rails} liggers</strong> van 2,90 m.
-        </p>
-        <p className="mt-1 text-ink/70">Palen en liggers worden automatisch ontschorst geleverd, inbegrepen in de prijs.</p>
+          {rich(t("{0} vakken van max. 2,90 m → <0>{1} palen</0> en <1>{2} liggers</1> van 2,90 m.", q.sections, q.posts, q.rails), (c) => <strong>{c}</strong>, (c) => <strong>{c}</strong>)}</p>
+        <p className="mt-1 text-ink/70">{t("Palen en liggers worden automatisch ontschorst geleverd, inbegrepen in de prijs.")}</p>
       </div>
     </div>
   );
@@ -324,6 +324,7 @@ export function PostRailStep({ data, state, update }: StepProps) {
 /* 5. Palen ---------------------------------------------------------- */
 
 export function PalenStep({ data, state, update }: StepProps) {
+  const { t, tr, rich } = useT();
   const options = poleOptionsFor(data, state);
   const recommended = recommendedPoleCount(data, state);
   const chosen = state.poles.reduce((sum, line, i) => sum + (poleResolved(data, state, line, i)?.count ?? 0), 0);
@@ -335,38 +336,30 @@ export function PalenStep({ data, state, update }: StepProps) {
 
   const breakdown: string[] = [];
   if (state.types.includes("hekwerk")) state.fences.forEach((f) =>
-      breakdown.push(`${fencePostsFor(f.meters, f.height)} voor ${f.meters} m hekwerk${f.height ? ` van ${f.height} cm` : ""}`),
+      breakdown.push(t("{0} voor {1} m hekwerk{2}", fencePostsFor(f.meters, f.height), f.meters, f.height ? " " + t("van {0} cm", f.height) : "")),
     );
   if (state.types.includes("vlechtschermen")) {
     const s = screenResolved(data, state);
-    if (s) breakdown.push(`${s.count + 1} voor ${s.count} vlechtschermen`);
+    if (s) breakdown.push(t("{0} voor {1} vlechtschermen", s.count + 1, s.count));
   }
 
   return (
     <div className="space-y-6">
       <div className="rounded-xl bg-brand-soft/60 p-4 text-sm text-ink/80">
         <p>
-          <span className="font-semibold text-ink">Aanbevolen: {recommended} palen</span>
+          <span className="font-semibold text-ink">{t("Aanbevolen: {0} palen", recommended)}</span>
           {breakdown.length > 0 && <> ({breakdown.join(", ")})</>}.
         </p>
         {state.types.includes("hekwerk") && (
-          <p className="mt-1">
-            Hekwerk: een paal om de ±1,80 m, bij hekwerk vanaf 1,50 m hoog om de ±1,50 m, plus een eindpaal. Op zachte grond zet u
-            de palen dichter bij elkaar; nooit meer dan 2 m tussen twee palen. Wij raden ronde palen van ø 8-10 cm aan, met een
-            postsaver; ø 6-8 cm is goed als schoorpaal.
-          </p>
+          <p className="mt-1">{t("Hekwerk: een paal om de ±1,80 m, bij hekwerk vanaf 1,50 m hoog om de ±1,50 m, plus een eindpaal. Op zachte grond zet u de palen dichter bij elkaar; nooit meer dan 2 m tussen twee palen. Wij raden ronde palen van ø 8-10 cm aan, met een postsaver; ø 6-8 cm is goed als schoorpaal.")}</p>
         )}
         {(state.types.includes("hekwerk") || state.types.includes("vlechtschermen")) && (
           <p className="mt-1">
-            <span className="font-semibold text-ink">Paallengte:</span> voor {tallest} cm hoog raden we palen van{" "}
-            {tallest > 120 && tallest <= 150 ? "2 m of 2,5 m" : postMeters(postLength)} aan, ongeveer een derde in de grond.{" "}
-            <span className="text-ink/60">
-              (60 cm → 1 m · 80 cm → 1,2 m · 90–100 cm → 1,5 m · 120 cm → 1,8 m · 150 cm → 2 of 2,5 m · 180 cm → 2,5 m)
-            </span>
+            {rich(t("<0>Paallengte:</0> voor {0} cm hoog raden we palen van {1} aan, ongeveer een derde in de grond. <1>(60 cm → 1 m · 80 cm → 1,2 m · 90–100 cm → 1,5 m · 120 cm → 1,8 m · 150 cm → 2 of 2,5 m · 180 cm → 2,5 m)</1>", tallest, tallest > 120 && tallest <= 150 ? t("2 m of 2,5 m") : postMeters(postLength)), (c) => <span className="font-semibold text-ink">{c}</span>, (c) => <span className="text-ink/60">{c}</span>)}
           </p>
         )}
         {chosen !== recommended && (
-          <p className="mt-1 font-medium text-accent-deep">U heeft nu {chosen} palen gekozen.</p>
+          <p className="mt-1 font-medium text-accent-deep">{t("U heeft nu {0} palen gekozen.", chosen)}</p>
         )}
       </div>
 
@@ -379,31 +372,30 @@ export function PalenStep({ data, state, update }: StepProps) {
           <section key={line.id} className={index > 0 ? "rounded-xl border border-line p-4 sm:p-5" : ""}>
             {index > 0 && (
               <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display text-lg font-semibold">Andere palen</h3>
+                <h3 className="font-display text-lg font-semibold">{t("Andere palen")}</h3>
                 <button
                   type="button"
                   onClick={() => update((s) => ({ ...s, poles: s.poles.filter((l) => l.id !== line.id) }))}
                   className="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-red-700"
                 >
-                  <Trash2 className="h-4 w-4" /> Verwijderen
-                </button>
+                  <Trash2 className="h-4 w-4" />{" "}{t("Verwijderen")}</button>
               </div>
             )}
             <div className="space-y-7">
-              <Question title="Welke palen?">
+              <Question title={t("Welke palen?")}>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {options.map((o) => (
                     <OptionCard
                       key={o.handle}
                       active={o.handle === product.handle}
                       onClick={() => setLine(line.id, { handle: o.handle, variantId: null, saver: "none" })}
-                      title={o.kind === "kastanje-postsaver" ? "Kastanje paal met postsaver" : o.title}
-                      note={`vanaf ${formatPrice(Math.min(...o.poles.map((x) => x.price)))}/stuk`}
+                      title={o.kind === "kastanje-postsaver" ? t("Kastanje paal met postsaver") : tr(o.title)}
+                      note={t("vanaf {0}/stuk", formatPrice(Math.min(...o.poles.map((x) => x.price))))}
                     />
                   ))}
                 </div>
               </Question>
-              <Question title={isSquarePost(product.kind) ? "Lengte & dikte" : "Lengte & diameter"}>
+              <Question title={isSquarePost(product.kind) ? t("Lengte & dikte") : t("Lengte & diameter")}>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
                   {product.poles.map((x) => (
                     <OptionCard
@@ -411,17 +403,17 @@ export function PalenStep({ data, state, update }: StepProps) {
                       active={x.variantId === p?.pole.variantId}
                       onClick={() => setLine(line.id, { variantId: x.variantId })}
                       title={`${x.length} cm · ${poleSize(product.kind, x.diameter)}`}
-                      note={`${formatPrice(x.price)}/stuk${soldOutSuffix(x.available)}`}
+                      note={t("{0}/stuk{1}", formatPrice(x.price), tr(soldOutSuffix(x.available)))}
                     />
                   ))}
                 </div>
                 {p && !p.pole.available && <OrderNote handle={product.handle} />}
               </Question>
-              <Question title="Aantal">
-                <Stepper label="Aantal palen" value={p?.count ?? 0} onChange={(v) => setLine(line.id, { count: v })} />
+              <Question title={t("Aantal")}>
+                <Stepper label={t("Aantal palen")} value={p?.count ?? 0} onChange={(v) => setLine(line.id, { count: v })} />
               </Question>
               {saver && hasSaverOptions(saver) && (
-                <Question title="Postsaver?" hint="Een postsaver beschermt de paal tegen rot in de grond, waar een paal het snelst slijt.">
+                <Question title={t("Postsaver?")} hint={t("Een postsaver beschermt de paal tegen rot in de grond, waar een paal het snelst slijt.")}>
                   <SaverChoice mode={line.saver} onMode={(mode) => setLine(line.id, { saver: mode })} saver={saver} />
                 </Question>
               )}
@@ -440,8 +432,7 @@ export function PalenStep({ data, state, update }: StepProps) {
         }
         className="inline-flex items-center gap-2 rounded-full border border-dashed border-accent px-5 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/5"
       >
-        <Plus className="h-4 w-4" /> Andere palen (andere soort of hoogte)
-      </button>
+        <Plus className="h-4 w-4" />{" "}{t("Andere palen (andere soort of hoogte)")}</button>
     </div>
   );
 }
@@ -468,32 +459,29 @@ function SaverChoice({
   /** Posts that come with a gate: their diameter is the customer's pick. */
   diameter?: { value: string; onChange: (key: string) => void; saverFor: (key: string) => PostSaver };
 }) {
+  const { t } = useT();
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <Chip active={mode === "none"} onClick={() => onMode("none")}>Zonder postsaver</Chip>
+        <Chip active={mode === "none"} onClick={() => onMode("none")}>{t("Zonder postsaver")}</Chip>
         {saver.mounted !== null && (
-          <Chip active={mode === "mounted"} onClick={() => onMode("mounted")}>
-            Aangebracht door ons{diameter ? "" : ` (+${formatPrice(saver.mounted)}/paal)`}
+          <Chip active={mode === "mounted"} onClick={() => onMode("mounted")}>{t("Aangebracht door ons{0}", diameter ? "" : " " + t("(+{0}/paal)", formatPrice(saver.mounted)))}
           </Chip>
         )}
         {saver.loose && (
-          <Chip active={mode === "loose"} onClick={() => onMode("loose")}>
-            Los, zelf aanbrengen{diameter ? "" : ` (${formatPrice(saver.loose.opt.price)}/paal)`}
+          <Chip active={mode === "loose"} onClick={() => onMode("loose")}>{t("Los, zelf aanbrengen{0}", diameter ? "" : " " + t("({0}/paal)", formatPrice(saver.loose.opt.price)))}
           </Chip>
         )}
       </div>
       {mode !== "none" && diameter && (
         <div>
-          <p className="text-sm font-medium text-ink/80">Diameter van de poortpalen</p>
+          <p className="text-sm font-medium text-ink/80">{t("Diameter van de poortpalen")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {POSTSAVER_KEYS.map((key) => {
               const option = diameter.saverFor(key);
               const price = mode === "loose" ? option.loose?.opt.price : option.mounted;
               return price === undefined || price === null ? null : (
-                <Chip key={key} active={diameter.value === key} onClick={() => diameter.onChange(key)}>
-                  ø{key} ({mode === "loose" ? "" : "+"}{formatPrice(price)}/paal)
-                </Chip>
+                <Chip key={key} active={diameter.value === key} onClick={() => diameter.onChange(key)}>{t("ø{0} ({1}{2}/paal)", key, mode === "loose" ? "" : "+", formatPrice(price))}</Chip>
               );
             })}
           </div>
@@ -511,6 +499,7 @@ function GateEditor({ data, gate, index, total, set, remove }: {
   set: (patch: Partial<Gate>) => void;
   remove: () => void;
 }) {
+  const { t, tr, rich } = useT();
   const option = gateOption(data, gate);
   const isCustom = gate.handle === CUSTOM_GATE;
   const size = gateSize(data, gate);
@@ -546,34 +535,33 @@ function GateEditor({ data, gate, index, total, set, remove }: {
     <section className={total > 1 || index > 0 ? "rounded-xl border border-line p-4 sm:p-5" : ""}>
       {(total > 1 || index > 0) && (
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-display text-lg font-semibold">Poort {index + 1}</h3>
+          <h3 className="font-display text-lg font-semibold">{t("Poort {0}", index + 1)}</h3>
           <button type="button" onClick={remove} className="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-red-700">
-            <Trash2 className="h-4 w-4" /> Verwijderen
-          </button>
+            <Trash2 className="h-4 w-4" />{" "}{t("Verwijderen")}</button>
         </div>
       )}
       <div className="space-y-7">
-        <Question title="Welke poort?">
+        <Question title={t("Welke poort?")}>
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-            {typeCards.map((t) => {
-              const from = gateFrom(data, t.handle);
+            {typeCards.map((card) => {
+              const from = gateFrom(data, card.handle);
               return (
                 <button
-                  key={t.handle}
+                  key={card.handle}
                   type="button"
-                  aria-pressed={gate.handle === t.handle}
-                  onClick={() => pickType(t.handle)}
+                  aria-pressed={gate.handle === card.handle}
+                  onClick={() => pickType(card.handle)}
                   className={`flex flex-col overflow-hidden rounded-xl border text-left transition-colors ${
-                    gate.handle === t.handle ? "border-accent ring-2 ring-accent" : "border-brand/15 hover:border-accent"
+                    gate.handle === card.handle ? "border-accent ring-2 ring-accent" : "border-brand/15 hover:border-accent"
                   }`}
                 >
                   <span className="relative block aspect-[4/3] w-full bg-brand-soft">
-                    {t.image && <Image src={t.image} alt="" fill sizes="(max-width: 1024px) 50vw, 200px" className="object-cover" />}
+                    {card.image && <Image src={card.image} alt="" fill sizes="(max-width: 1024px) 50vw, 200px" className="object-cover" />}
                   </span>
                   <span className="block p-3">
-                    <span className="block text-sm font-semibold leading-snug text-ink">{t.title}</span>
-                    {from !== null && <span className="block text-xs text-ink/60">vanaf {formatPrice(from)}</span>}
-                    <span className="mt-0.5 block text-[11px] leading-snug text-ink/50">{t.note}</span>
+                    <span className="block text-sm font-semibold leading-snug text-ink">{tr(card.title)}</span>
+                    {from !== null && <span className="block text-xs text-ink/60">{t("vanaf {0}", formatPrice(from))}</span>}
+                    <span className="mt-0.5 block text-[11px] leading-snug text-ink/50">{tr(card.note)}</span>
                   </span>
                 </button>
               );
@@ -585,21 +573,19 @@ function GateEditor({ data, gate, index, total, set, remove }: {
           <>
             {isCustom ? (
               <Question
-                title="Uw maten"
-                hint={`Breedte tot ${formatMeters(CUSTOM_GATE_MAX_WIDTH)}, hoogte tot ${formatMeters(CUSTOM_GATE_MAX_HEIGHT)}.${
-                  gate.leaves === 2 ? " Bij een dubbele poort: de breedte van één vleugel." : ""
-                }`}
+                title={t("Uw maten")}
+                hint={t("Breedte tot {0}, hoogte tot {1}.{2}", formatMeters(CUSTOM_GATE_MAX_WIDTH), formatMeters(CUSTOM_GATE_MAX_HEIGHT), gate.leaves === 2 ? " " + t("Bij een dubbele poort: de breedte van één vleugel.") + "" : "")}
               >
                 <div className="grid max-w-md grid-cols-2 gap-3">
                   {(["customWidth", "customHeight"] as const).map((key) => (
                     <label key={key} className="text-sm font-medium text-ink">
-                      {key === "customWidth" ? "Breedte (cm)" : "Hoogte (cm)"}
+                      {key === "customWidth" ? t("Breedte (cm)") : t("Hoogte (cm)")}
                       <input
                         type="number"
                         inputMode="numeric"
                         min={CUSTOM_GATE_MIN}
                         max={key === "customWidth" ? CUSTOM_GATE_MAX_WIDTH : CUSTOM_GATE_MAX_HEIGHT}
-                        placeholder={key === "customWidth" ? "bv. 150" : "bv. 120"}
+                        placeholder={key === "customWidth" ? t("bv. 150") : t("bv. 120")}
                         value={gate[key]}
                         onChange={(e) => set({ [key]: e.target.value })}
                         aria-invalid={Boolean(customError)}
@@ -608,10 +594,10 @@ function GateEditor({ data, gate, index, total, set, remove }: {
                     </label>
                   ))}
                 </div>
-                {customError && <p className="mt-2 text-sm font-medium text-red-700">{customError}</p>}
+                {customError && <p className="mt-2 text-sm font-medium text-red-700">{tr(customError)}</p>}
                 {size && !customError && (
                   <p className="mt-2 text-sm text-ink/70">
-                    {size.price !== null ? <>Richtprijs: <strong>{formatPrice(size.price)}</strong> per vleugel — {size.detail}.</> : <>Deze maat valt buiten onze prijslijst: <strong>prijs op aanvraag</strong>.</>}
+                    {size.price !== null ? <>{rich(t("Richtprijs: <0>{0}</0> per vleugel — {1}.", formatPrice(size.price), tr(size.detail ?? "")), (c) => <strong>{c}</strong>)}</> : <>{rich(t("Deze maat valt buiten onze prijslijst: <0>prijs op aanvraag</0>."), (c) => <strong>{c}</strong>)}</>}
                   </p>
                 )}
               </Question>
@@ -619,7 +605,7 @@ function GateEditor({ data, gate, index, total, set, remove }: {
               option && option.sizes.length > 1 && (
                 <>
                   {heights.length > 0 && (
-                    <Question title="Welke hoogte?">
+                    <Question title={t("Welke hoogte?")}>
                       <div className="flex flex-wrap gap-2">
                         {heights.map((h) => (
                           <Chip
@@ -634,15 +620,15 @@ function GateEditor({ data, gate, index, total, set, remove }: {
                     </Question>
                   )}
                   {(heights.length === 0 || activeHeight !== null) && (
-                    <Question title="Welke breedte?">
+                    <Question title={t("Welke breedte?")}>
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {widthOptions.map((s) => (
                           <OptionCard
                             key={s.variantId}
                             active={s.variantId === gate.variantId}
                             onClick={() => set({ variantId: s.variantId })}
-                            title={`${s.width} cm breed`}
-                            note={`${formatPrice(s.price)}${soldOutSuffix(s.available)}`}
+                            title={t("{0} cm breed", s.width)}
+                            note={`${formatPrice(s.price)}${tr(soldOutSuffix(s.available))}`}
                           />
                         ))}
                       </div>
@@ -653,19 +639,19 @@ function GateEditor({ data, gate, index, total, set, remove }: {
               )
             )}
             {option && option.sizes.length === 1 && (
-              <p className="text-sm text-ink/70">Standaardmaat — {formatPrice(option.sizes[0].price)}.</p>
+              <p className="text-sm text-ink/70">{t("Standaardmaat — {0}.", formatPrice(option.sizes[0].price))}</p>
             )}
 
-            <Question title="Enkele of dubbele poort?" hint={gate.leaves === 2 ? "Een dubbele poort bestaat uit 2 vleugels van de gekozen maat." : undefined}>
+            <Question title={t("Enkele of dubbele poort?")} hint={gate.leaves === 2 ? t("Een dubbele poort bestaat uit 2 vleugels van de gekozen maat.") : undefined}>
               <div className="flex flex-wrap gap-2">
-                <Chip active={gate.leaves === 1} onClick={() => set({ leaves: 1 })}>Enkele poort</Chip>
-                <Chip active={gate.leaves === 2} onClick={() => set({ leaves: 2 })}>Dubbele poort</Chip>
+                <Chip active={gate.leaves === 1} onClick={() => set({ leaves: 1 })}>{t("Enkele poort")}</Chip>
+                <Chip active={gate.leaves === 2} onClick={() => set({ leaves: 2 })}>{t("Dubbele poort")}</Chip>
               </div>
             </Question>
 
             <Question
-              title={gate.leaves === 1 ? "Draairichting enkele poort" : "Draairichting dubbele poort"}
-              hint={gate.leaves === 1 ? "Bovenaanzicht, gezien vanaf de straat. Kies aan welke kant de scharnieren komen." : "Bovenaanzicht, gezien vanaf de straat."}
+              title={gate.leaves === 1 ? t("Draairichting enkele poort") : t("Draairichting dubbele poort")}
+              hint={gate.leaves === 1 ? t("Bovenaanzicht, gezien vanaf de straat. Kies aan welke kant de scharnieren komen.") : t("Bovenaanzicht, gezien vanaf de straat.")}
             >
               {gate.leaves === 1 ? (
                 <div className="grid grid-cols-2 gap-2 sm:gap-3">
@@ -688,8 +674,8 @@ function GateEditor({ data, gate, index, total, set, remove }: {
                           {gate.hinge === side && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}
                         </span>
                         <span>
-                          <span className="block text-sm font-semibold text-ink">Type {i + 1} – {side} enkel</span>
-                          <span className="block text-xs text-ink/60">Scharnieren {side}, gezien vanaf de straat</span>
+                          <span className="block text-sm font-semibold text-ink">{t("Type {0} – {1} enkel", i + 1, tr(side))}</span>
+                          <span className="block text-xs text-ink/60">{t("Scharnieren {0}, gezien vanaf de straat", tr(side))}</span>
                         </span>
                       </span>
                     </button>
@@ -698,14 +684,12 @@ function GateEditor({ data, gate, index, total, set, remove }: {
               ) : (
                 <div className="max-w-sm overflow-hidden rounded-xl border border-brand/15">
                   <GateSwing type="dubbel" />
-                  <p className="p-3 text-sm text-ink/70">Beide vleugels draaien naar binnen open, de sluiting zit in het midden.</p>
+                  <p className="p-3 text-sm text-ink/70">{t("Beide vleugels draaien naar binnen open, de sluiting zit in het midden.")}</p>
                 </div>
               )}
               <div className="mt-4 rounded-xl bg-brand-soft/60 p-4 text-sm text-ink/75">
                 <p>
-                  <strong className="text-ink">Standaard draait de poort naar binnen open</strong>, weg van de straat: zo zitten de scharnieren en
-                  de sluiting.
-                </p>
+                  {rich(t("<0>Standaard draait de poort naar binnen open</0>, weg van de straat: zo zitten de scharnieren en de sluiting."), (c) => <strong className="text-ink">{c}</strong>)}</p>
                 <label className="mt-2.5 flex cursor-pointer items-start gap-2.5">
                   <input
                     type="checkbox"
@@ -713,9 +697,7 @@ function GateEditor({ data, gate, index, total, set, remove }: {
                     onChange={(e) => set({ opens: e.target.checked ? "buiten" : "binnen" })}
                     className="mt-0.5 h-4 w-4 accent-[#B05E10]"
                   />
-                  <span>
-                    De poort moet naar buiten opendraaien.{" "}
-                    <span className="text-ink/60">We bespreken dan per mail of telefoon hoe we dat het best doen.</span>
+                  <span>{rich(t("De poort moet naar buiten opendraaien. <0>We bespreken dan per mail of telefoon hoe we dat het best doen.</0>"), (c) => <span className="text-ink/60">{c}</span>)}
                   </span>
                 </label>
               </div>
@@ -723,8 +705,8 @@ function GateEditor({ data, gate, index, total, set, remove }: {
 
             {postsIncluded(data, gate) ? (
               <Question
-                title="Poortpalen voorzien van een postsaver?"
-                hint={`De ${POSTS_PER_GATE} kastanje poortpalen zijn inbegrepen. Een postsaver beschermt de paal tegen rot in de grond.`}
+                title={t("Poortpalen voorzien van een postsaver?")}
+                hint={t("De {0} kastanje poortpalen zijn inbegrepen. Een postsaver beschermt de paal tegen rot in de grond.", POSTS_PER_GATE)}
               >
                 <SaverChoice
                   mode={gate.saver}
@@ -735,12 +717,12 @@ function GateEditor({ data, gate, index, total, set, remove }: {
               </Question>
             ) : (
               pole && (
-                <Question title="Poortpalen" hint={`${POSTS_PER_GATE} palen per poort, ook bij een dubbele poort.${option?.fieldGate ? " Voor veldpoorten raden we vierkante eiken palen aan." : gate.handle === "robinia-poort" ? " Voor de robinia poort raden we gezaagde robinia palen aan." : ""}`}>
+                <Question title={t("Poortpalen")} hint={t("{0} palen per poort, ook bij een dubbele poort.{1}", POSTS_PER_GATE, option?.fieldGate ? " " + t("Voor veldpoorten raden we vierkante eiken palen aan.") + "" : gate.handle === "robinia-poort" ? " " + t("Voor de robinia poort raden we gezaagde robinia palen aan.") + "" : "")}>
                   <div className="space-y-3">
                     <div className="flex flex-wrap gap-2">
                       {data.gatePoles.map((o) => (
                         <Chip key={o.handle} active={o.handle === pole.product.handle} onClick={() => set({ poleHandle: o.handle, poleVariantId: null, saver: "none" })}>
-                          {o.title}
+                          {tr(o.title)}
                         </Chip>
                       ))}
                     </div>
@@ -751,14 +733,14 @@ function GateEditor({ data, gate, index, total, set, remove }: {
                           active={x.variantId === pole.pole.variantId}
                           onClick={() => set({ poleVariantId: x.variantId })}
                           title={`${x.length} cm · ${poleSize(pole.product.kind, x.diameter)}`}
-                          note={`${formatPrice(x.price)}/stuk${soldOutSuffix(x.available)}`}
+                          note={t("{0}/stuk{1}", formatPrice(x.price), tr(soldOutSuffix(x.available)))}
                         />
                       ))}
                     </div>
                     {!pole.pole.available && <OrderNote handle={pole.product.handle} />}
                     {poleSaver && hasSaverOptions(poleSaver) && (
                       <div>
-                        <p className="text-sm font-medium text-ink/80">Poortpalen voorzien van een postsaver?</p>
+                        <p className="text-sm font-medium text-ink/80">{t("Poortpalen voorzien van een postsaver?")}</p>
                         <div className="mt-2">
                           <SaverChoice mode={gate.saver} onMode={(saver) => set({ saver })} saver={poleSaver} />
                         </div>
@@ -770,60 +752,55 @@ function GateEditor({ data, gate, index, total, set, remove }: {
             )}
 
             {hw ? (
-              <Question title="Beslag" hint="Veldpoorten worden zonder hang- en sluitwerk verkocht. Kies wat u nodig heeft.">
+              <Question title={t("Beslag")} hint={t("Veldpoorten worden zonder hang- en sluitwerk verkocht. Kies wat u nodig heeft.")}>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-sm font-medium text-ink/80">Scharnieren</p>
+                    <p className="text-sm font-medium text-ink/80">{t("Scharnieren")}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       <Chip active={gate.hinges} onClick={() => set({ hinges: true })}>
-                        {hw.hinges.title} ({formatPrice(hw.hinges.price)} per vleugel)
-                      </Chip>
-                      <Chip active={!gate.hinges} onClick={() => set({ hinges: false, black: false })}>Geen scharnieren</Chip>
+                        {t("{0} ({1} per vleugel)", tr(hw.hinges.title), formatPrice(hw.hinges.price))}</Chip>
+                      <Chip active={!gate.hinges} onClick={() => set({ hinges: false, black: false })}>{t("Geen scharnieren")}</Chip>
                     </div>
                   </div>
                   {hw.latches.length > 0 && (
                     <div>
-                      <p className="text-sm font-medium text-ink/80">Sluiting</p>
+                      <p className="text-sm font-medium text-ink/80">{t("Sluiting")}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {hw.latches.map((l) => (
                           <Chip key={l.variantId} active={latch?.variantId === l.variantId} onClick={() => set({ latch: l.variantId })}>
-                            {l.title} ({formatPrice(l.price)}{l.available ? "" : ", op bestelling"})
+                            {tr(l.title)} ({formatPrice(l.price)}{l.available ? "" : t(", op bestelling")})
                           </Chip>
                         ))}
-                        <Chip active={gate.latch === "none"} onClick={() => set({ latch: "none" })}>Geen sluiting</Chip>
+                        <Chip active={gate.latch === "none"} onClick={() => set({ latch: "none" })}>{t("Geen sluiting")}</Chip>
                       </div>
                     </div>
                   )}
                   {hw.groundPin && (
                     <div>
                       <p className="text-sm font-medium text-ink/80">
-                        {hw.groundPin.title} <span className="font-normal text-ink/55">({formatPrice(hw.groundPin.price)}/stuk — zet de poort vast in open of gesloten stand)</span>
+                        {tr(hw.groundPin.title)} <span className="font-normal text-ink/55">{t("({0}/stuk — zet de poort vast in open of gesloten stand)", formatPrice(hw.groundPin.price))}</span>
                       </p>
                       <div className="mt-2">
-                        <Stepper label="Aantal grondpennen" value={gate.groundPins} max={4} onChange={(v) => set({ groundPins: v })} />
+                        <Stepper label={t("Aantal grondpennen")} value={gate.groundPins} max={4} onChange={(v) => set({ groundPins: v })} />
                       </div>
                     </div>
                   )}
                   {gate.hinges && (
                     <div>
-                      <p className="text-sm font-medium text-ink/80">Kleur</p>
+                      <p className="text-sm font-medium text-ink/80">{t("Kleur")}</p>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        <Chip active={!gate.black} onClick={() => set({ black: false })}>Verzinkt</Chip>
-                        <Chip active={gate.black} onClick={() => set({ black: true })}>
-                          Zwart (+{formatPrice(BLACK_HARDWARE_SURCHARGE)} per vleugel)
-                        </Chip>
+                        <Chip active={!gate.black} onClick={() => set({ black: false })}>{t("Verzinkt")}</Chip>
+                        <Chip active={gate.black} onClick={() => set({ black: true })}>{t("Zwart (+{0} per vleugel)", formatPrice(BLACK_HARDWARE_SURCHARGE))}</Chip>
                       </div>
                     </div>
                   )}
                 </div>
               </Question>
             ) : (
-              <Question title="Beslag" hint="Verzinkt hang- en sluitwerk is inbegrepen.">
+              <Question title={t("Beslag")} hint={t("Verzinkt hang- en sluitwerk is inbegrepen.")}>
                 <div className="flex flex-wrap gap-2">
-                  <Chip active={!gate.black} onClick={() => set({ black: false })}>Standaard verzinkt</Chip>
-                  <Chip active={gate.black} onClick={() => set({ black: true })}>
-                    Zwart beslag (+{formatPrice(BLACK_HARDWARE_SURCHARGE)} per vleugel)
-                  </Chip>
+                  <Chip active={!gate.black} onClick={() => set({ black: false })}>{t("Standaard verzinkt")}</Chip>
+                  <Chip active={gate.black} onClick={() => set({ black: true })}>{t("Zwart beslag (+{0} per vleugel)", formatPrice(BLACK_HARDWARE_SURCHARGE))}</Chip>
                 </div>
               </Question>
             )}
@@ -835,6 +812,7 @@ function GateEditor({ data, gate, index, total, set, remove }: {
 }
 
 export function PoortStep({ data, state, update }: StepProps) {
+  const { t } = useT();
   const setGate = (id: number, patch: Partial<Gate>) =>
     update((s) => ({ ...s, gates: s.gates.map((g) => (g.id === id ? { ...g, ...patch } : g)) }));
   const onlyFence = !state.types.includes("poorten") && !state.types.includes("cleftfield");
@@ -842,7 +820,7 @@ export function PoortStep({ data, state, update }: StepProps) {
     <div className="space-y-6">
       {state.gates.length === 0 && (
         <div className="rounded-xl bg-brand-soft/60 p-4 text-sm text-ink/80">
-          {onlyFence ? "Wilt u een poort in uw afsluiting? Voeg er een toe, of ga verder zonder poort." : "Voeg een poort toe."}
+          {onlyFence ? t("Wilt u een poort in uw afsluiting? Voeg er een toe, of ga verder zonder poort.") : t("Voeg een poort toe.")}
         </div>
       )}
       {state.gates.map((gate, i) => (
@@ -861,7 +839,7 @@ export function PoortStep({ data, state, update }: StepProps) {
         onClick={() => update((s) => ({ ...s, gates: [...s.gates, newGate()] }))}
         className="inline-flex items-center gap-2 rounded-full border border-dashed border-accent px-5 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent/5"
       >
-        <Plus className="h-4 w-4" /> {state.gates.length ? "Nog een poort" : "Poort toevoegen"}
+        <Plus className="h-4 w-4" /> {state.gates.length ? t("Nog een poort") : t("Poort toevoegen")}
       </button>
     </div>
   );
@@ -885,19 +863,20 @@ export function gateStepProblem(data: CalculatorData, state: State): string | nu
 /* 7. Plantenbakken -------------------------------------------------- */
 
 export function PlantenbakkenStep({ data, state, update }: StepProps) {
+  const { t, tr } = useT();
   return (
     <div className="space-y-7">
       {data.planters.map((p) => (
-        <Question key={p.handle} title={p.title}>
+        <Question key={p.handle} title={tr(p.title)}>
           <div className="divide-y divide-line overflow-hidden rounded-xl border border-line">
             {p.sizes.map((z) => (
               <div key={z.variantId} className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3">
                 <div>
-                  <p className="text-sm font-semibold text-ink">{z.title}</p>
-                  <p className="text-xs text-ink/60">{formatPrice(z.price)}/stuk{soldOutSuffix(z.available)}</p>
+                  <p className="text-sm font-semibold text-ink">{tr(z.title)}</p>
+                  <p className="text-xs text-ink/60">{t("{0}/stuk{1}", formatPrice(z.price), tr(soldOutSuffix(z.available)))}</p>
                 </div>
                 <Stepper
-                  label={`${p.title} ${z.title}`}
+                  label={tr(`${p.title} ${z.title}`)}
                   value={state.planters[z.variantId] ?? 0}
                   onChange={(v) => update((s) => ({ ...s, planters: { ...s.planters, [z.variantId]: v } }))}
                 />
@@ -930,6 +909,7 @@ function typeImage(data: CalculatorData, id: ProductType): string | undefined {
  * sizes with a stepper. Products with something chosen start open.
  */
 export function PickStep({ data, state, update, type }: StepProps & { type: PickType }) {
+  const { t, tr } = useT();
   const products = data.picks[type];
   const chosen = (p: (typeof products)[number]) => p.sizes.reduce((n, z) => n + (state.picks[z.variantId] ?? 0), 0);
   const [open, setOpen] = useState<Set<string>>(() => new Set(products.filter((p) => chosen(p) > 0).map((p) => p.handle)));
@@ -942,11 +922,11 @@ export function PickStep({ data, state, update, type }: StepProps & { type: Pick
     });
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink/60">Klik op een product om de maten te zien en kies hoeveel stuks u wilt.</p>
+      <p className="text-sm text-ink/60">{t("Klik op een product om de maten te zien en kies hoeveel stuks u wilt.")}</p>
       {products.map((p) => {
         const isOpen = open.has(p.handle);
         const count = chosen(p);
-        const sum = p.sizes.reduce((t, z) => t + (state.picks[z.variantId] ?? 0) * z.price, 0);
+        const sum = p.sizes.reduce((n, z) => n + (state.picks[z.variantId] ?? 0) * z.price, 0);
         const from = Math.min(...p.sizes.map((z) => z.price));
         const panel = `pick-${p.handle}`;
         return (
@@ -964,20 +944,18 @@ export function PickStep({ data, state, update, type }: StepProps & { type: Pick
                 </span>
               )}
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-ink">{p.title}</span>
+                <span className="block font-semibold text-ink">{tr(p.title)}</span>
                 <span className="block text-xs text-ink/60">
-                  {p.sizes.length > 1 ? `${p.sizes.length} maten · vanaf ` : ""}
-                  {formatPrice(from)}/stuk
-                </span>
+                  {t("{0}{1}/stuk", p.sizes.length > 1 ? t("{0} maten · vanaf", p.sizes.length) + " " : "", formatPrice(from))}</span>
                 {count > 0 && (
                   <span className="mt-1 inline-block rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent-deep tabular-nums sm:hidden">
-                    {count} st. · {formatPrice(sum)}
+                    {t("{0} st. · {1}", count, formatPrice(sum))}
                   </span>
                 )}
               </span>
               {count > 0 && (
                 <span className="hidden shrink-0 rounded-full sm:inline-block bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent-deep tabular-nums">
-                  {count} st. · {formatPrice(sum)}
+                  {t("{0} st. · {1}", count, formatPrice(sum))}
                 </span>
               )}
               <ChevronDown aria-hidden className={`h-5 w-5 shrink-0 text-ink/50 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -999,12 +977,12 @@ export function PickStep({ data, state, update, type }: StepProps & { type: Pick
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-ink">{label}</p>
                             <p className="text-xs text-ink/60">
-                              {formatPrice(z.price)}/stuk{soldOutSuffix(z.available)}
+                              {t("{0}/stuk{1}", formatPrice(z.price), tr(soldOutSuffix(z.available)))}
                             </p>
                           </div>
                         </div>
                         <Stepper
-                          label={`${p.title} ${label}`}
+                          label={tr(`${p.title} ${label}`)}
                           value={state.picks[z.variantId] ?? 0}
                           onChange={(v) => update((s) => ({ ...s, picks: { ...s.picks, [z.variantId]: v } }))}
                         />
@@ -1022,7 +1000,7 @@ export function PickStep({ data, state, update, type }: StepProps & { type: Pick
           </div>
         );
       })}
-      <p className="pt-2 text-xs text-ink/55">{PICK_LABEL[type]}: de prijzen zijn per stuk, incl. btw.</p>
+      <p className="pt-2 text-xs text-ink/55">{t("{0}: de prijzen zijn per stuk, incl. btw.", tr(PICK_LABEL[type]))}</p>
     </div>
   );
 }

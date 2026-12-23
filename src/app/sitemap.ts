@@ -6,9 +6,25 @@ import { groupHref, productMenu } from "@/lib/navigation";
 import { NEW_PROJECTS, newProjectHref } from "@/lib/realisaties";
 import { ARTIKELS, artikelHref } from "@/lib/artikels";
 import { siteUrl } from "@/lib/site";
+import { dutchHref, localHref, productHref } from "@/lib/i18n";
+import { FR_LIVE, FR_ROUTES } from "@/lib/i18n/routes";
 
 // Static export (Cloudflare Workers static assets).
 export const dynamic = "force-static";
+
+// French pages that are noindex (their own metadata).
+const FR_NOINDEX = new Set(["/fr/panier/", "/fr/paiement/", "/fr/paiement/merci/", "/fr/mes-donnees/"]);
+const frenchPaths = [
+  ...new Set([...Object.values(FR_ROUTES).filter((path) => !path.includes("#")), ...products.map((product) => productHref("fr", product.handle))]),
+].filter((path) => !FR_NOINDEX.has(path));
+
+/** hreflang: the Dutch and the French page of a pair both name both. */
+function languagePair(path: string) {
+  const dutch = path.startsWith("/fr/") ? dutchHref(path) : path;
+  const french = localHref("fr", dutch);
+  if (!frenchPaths.includes(french) || dutchHref(french) !== dutch || (path !== dutch && path !== french)) return undefined;
+  return { languages: { nl: siteUrl + dutch, fr: siteUrl + french, "x-default": siteUrl + dutch } };
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const core: MetadataRoute.Sitemap = [
@@ -35,5 +51,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...core, ...legacy, ...catalogue];
+  const dutch = [...core, ...legacy, ...catalogue];
+  if (!FR_LIVE) return dutch;
+  const french: MetadataRoute.Sitemap = frenchPaths.map((path) => ({ url: siteUrl + path, changeFrequency: "weekly", priority: 0.7 }));
+  return [...dutch, ...french].map((entry) => ({ ...entry, alternates: languagePair(entry.url.slice(siteUrl.length)) }));
 }

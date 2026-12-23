@@ -14,11 +14,13 @@
  * locally it answers at http://localhost:<port>/__beheer/ (needs
  * ADMIN_DEV_EMAIL in .dev.vars).
  *
- * Everything else goes to the static assets unchanged (404 → out/404.html);
+ * Everything else goes to the static assets unchanged (404 → out/404.html,
+ * below /fr/ out/fr/404.html);
  * raw *.html paths and /404/ answer 404 like on Vercel.
  */
 import { NO_OVERRIDES } from "../src/lib/catalog-overrides";
 import { SOLD_OUT_PIECES } from "../src/lib/catalog";
+import { FR_PRODUCTS } from "../src/lib/i18n/products";
 import { loadCatalog, singlePieceStock } from "./shop/catalog";
 import nextConfig from "../next.config";
 import { ADMIN_HOST, handleAdmin, type AdminEnv } from "./admin";
@@ -88,6 +90,10 @@ function withSecurityHeaders(response: Response): Response {
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=()",
   );
+  // Browsers only ever use HTTPS for the site (no includeSubDomains: mail and other hosts are not ours to promise).
+  guarded.headers.set("Strict-Transport-Security", "max-age=31536000");
+  // No script allow-list (GTM, Meta Pixel, MultiSafepay would need one): only what cannot break the site.
+  guarded.headers.set("Content-Security-Policy", "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests");
   return guarded;
 }
 
@@ -169,6 +175,8 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
   // A sold-out single piece has no page any more (SOLD_OUT_PIECES in src/lib/catalog.ts).
   const piece = /^\/shop\/([\w-]+)\/?$/.exec(path)?.[1];
   if (piece && SOLD_OUT_PIECES.has(piece)) return new Response(null, { status: 302, headers: { Location: "/shop/" } });
+  if ([...SOLD_OUT_PIECES].some((handle) => path.replace(/\/$/, "") === `/fr/produit/${FR_PRODUCTS[handle]?.slug ?? handle}`))
+    return new Response(null, { status: 302, headers: { Location: "/fr/produits/" } });
 
   for (const { pattern, names, destination } of await compile()) {
     const match = pattern.exec(path);
@@ -210,9 +218,9 @@ async function handle(request: Request, env: Env, url: URL): Promise<Response> {
 
   // Export artefacts that Next never served as URLs on Vercel: raw .html
   // files and the 404 page's own folder. Answer them with the 404 page.
-  if (path.endsWith(".html") || path === "/404/") {
+  if (path.endsWith(".html") || path === "/404/" || path === "/fr/404/") {
     return env.ASSETS.fetch(
-      new Request(new URL("/__not-found__/", url), request),
+      new Request(new URL(path.startsWith("/fr/") ? "/fr/__not-found__/" : "/__not-found__/", url), request),
     );
   }
 

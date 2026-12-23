@@ -1,6 +1,7 @@
 import { load, type CheerioAPI } from "cheerio/slim";
 import type { AnyNode, Element } from "domhandler";
 import { formatPrice, getProduct, relatedProducts, type Product } from "@/lib/catalog";
+import { translate, translator, type Lang } from "@/lib/i18n";
 
 /*
  * Product page content below the buy panel. The shop descriptions are long
@@ -141,10 +142,11 @@ function splitTitle(title: string) {
 }
 
 /** Spec rows derived from the shop data itself: material, options, prices, stock. */
-export function productFacts(product: Product): { label: string; value: string }[] {
+export function productFacts(product: Product, lang: Lang = "nl"): { label: string; value: string }[] {
+  const t = translator(lang);
   const facts: { label: string; value: string }[] = [];
   const material = WOODS.find(([pattern]) => pattern.test(product.title));
-  if (material) facts.push({ label: /gaas|corten/i.test(product.title) ? "Materiaal" : "Houtsoort", value: material[1] });
+  if (material) facts.push({ label: /gaas|corten/i.test(product.title) ? t("Materiaal") : t("Houtsoort"), value: translate(lang, material[1]) });
 
   const variants = product.variants.filter((v) => v.title !== "Default Title");
   if (variants.length) {
@@ -153,11 +155,11 @@ export function productFacts(product: Product): { label: string; value: string }
     const consistent = split.every((parts) => parts.length === Math.max(axes, 1));
     if (consistent) {
       product.options.forEach((name, i) => {
-        const values = [...new Set(split.map((parts) => parts[i]))];
-        facts.push({ label: name, value: values.join(", ") });
+        const values = [...new Set(split.map((parts) => parts[i]))].map((value) => translate(lang, lang === "fr" ? value.replace(" rol)", " rouleau)") : value));
+        facts.push({ label: translate(lang, name), value: values.join(", ") });
       });
     } else {
-      facts.push({ label: "Uitvoeringen", value: variants.map((v) => v.title).join(", ") });
+      facts.push({ label: t("Uitvoeringen"), value: variants.map((v) => translate(lang, v.title)).join(", ") });
     }
   }
 
@@ -165,14 +167,14 @@ export function productFacts(product: Product): { label: string; value: string }
   const low = Math.min(...prices);
   const high = Math.max(...prices);
   facts.push({
-    label: "Prijs",
-    value: low === high ? `${formatPrice(low)} incl. btw` : `${formatPrice(low)} – ${formatPrice(high)} incl. btw`,
+    label: t("Prijs"),
+    value: low === high ? `${formatPrice(low)} ${t("incl. btw")}` : `${formatPrice(low)} – ${formatPrice(high)} ${t("incl. btw")}`,
   });
   if (product.variants.length > 1) {
     const inStock = product.variants.filter((v) => v.available).length;
-    facts.push({ label: "Op voorraad", value: `${inStock} van ${product.variants.length} uitvoeringen` });
+    facts.push({ label: t("Op voorraad"), value: `${inStock} ${t("van")} ${product.variants.length} ${t("uitvoeringen")}` });
   }
-  facts.push({ label: "Afhalen", value: "Adolf Van Der Moerenstraat 39, 9240 Zele" });
+  facts.push({ label: t("Afhalen"), value: "Adolf Van Der Moerenstraat 39, 9240 Zele" });
   return facts;
 }
 

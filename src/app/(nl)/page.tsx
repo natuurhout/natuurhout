@@ -12,10 +12,9 @@ import { DealHeroBox } from "@/components/Deal";
 import { HolidayHeroBox } from "@/components/Holiday";
 import { PLACES, withPageMeta } from "@/components/LandingParts";
 import ProductSlider from "@/components/ProductSlider";
-import { formatPrice, getProduct, isListed, pricePerMeterFrom, products, type Product } from "@/lib/catalog";
+import { pricePerMeterFrom } from "@/lib/catalog";
 import { CALCULATOR_HEKWERK_PHOTO, CALCULATOR_VLECHTSCHERM_PHOTO } from "@/lib/extra-photos";
-import { categories } from "@/lib/categories";
-import { SALE } from "@/lib/promotions";
+import { carouselTiles, HERO_PHOTO, popularRoll, priceFrom, rails } from "@/lib/home";
 import { ADDRESS, EMAIL, MOBILE, PHONE } from "@/lib/contact";
 import { HOURS, SPECIAL_DAYS } from "@/lib/opening-hours";
 import { siteUrl } from "@/lib/site";
@@ -99,25 +98,6 @@ const localBusiness = {
   parentOrganization: { "@id": `${siteUrl}/#organization` },
 };
 
-/**
- * The roll customers buy most (Xander: 1,20 m or 1 m with narrow spacing),
- * as "1,20 m · latafstand 4,5/5 cm" and its price for one roll. Hekwerk is
- * sold per roll, never per metre.
- */
-function popularRoll(handle: string, titleStart: string, spacing: string) {
-  const variant = getProduct(handle)?.variants.find((v) => v.title.startsWith(titleStart));
-  const m = variant?.title.match(/^(\d+)cm.*\((\d+)m rol\)/);
-  if (!variant || !m) return null;
-  const height = (Number(m[1]) / 100).toFixed(2).replace(".", ",");
-  return { label: `${height} m hoog · latafstand ${spacing}`, price: `${formatPrice(variant.price)} per rol van ${m[2]} m` };
-}
-
-/** Lowest current webshop price of a product ("€175,00"). */
-const priceFrom = (handle: string) => {
-  const price = getProduct(handle)?.priceFrom;
-  return price ? formatPrice(price) : null;
-};
-
 // Main goal (Xander): hekwerk in kastanje, robinia and hazelaar, and their gates.
 const mainProducts = [
   {
@@ -157,20 +137,6 @@ const secondaryProducts = [
   { title: "Hazelaar vlechtschermen", href: "/project/hazelaar-vlechtscherm-hasseltre/", src: CALCULATOR_VLECHTSCHERM_PHOTO, price: priceFrom("hazelaar-scherm-trepanel") },
   { title: "Moestuinbakken", href: "/project/moestuinbak/", src: "/fotos/web/moestuinbak-hazelaar.jpg", price: priceFrom("tuinbakken-hazelaar") },
 ];
-
-// Category carousel in the order of what matters most to sell.
-const CAROUSEL_ORDER = [
-  "/project/rasterwerk-kastanjehout/", "/project/robinia-rasterwerk/", "/project/hazelaarrasterwerk/",
-  "/project/franse-poorten/", "/project/maatwerk-poorten/", "/project/kastanje-poorten-geschroefd/", "/shop/robinia-poort/",
-  "/project/hazelaar-poorten/", "/project/kastanjepalen/", "/project/robinia-palen/", "/shop/vierkant-gezaagde-robinia-palen/",
-  "/project/hazelaar-vlechtscherm-hasseltre/", "/project/hazelaarvlechtschermen/", "/project/moestuinbak/",
-  "/project/post-rail-2/", "/project/cleft-field-veldpoorten/", "/project/eiken-palen/", "/project/postsaver-voor-palen/",
-];
-const carouselRank = (href: string) => (CAROUSEL_ORDER.includes(href) ? CAROUSEL_ORDER.indexOf(href) : CAROUSEL_ORDER.length);
-// The kaderpoort is a unique Sale item now; it is listed under Sale.
-const carouselTiles = categories
-  .filter((tile) => tile.href !== "/project/raamwerkpoort/")
-  .sort((a, b) => carouselRank(a.href) - carouselRank(b.href));
 
 function homeFaqs(): FaqItem[] {
   const kastanje = pricePerMeterFrom("kastanje-rasterwerk", 100);
@@ -230,111 +196,6 @@ const principles = [
     text: "Wij leveren aan particulieren, overheden en bedrijven. U krijgt het hekwerk dat bij uw terrein en budget past — ook als dat een eenvoudigere uitvoering is dan u in gedachten had.",
   },
 ];
-
-// Homepage order is Xander's priority, not the shop's collection order:
-// fencing first (kastanje, robinia, hazelaar), then gates, then posts, screens
-// and planters, then Post & Rail and mesh, the rest last. Within each rail the same species order holds.
-// Handles are verbatim shop data. Anything the shop adds later that is not
-// listed here lands in the "meer" rail, so a new product never disappears
-// from the homepage; a handle the shop drops is simply skipped.
-type HomeSection = { title: string; href: string; handles: string[]; catchAll?: boolean };
-
-const homeSections: HomeSection[] = [
-  {
-    title: "Hekwerk",
-    href: "/shop/#raster",
-    handles: [
-      "kastanje-rasterwerk",
-      "robinia-hekwerk",
-      "hazelaar-hekwerk",
-    ],
-  },
-  {
-    title: "Poorten",
-    href: "/shop/#poorten",
-    handles: [
-      "kastanje-poorten",
-      "kastanje-poort-geschroefd",
-      "robinia-poort",
-      "hazelaar-poort",
-      "cleft-field-poorten",
-      "hardhouten-veldpoort",
-    ],
-  },
-  {
-    title: "Palen",
-    href: "/shop/#palen",
-    handles: [
-      "palen",
-      "kastanje-palen-copy",
-      "robinia-palen",
-      "vierkant-gezaagde-robinia-palen",
-      "halfronde-palen",
-      "eiken-palen",
-      "kastanje-paal-met-postsaver",
-      "paalhouder-met-punt-rond",
-    ],
-  },
-  {
-    title: "Vlechtschermen & moestuinbakken",
-    href: "/shop/#vlechtschermen",
-    handles: [
-      "hazelaar-vlechtscherm-hasseltre",
-      "hazelaar-scherm-trepanel",
-      "tuinbakken-hazelaar",
-      "plantenbak-cortenstaal",
-    ],
-  },
-  {
-    title: "Post & Rail en schapengaas",
-    href: "/shop/#post-rail",
-    handles: [
-      "post-rail-omheining",
-      "schapengaas-nexum-basic",
-      "schapengaas-nexum-licht",
-      "schapengaas-nexum-zwaar",
-      "nexum-x",
-      "schapengaas-fx",
-      "kippengaas",
-    ],
-  },
-  {
-    title: "Sale",
-    href: "/aanbiedingen-2/#sale",
-    handles: SALE,
-  },
-  {
-    title: "Plaatsingsmateriaal & meer",
-    href: "/shop/#plaatsing-materiaal",
-    catchAll: true,
-    handles: [
-      "houtschroeven",
-      "snelbeton",
-      "hekwerk-draadverbinders",
-      "beslag-hang-sluitwerk",
-      "grondboor",
-      "tuin-voorhamer",
-      "lariks-planken-delen",
-    ],
-  },
-];
-
-const listed = new Set(homeSections.flatMap((section) => section.handles));
-const unlisted = products.filter((product) => !listed.has(product.handle) && isListed(product));
-
-const rails = homeSections
-  .map((section) => ({
-    ...section,
-    items: [
-      ...section.handles
-        .map((handle) => getProduct(handle))
-        .filter((product): product is Product => Boolean(product) && isListed(product!)),
-      ...(section.catchAll ? unlisted : []),
-    ],
-  }))
-  .filter((section) => section.items.length > 0);
-
-const HERO_PHOTO = "/fotos/web/kastanje-hekwerk-gazon-bestelwagen.jpg";
 
 export default function HomePage() {
   // LCP image: preload at high priority (the static export emits no preload link

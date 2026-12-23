@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import { notFound } from "next/navigation";
 import LegacyContent from "@/components/LegacyContent";
 import { withNewArtikels } from "@/lib/artikel-cards";
@@ -29,6 +30,12 @@ export function generateStaticParams() {
     .map((page) => ({ slug: page.pathname.split("/").filter(Boolean) }));
 }
 
+function ogPhoto(page: NonNullable<ReturnType<typeof getLegacyPage>>): string | undefined {
+  // Own photos only: absolute wp-content URLs count as WordPress hotlinks (migration:audit:built).
+  const first = legacyProduct(page)?.photos[0]?.src;
+  return first && /^\/fotos\/.+\.(jpe?g|png)$/i.test(first) ? first : undefined;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = getLegacyPage(slug);
@@ -49,6 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: page.canonical,
       locale: "nl_BE",
       type: page.kind === "page" ? "website" : "article",
+      // The page's own first photo (Facebook only takes JPEG/PNG), else the site's default.
+      images: [ogPhoto(page) ?? DEFAULT_OG_IMAGE],
     },
   };
 }

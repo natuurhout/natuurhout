@@ -35,6 +35,7 @@ import {
   plantersProblem,
 } from "@/components/calculator/Steps";
 import { OverviewStep } from "@/components/calculator/Overview";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * Afsluitingscalculator. Step 1 picks what to price; only the steps those
@@ -43,6 +44,7 @@ import { OverviewStep } from "@/components/calculator/Overview";
  * a rule Natuurhout set (calculator-pricing.ts); the total is a richtprijs.
  */
 export default function FenceCalculator({ data }: { data: CalculatorData }) {
+  const { t, tr, rich } = useT();
   const [state, setState] = useState<State>(() => initialState(data));
   const [index, setIndex] = useState(0);
   const [tried, setTried] = useState(false);
@@ -87,7 +89,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
         : current === "plantenbakken"
           ? plantersProblem(state)
           : (() => {
-              const pick = PICK_TYPES.find((t) => pickStep(t) === current);
+              const pick = PICK_TYPES.find((type) => pickStep(type) === current);
               return pick ? pickProblem(data, state, pick) : null;
             })();
 
@@ -128,8 +130,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
       {/* Progress */}
       <div className="mb-6">
         <div className="flex items-center justify-between text-sm">
-          <p className="font-medium text-ink">
-            Stap {position + 1} van {flow.length}: {STEP_LABEL[current]}
+          <p className="font-medium text-ink">{t("Stap {0} van {1}: {2}", position + 1, flow.length, tr(STEP_LABEL[current]))}
           </p>
           <p className="text-ink/50">{Math.round(((position + 1) / flow.length) * 100)}%</p>
         </div>
@@ -145,7 +146,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
                 onClick={() => setIndex(i)}
                 className={`${i === position ? "font-semibold text-accent" : i < position ? "text-ink/70 hover:text-accent" : ""}`}
               >
-                {i + 1}. {STEP_LABEL[s]}
+                {i + 1}. {tr(STEP_LABEL[s])}
               </button>
             </li>
           ))}
@@ -155,7 +156,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
         <div className="min-w-0 rounded-card bg-white p-5 shadow-sm ring-1 ring-line sm:p-8">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <h2 className="font-display text-2xl font-semibold tracking-tight">{STEP_LABEL[current]}</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-tight">{tr(STEP_LABEL[current])}</h2>
             {removable && (
               <button
                 type="button"
@@ -163,8 +164,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
                 className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-ink/65 transition-colors hover:border-red-700/40 hover:text-red-700"
               >
                 <Trash2 aria-hidden className="h-4 w-4" />
-                {STEP_LABEL[current]} verwijderen
-              </button>
+                {t("{0} verwijderen", tr(STEP_LABEL[current]))}</button>
             )}
           </div>
 
@@ -175,12 +175,12 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
           {current === "palen" && <PalenStep data={data} state={state} update={update} />}
           {current === "poort" && <PoortStep data={data} state={state} update={update} />}
           {current === "plantenbakken" && <PlantenbakkenStep data={data} state={state} update={update} />}
-          {PICK_TYPES.map((t) => current === pickStep(t) && <PickStep key={t} type={t} data={data} state={state} update={update} />)}
+          {PICK_TYPES.map((type) => current === pickStep(type) && <PickStep key={type} type={type} data={data} state={state} update={update} />)}
           {current === "overzicht" && <OverviewStep data={data} state={state} update={update} lines={lines} />}
 
           {/* Wizard nav */}
           <div className="mt-10 border-t border-line pt-6">
-            {tried && problem && <p className="mb-3 text-sm font-medium text-red-700">{problem}</p>}
+            {tried && problem && <p className="mb-3 text-sm font-medium text-red-700">{tr(problem)}</p>}
             <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
@@ -188,10 +188,8 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
                 disabled={position === 0}
                 className="inline-flex items-center gap-1.5 rounded-full border border-brand/25 px-5 py-2.5 text-sm font-semibold text-ink/70 transition-colors enabled:hover:border-brand disabled:opacity-40"
               >
-                <ArrowLeft className="h-4 w-4" /> Terug
-              </button>
-              <p className="text-sm text-ink/60 lg:hidden">
-                Totaal: <span className="font-semibold text-ink">{formatPrice(sum)}</span>
+                <ArrowLeft className="h-4 w-4" />{" "}{t("Terug")}</button>
+              <p className="text-sm text-ink/60 lg:hidden">{rich(t("Totaal: <0>{0}</0>", formatPrice(sum)), (c) => <span className="font-semibold text-ink">{c}</span>)}
               </p>
               {current !== "overzicht" && (
                 <button
@@ -199,7 +197,7 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
                   onClick={next}
                   className="inline-flex items-center gap-1.5 rounded-full bg-brand-dark px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand"
                 >
-                  {flow[position + 1] === "overzicht" ? "Naar overzicht" : "Volgende"} <ArrowRight className="h-4 w-4" />
+                  {flow[position + 1] === "overzicht" ? t("Naar overzicht") : t("Volgende")} <ArrowRight className="h-4 w-4" />
                 </button>
               )}
             </div>
@@ -208,14 +206,14 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
 
         {/* Running total */}
         <aside className="hidden rounded-card bg-white p-5 shadow-sm ring-1 ring-line lg:sticky lg:top-24 lg:block">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/50">Uw richtprijs</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/50">{t("Uw richtprijs")}</p>
           <p className="mt-1 text-3xl font-semibold tracking-tight text-ink">{formatPrice(sum)}</p>
-          <p className="text-xs text-ink/50">incl. btw, excl. levering</p>
+          <p className="text-xs text-ink/50">{t("incl. btw, excl. levering")}</p>
           {groups.length > 0 ? (
             <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
               {groups.map((g) => (
                 <li key={g.group} className="flex justify-between gap-3">
-                  <span className="text-ink/70">{g.group}</span>
+                  <span className="text-ink/70">{tr(g.group)}</span>
                   <span className="font-medium text-ink">
                     {formatPrice(g.amount)}
                     {g.onRequest ? " +" : ""}
@@ -224,9 +222,9 @@ export default function FenceCalculator({ data }: { data: CalculatorData }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 border-t border-line pt-4 text-sm text-ink/55">Kies uw producten om de prijs op te bouwen.</p>
+            <p className="mt-4 border-t border-line pt-4 text-sm text-ink/55">{t("Kies uw producten om de prijs op te bouwen.")}</p>
           )}
-          {lines.some((l) => l.unit === null) && <p className="mt-3 text-xs text-accent-deep">+ maatwerk op aanvraag</p>}
+          {lines.some((l) => l.unit === null) && <p className="mt-3 text-xs text-accent-deep">{t("+ maatwerk op aanvraag")}</p>}
         </aside>
       </div>
     </div>

@@ -13,6 +13,12 @@
     "-900602": {
       "available": true
     },
+    "51176439906635": {
+      "available": false
+    },
+    "51176440168779": {
+      "available": false
+    },
     "51176440365387": {
       "available": false
     },
@@ -56,10 +62,10 @@
       "available": true
     },
     "51176449671499": {
-      "available": true
+      "available": false
     },
     "51176449704267": {
-      "available": true
+      "available": false
     },
     "51176449737035": {
       "available": true
@@ -131,7 +137,7 @@
       "available": true
     },
     "51176453013835": {
-      "available": true
+      "available": false
     },
     "51176453046603": {
       "available": true
@@ -155,7 +161,7 @@
       "available": true
     },
     "51176453275979": {
-      "available": true
+      "available": false
     },
     "51176453308747": {
       "available": true

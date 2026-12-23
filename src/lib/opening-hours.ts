@@ -65,6 +65,8 @@ export const holidayNoticeShown = (now: Date) => now >= new Date(HOLIDAY_NOTICE.
 
 const DAY_NAMES = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 const MONTH_NAMES = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+const FR_DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const WEEKDAY = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 } as Record<string, number>;
 
 function hhmm(minutes: number) {
@@ -96,14 +98,15 @@ function hoursOn(key: string, weekday: number): Hours {
 
 export type OpeningStatus = { open: boolean; text: string };
 
-export function openingStatus(date: Date): OpeningStatus {
+export function openingStatus(date: Date, lang: "nl" | "fr" = "nl"): OpeningStatus {
+  const fr = lang === "fr";
   const { day, minutes } = brusselsClock(date);
   const today = hoursOn(brusselsDate(date), day);
   if (today && minutes >= today.open && minutes < today.close) {
-    return { open: true, text: `Nu open tot ${hhmm(today.close)}` };
+    return { open: true, text: `${fr ? "Ouvert jusqu’à" : "Nu open tot"} ${hhmm(today.close)}` };
   }
   if (today && minutes < today.open) {
-    return { open: false, text: `Vandaag open van ${hhmm(today.open)} tot ${hhmm(today.close)}` };
+    return { open: false, text: fr ? `Ouvert aujourd’hui de ${hhmm(today.open)} à ${hhmm(today.close)}` : `Vandaag open van ${hhmm(today.open)} tot ${hhmm(today.close)}` };
   }
   let exception = false;
   // Count calendar days from today's date in Brussels (at noon UTC, so summer time never skips a date).
@@ -118,8 +121,9 @@ export function openingStatus(date: Date): OpeningStatus {
     if (!next) continue;
     // Around holidays the next opening can be days away: then say the date too.
     const [, m, d] = key.split("-").map(Number);
-    const when = ahead === 1 ? "morgen" : exception ? `${DAY_NAMES[weekday]} ${d} ${MONTH_NAMES[m - 1]}` : DAY_NAMES[weekday];
-    return { open: false, text: `Gesloten · ${when} open om ${hhmm(next.open)}` };
+    const dayName = (fr ? FR_DAYS : DAY_NAMES)[weekday];
+    const when = ahead === 1 ? (fr ? "demain" : "morgen") : exception ? `${dayName} ${d} ${(fr ? FR_MONTHS : MONTH_NAMES)[m - 1]}` : dayName;
+    return { open: false, text: fr ? `Fermé · ouvre ${when} à ${hhmm(next.open)}` : `Gesloten · ${when} open om ${hhmm(next.open)}` };
   }
-  return { open: false, text: "Gesloten" };
+  return { open: false, text: fr ? "Fermé" : "Gesloten" };
 }

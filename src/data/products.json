@@ -2249,7 +2249,7 @@
     "title": "100cm / 6-8cm",
     "price": "5.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176453243211,
@@ -2270,7 +2270,7 @@
     "title": "120cm / 8-10cm",
     "price": "6.50",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176453472587,
@@ -2700,14 +2700,14 @@
     "title": "90cm / 3/5cm (5m rol)",
     "price": "49.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176449704267,
     "title": "90cm / 7/9cm (10m rol)",
     "price": "64.00",
     "compare_at": null,
-    "available": true
+    "available": false
    },
    {
     "id": 51176449737035,

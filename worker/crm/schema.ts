@@ -382,6 +382,17 @@ const MIGRATIONS: string[][] = [
   // 23, 14 December 2026: how an order was paid ("Bancontact", "Overschrijving", "Contant" …),
   // shown on the invoice and in its mail (Xander).
   [`ALTER TABLE orders ADD COLUMN paid_via TEXT`],
+  // 24: kastanje palen 100cm / 6-8cm sold out, 21 December 2026 (0 = op bestelling).
+  stockCount("palen", "telling 2026-12-21", { 51176453013835: 0 }, "2026-12-21T00:00:00.000Z"),
+  // 25, 22 December 2026: the language an order was placed in ("fr"; null = Dutch), for the customer's mails and PDFs.
+  [`ALTER TABLE orders ADD COLUMN lang TEXT`],
+  // 26: hazelaar hekwerk 90cm sold out, 23 December 2026 (0 = op aanvraag).
+  stockCount("hazelaar-hekwerk", "telling 2026-12-23", {
+    51176449671499: 0, // 90cm / 3/5cm
+    51176449704267: 0, // 90cm / 7/9cm
+  }, "2026-12-23T00:00:00.000Z"),
+  // 27: kastanje palen 120cm / 8-10cm sold out, 23 December 2026 (0 = op bestelling).
+  stockCount("palen", "telling 2026-12-23", { 51176453275979: 0 }, "2026-12-23T00:00:00.000Z"),
 ];
 
 /** SQL for a one-time stock count (see migrations 7 to 14 and 17 to 19). Counts are integers from code, never user input. */

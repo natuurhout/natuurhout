@@ -2,6 +2,7 @@
 
 import { Calculator, MessageSquareText } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useT } from "@/lib/i18n/use-t";
 
 /*
  * Two ways to ask for a quote: the calculator (a fence with a richtprijs and
@@ -30,6 +31,7 @@ const OPTIONS = [
 type Choice = (typeof OPTIONS)[number]["id"];
 
 export default function QuoteChooser({ calculator, form }: { calculator: ReactNode; form: ReactNode }) {
+  const { t, tr } = useT();
   const [choice, setChoice] = useState<Choice>("calculator");
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function QuoteChooser({ calculator, form }: { calculator: ReactNo
 
   return (
     <div>
-      <div role="group" aria-label="Hoe wilt u uw offerte aanvragen?" className="grid gap-3 md:grid-cols-2">
+      <div role="group" aria-label={t("Hoe wilt u uw offerte aanvragen?")} className="grid gap-3 md:grid-cols-2">
         {OPTIONS.map(({ id, icon: Icon, title, text }) => {
           const active = choice === id;
           return (
@@ -68,8 +70,8 @@ export default function QuoteChooser({ calculator, form }: { calculator: ReactNo
                 <Icon aria-hidden className="h-5 w-5" />
               </span>
               <span>
-                <span className="block font-display text-lg font-semibold text-ink">{title}</span>
-                <span className="mt-1 block text-sm leading-6 text-ink/70">{text}</span>
+                <span className="block font-display text-lg font-semibold text-ink">{tr(title)}</span>
+                <span className="mt-1 block text-sm leading-6 text-ink/70">{tr(text)}</span>
               </span>
             </button>
           );

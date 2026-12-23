@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { translator } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n/use-lang";
 
 /*
  * Tabs under the buy box. Every panel is rendered into the HTML (inactive
@@ -12,6 +14,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 export type ProductTab = { id: string; label: string; content: ReactNode };
 
 export default function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
+  const t = translator(useLang());
   const [active, setActive] = useState(tabs[0]?.id);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -39,7 +42,7 @@ export default function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
     <div>
       <div
         role="tablist"
-        aria-label="Productinformatie"
+        aria-label={t("Productinformatie")}
         className="-mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0"
       >
         {tabs.map((tab, i) => {

@@ -54,6 +54,8 @@ export type OrderRow = {
   city: string;
   remarks: string;
   page: string;
+  /** "fr": ordered in French, so the customer's mails and PDFs come in French and Dutch (null: Dutch). */
+  lang?: string | null;
   total: number;
   ogm: string;
   mail_status: string | null;
@@ -178,6 +180,7 @@ export type OrderInput = {
   city: string;
   remarks: string;
   page?: string;
+  lang?: string | null;
   created_by?: string | null;
   assigned_to?: string | null;
   lines: NewLine[];
@@ -200,8 +203,8 @@ export async function createOrder(db: D1Database, input: OrderInput): Promise<Or
   const row = await db
     .prepare(
       `INSERT INTO orders (number, contact_id, request_id, source, name, email, phone, company, vat_number, delivery, street, postcode, city,
-         remarks, page, total, created_by, assigned_to, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+         remarks, page, lang, total, created_by, assigned_to, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
     )
     .bind(
       `tmp-${crypto.randomUUID()}`,
@@ -219,6 +222,7 @@ export async function createOrder(db: D1Database, input: OrderInput): Promise<Or
       input.city,
       input.remarks,
       input.page ?? "",
+      input.lang === "fr" ? "fr" : null,
       total,
       input.created_by ?? null,
       input.assigned_to ?? null,
@@ -315,6 +319,8 @@ export type InvoiceData = {
   paidVia?: string | null;
   /** When it was paid (ISO). */
   paidAt?: string | null;
+  /** "fr": the PDF has a French and a Dutch version. */
+  lang?: string;
   creditOf?: string;
 };
 
@@ -360,6 +366,7 @@ export async function issueInvoice(
     due: type === "factuur" && !order.paid_at ? addDays(date, Number(seller.paymentDays) || 8) : null,
     paid: type === "factuur" && Boolean(order.paid_at),
     ...(type === "factuur" && order.paid_at ? { paidVia: paidVia(order), paidAt: order.paid_at } : {}),
+    ...(order.lang === "fr" ? { lang: "fr" } : {}),
     creditOf: credit?.number,
   };
   const row = await db
