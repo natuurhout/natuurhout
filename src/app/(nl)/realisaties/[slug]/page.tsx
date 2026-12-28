@@ -40,12 +40,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProjectPage({ params }: Props) {
   const project = getNewProject((await params).slug);
   if (!project) notFound();
-  const index = NEW_PROJECTS.indexOf(project);
-  const nav = [
-    NEW_PROJECTS[index - 1] && { href: newProjectHref(NEW_PROJECTS[index - 1]), rel: "prev" as const, title: NEW_PROJECTS[index - 1].title },
-    NEW_PROJECTS[index + 1] && { href: newProjectHref(NEW_PROJECTS[index + 1]), rel: "next" as const, title: NEW_PROJECTS[index + 1].title },
-  ].filter((link): link is { href: string; rel: "prev" | "next"; title: string } => Boolean(link));
-
   return (
     <>
     <JsonLd
@@ -74,7 +68,6 @@ export default async function ProjectPage({ params }: Props) {
       description={project.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       products={newProjectProducts(project)}
       photos={project.photos}
-      nav={nav}
       video={project.video}
     />
     </>

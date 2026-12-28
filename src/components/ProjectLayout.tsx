@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import { QUOTE_HREF } from "@/lib/navigation";
 import type { ProjectProduct } from "@/lib/realisaties";
@@ -150,28 +150,37 @@ export default function ProjectLayout({
         </section>
       )}
 
-      <nav aria-label="Andere realisaties" className="mt-12 flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-sm">
-        {nav.map((link) => (
+      <nav aria-label="Andere realisaties" className="mt-12 border-t border-line pt-8 text-sm">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <p className="text-ink/60">Benieuwd naar ons ander werk?</p>
           <Link
-            key={link.href}
-            href={link.href}
-            rel={link.rel}
-            className={`group inline-flex max-w-full items-center gap-2 font-medium text-ink/70 hover:text-accent ${
-              link.rel === "next" ? "ml-auto text-right" : ""
-            }`}
+            href="/onze-realisaties/"
+            className="inline-flex items-center gap-2 rounded-full border border-ink/20 px-6 py-3 font-semibold text-ink transition-colors hover:border-ink/40 hover:bg-white/40"
           >
-            {link.rel === "prev" && <ArrowLeft aria-hidden className="h-4 w-4 shrink-0" />}
-            <span>
-              <span className="block text-xs font-normal text-ink/50">{link.rel === "prev" ? "Vorige realisatie" : "Volgende realisatie"}</span>
-              {link.title}
-            </span>
-            {link.rel === "next" && <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />}
+            <LayoutGrid aria-hidden className="h-4 w-4" /> Bekijk alle realisaties
           </Link>
-        ))}
-        {nav.length === 0 && (
-          <Link href="/onze-realisaties/" className="inline-flex items-center gap-2 font-semibold text-accent-deep hover:text-ink">
-            <ArrowLeft aria-hidden className="h-4 w-4" /> Alle realisaties
-          </Link>
+        </div>
+        {/* WordPress projects keep their own previous/next links (the audit checks them). */}
+        {nav.length > 0 && (
+          <div className="mt-8 flex flex-wrap justify-between gap-4">
+            {nav.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                rel={link.rel}
+                className={`group inline-flex max-w-full items-center gap-2 font-medium text-ink/70 hover:text-accent ${
+                  link.rel === "next" ? "ml-auto text-right" : ""
+                }`}
+              >
+                {link.rel === "prev" && <ArrowLeft aria-hidden className="h-4 w-4 shrink-0" />}
+                <span>
+                  <span className="block text-xs font-normal text-ink/50">{link.rel === "prev" ? "Vorige realisatie" : "Volgende realisatie"}</span>
+                  {link.title}
+                </span>
+                {link.rel === "next" && <ArrowRight aria-hidden className="h-4 w-4 shrink-0" />}
+              </Link>
+            ))}
+          </div>
         )}
       </nav>
 
