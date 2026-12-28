@@ -5,7 +5,7 @@ import LegacyContent from "@/components/LegacyContent";
 import { withNewArtikels } from "@/lib/artikel-cards";
 import LegacyProductPage from "@/components/LegacyProductPage";
 import LegacyProjectPage from "@/components/LegacyProjectPage";
-import Realisaties from "@/components/Realisaties";
+import { RealisatieCards } from "@/components/Realisaties";
 import {
   getLegacyPage,
   isPermanentlyNoindexLegacyPath,
@@ -14,7 +14,7 @@ import {
   legacyPages,
 } from "@/lib/legacy";
 import { legacyProduct } from "@/lib/legacy-product";
-import { isLegacyProject, newRealisaties } from "@/lib/realisaties";
+import { isLegacyProject, newRealisaties, snapshotRealisaties } from "@/lib/realisaties";
 import { siteIndexingEnabled } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string[] }> };
@@ -71,23 +71,15 @@ export default async function LegacyRoute({ params }: Props) {
   if (product) return <LegacyProductPage page={page} info={product} />;
   // Customer projects use the shared project layout.
   if (isLegacyProject(page.pathname)) return <LegacyProjectPage page={page} />;
-  // The realisations overview starts with the projects added since WordPress
-  // (outside the snapshot's own content, which renders unchanged below).
+  // The realisations overview: every project as the same card, the ones
+  // added since WordPress first (approved, handbuilt-routes.json).
   if (page.pathname === "/onze-realisaties/") {
     return (
-      <>
-        <div className="mx-auto w-full max-w-[1240px] bg-white px-4 pt-9 sm:px-6 lg:px-10 lg:pt-14">
-          <Realisaties
-            items={newRealisaties()}
-            title="Nieuwste realisaties"
-            intro="Recente projecten van Natuurhout, met foto's van op de werf."
-            allLink={false}
-            className=""
-            heading="p"
-          />
-        </div>
-        <LegacyContent page={page} />
-      </>
+      <div data-legacy-product={page.pathname} className="mx-auto w-full max-w-[1240px] px-4 py-9 sm:px-6 lg:px-10 lg:py-14">
+        <h1 className="font-display text-4xl font-semibold sm:text-5xl">{page.heading}</h1>
+        <p className="mt-3 max-w-2xl text-ink/60">Projecten van Natuurhout bij onze klanten, met foto&apos;s van op de werf. De nieuwste staan eerst.</p>
+        <RealisatieCards items={[...newRealisaties(), ...snapshotRealisaties(page)]} className="mt-8" />
+      </div>
     );
   }
   // Tips & Ideeën: the articles written since WordPress come first in the

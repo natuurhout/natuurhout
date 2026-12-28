@@ -523,6 +523,12 @@
       "approvedTitle": "Kastanjes bewaren: zo blijven ze lang lekker | Natuurhout",
       "approvedDescription": "Kastanjes bewaren in de koelkast, diepvries of gedroogd: zo blijven ze lekker. Plus tips om ze te bereiden en het verschil met de paardenkastanje.",
       "approvedHeading": "Kastanjes bewaren: zo blijven ze lang lekker"
+    },
+    {
+      "pathname": "/onze-realisaties/",
+      "approvedBy": "Xander",
+      "reason": "Owner, Dec 2026: 'Je mag hier ook gewoon alles dezelfde opmaak hebben als de laatste. En ook onze realisaties bovenaan zetten.' The overview shows every project as the same card (src/components/Realisaties.tsx): the projects added since WordPress first, then the snapshot's own projects in its order, under the snapshot's h1. The snapshot's category filter (links that all went to /, without the old theme's script) is left out; every project title, link and photo stays.",
+      "preserveContent": true
     }
-  ]
+]
 }

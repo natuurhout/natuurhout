@@ -560,6 +560,20 @@ export function newRealisaties(): Realisatie[] {
   return NEW_PROJECTS.map((project) => realisatie(newProjectHref(project))).filter((item): item is Realisatie => item !== null);
 }
 
+/** The WordPress overview's own project cards (/onze-realisaties/), in its order. */
+export function snapshotRealisaties(page: LegacyPage): Realisatie[] {
+  const $ = load(page.html, null, false);
+  return $(".gdlr-classic-portfolio")
+    .toArray()
+    .flatMap((card) => {
+      const link = $(card).find("h3 a").first();
+      const image = $(card).find("img").first().attr("src");
+      const href = link.attr("href");
+      const title = link.text().trim();
+      return href && image && title ? [{ href, title, image, alt: title }] : [];
+    });
+}
+
 /* Project pages -------------------------------------------------------- */
 
 // The product page each kind of project links to.
