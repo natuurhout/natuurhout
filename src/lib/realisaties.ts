@@ -115,6 +115,13 @@ const sintNiklaas = (name: string, alt: string, width = 1600, height = 1200): Pr
   height,
 });
 
+const lariksSgw = (name: string, alt: string): ProjectPhoto => ({
+  src: `/fotos/realisaties/sint-gillis-waas-lariks-poort-wand-${name}.jpg`,
+  alt,
+  width: 1200,
+  height: 1600,
+});
+
 const drongen = (name: string, alt: string, landscape = false): ProjectPhoto => ({
   src: `/fotos/realisaties/drongen-kastanje-hekwerk-180-premium-poort-${name}.jpg`,
   alt,
@@ -131,6 +138,30 @@ const kippen = (name: string, alt: string, landscape = false): ProjectPhoto => (
 
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "sint-gillis-waas-lariks-poort-wand",
+    title: "Project Sint-Gillis-Waas – Poort en wand in lariks schaaldelen",
+    summary: "Een poort en een vaste wand in lariks schaaldelen naast de schuur, geplaatst door Natuurhout in Sint-Gillis-Waas.",
+    description: [
+      "In Sint-Gillis-Waas sloten we de doorgangen naast de schuur af met lariks schaaldelen. Aan de ene kant van de schuur moet niemand langs: daar plaatsten we een vaste wand, een soort houten muur die volledig dicht is en vaststaat.",
+      "Aan de andere kant kwam een poort in dezelfde lariks schaaldelen. Ronde kastanje liggers en schoren aan de binnenkant houden de poort recht, en zware verzinkte scharnieren dragen haar. De poort hangt aan een eiken paal die we tegen de gevel van de schuur hebben vastgezet.",
+      "Lariks schaaldelen hebben nog hun natuurlijke rand, wat de wand en de poort een ruw, landelijk uitzicht geeft. Het hout is van nature duurzaam en vergrijst mooi met de jaren.",
+    ],
+    products: [
+      { href: "/project/lariks-schaal-delen-2/", label: "Lariks schaaldelen" },
+      { href: "/project/eiken-palen/", label: "Eiken palen" },
+      { href: "/project/kastanjepalen/", label: "Kastanje palen (liggers en schoren)" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      lariksSgw("01-poort", "Poort in lariks schaaldelen met kastanje liggers en schoren, aan zware verzinkte scharnieren"),
+      lariksSgw("02-poort-buitenkant", "De poort in lariks schaaldelen van buiten, met de natuurlijke rand van het hout"),
+      lariksSgw("03-wand", "De vaste wand in lariks schaaldelen naast de schuur"),
+      lariksSgw("04-wand-achterkant", "De wand in lariks schaaldelen van achteren, met kastanje liggers en een schuine schoor"),
+      lariksSgw("05-plaatsing-paal", "Tijdens de plaatsing: de eiken paal wordt tegen de gevel van de schuur vastgezet"),
+      lariksSgw("06-voor", "Voor de plaatsing: de open doorgang naast de schuur"),
+    ],
+  },
   {
     slug: "drongen-kastanje-hekwerk-180-premium-poort",
     title: "Project Drongen – Kastanje hekwerk 1,80 m met premium poort",
@@ -552,8 +583,8 @@ const PROJECTS: Record<Kind, string[]> = {
   "post-rail": ["/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/", "/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
   robinia: ["/realisaties/lokeren-robinia-poorten-hekwerk/", "/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
-  lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
-  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
+  lariks: ["/realisaties/sint-gillis-waas-lariks-poort-wand/", "/project/project-overmere/", "/project/project-overmere-2/"],
+  eiken: ["/realisaties/sint-gillis-waas-lariks-poort-wand/", "/realisaties/beveren-cleft-field-poorten/", "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
   halfrond: ["/realisaties/sint-niklaas-kastanje-hekwerk-poorten/", "/realisaties/menen-kastanje-poort-hekwerk/"],
 };
 
