@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import ProjectLayout from "@/components/ProjectLayout";
 import { breadcrumbStructuredData } from "@/lib/seo";
-import { getNewProject, NEW_PROJECTS, newProjectHref, newProjectProducts } from "@/lib/realisaties";
+import { getNewProject, NEW_PROJECTS, newProjectHref, newProjectProducts, newRealisaties } from "@/lib/realisaties";
 
 /*
  * A customer project added after the WordPress site (src/lib/realisaties.ts):
@@ -68,6 +68,7 @@ export default async function ProjectPage({ params }: Props) {
       description={project.description.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
       products={newProjectProducts(project)}
       photos={project.photos}
+      more={newRealisaties().filter((item) => item.href !== newProjectHref(project)).slice(0, 6)}
       video={project.video}
     />
     </>

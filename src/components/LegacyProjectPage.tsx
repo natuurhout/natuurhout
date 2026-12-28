@@ -1,7 +1,7 @@
 import JsonLd from "@/components/JsonLd";
 import ProjectLayout from "@/components/ProjectLayout";
 import type { LegacyPage } from "@/lib/legacy";
-import { legacyProjectView, projectProducts } from "@/lib/realisaties";
+import { legacyProjectView, newRealisaties, projectProducts } from "@/lib/realisaties";
 
 const TAGS = { paragraph: "p", ul: "ul", ol: "ol", blockquote: "blockquote", table: "div" } as const;
 
@@ -26,6 +26,7 @@ export default function LegacyProjectPage({ page }: { page: LegacyPage }) {
         products={projectProducts(page.pathname)}
         photos={view.photos}
         nav={view.nav}
+        more={newRealisaties().slice(0, 6)}
         rootProps={{ "data-legacy-product": page.pathname }}
       />
     </>

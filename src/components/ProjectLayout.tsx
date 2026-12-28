@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, LayoutGrid } from "lucide-react";
 import PhotoLightbox from "@/components/PhotoLightbox";
 import { QUOTE_HREF } from "@/lib/navigation";
-import type { ProjectProduct } from "@/lib/realisaties";
+import type { ProjectProduct, Realisatie } from "@/lib/realisaties";
 
 type Photo = { src: string; alt: string };
 type NavLink = { href: string; rel: "prev" | "next"; title: string };
@@ -22,6 +22,7 @@ export default function ProjectLayout({
   products,
   photos,
   nav = [],
+  more = [],
   video,
   rootProps,
 }: {
@@ -32,6 +33,8 @@ export default function ProjectLayout({
   products: ProjectProduct[];
   photos: Photo[];
   nav?: NavLink[];
+  /** Other projects, shown as small thumbnails above the link to the overview. */
+  more?: Realisatie[];
   /** A short film of the job (public/video/), under the photos; plays only when clicked. */
   video?: ProjectVideo;
   /** Attributes for the outer element (the migration audit's content root). */
@@ -151,6 +154,28 @@ export default function ProjectLayout({
       )}
 
       <nav aria-label="Andere realisaties" className="mt-12 border-t border-line pt-8 text-sm">
+        {more.length > 0 && (
+          <ul className="mb-8 grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {more.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="group block">
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-card bg-line">
+                    <Image
+                      src={item.image}
+                      alt={item.alt}
+                      fill
+                      sizes="(min-width: 640px) 200px, 33vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </span>
+                  <span className="mt-1.5 line-clamp-2 text-xs text-ink/70 group-hover:text-accent">
+                    {item.title.replace(/^Project /, "")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex flex-col items-center gap-3 text-center">
           <p className="text-ink/60">Benieuwd naar ons ander werk?</p>
           <Link
