@@ -43,9 +43,9 @@ export default function Realisaties({
 }
 
 /** The project cards: photo with the title under it. */
-export function RealisatieCards({ items, className = "" }: { items: Realisatie[]; className?: string }) {
+export function RealisatieCards({ items, className = "", columns = 4 }: { items: Realisatie[]; className?: string; columns?: 3 | 4 }) {
   return (
-    <ul className={`${className} grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4`}>
+    <ul className={`${className} grid grid-cols-2 gap-4 sm:gap-5 ${columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"}`}>
       {items.map((item) => (
         <li key={item.href}>
           <Link

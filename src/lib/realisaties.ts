@@ -10,7 +10,7 @@ import { getLegacyPageByPath, legacyPages, type LegacyPage } from "@/lib/legacy"
  * by hand from each project's title and description.
  */
 
-type Kind = "hekwerk" | "robinia" | "hazelaar" | "vlechtschermen" | "maatwerk-poort" | "premium-poort" | "cleft-field" | "post-rail" | "lariks" | "eiken" | "halfrond";
+export type Kind = "hekwerk" | "robinia" | "hazelaar" | "vlechtschermen" | "maatwerk-poort" | "premium-poort" | "cleft-field" | "post-rail" | "lariks" | "eiken" | "halfrond";
 
 export type ProjectPhoto = { src: string; alt: string; width: number; height: number };
 
@@ -558,6 +558,26 @@ export function realisatiesFor({ pathname, handle }: { pathname?: string; handle
 /** The projects added after the WordPress site, newest first, as cards. */
 export function newRealisaties(): Realisatie[] {
   return NEW_PROJECTS.map((project) => realisatie(newProjectHref(project))).filter((item): item is Realisatie => item !== null);
+}
+
+/** Filters on /onze-realisaties/, in this order (only those with projects show). */
+export const REALISATIE_FILTERS: { kind: Kind; label: string }[] = [
+  { kind: "hekwerk", label: "Kastanje hekwerk" },
+  { kind: "premium-poort", label: "Kastanje premium poorten" },
+  { kind: "maatwerk-poort", label: "Maatwerk poorten" },
+  { kind: "cleft-field", label: "Cleft & Field poorten" },
+  { kind: "robinia", label: "Robinia" },
+  { kind: "hazelaar", label: "Hazelaar hekwerk" },
+  { kind: "vlechtschermen", label: "Vlechtschermen" },
+  { kind: "post-rail", label: "Post & Rail" },
+  { kind: "lariks", label: "Lariks schaaldelen" },
+  { kind: "eiken", label: "Eiken palen" },
+  { kind: "halfrond", label: "Halfronde palen" },
+];
+
+/** The kinds of product a project shows (PROJECTS). */
+export function realisatieKinds(href: string): Kind[] {
+  return (Object.keys(PROJECTS) as Kind[]).filter((kind) => PROJECTS[kind].includes(href));
 }
 
 /** The WordPress overview's own project cards (/onze-realisaties/), in its order. */
