@@ -115,8 +115,42 @@ const sintNiklaas = (name: string, alt: string, width = 1600, height = 1200): Pr
   height,
 });
 
+const kippen = (name: string, alt: string, landscape = false): ProjectPhoto => ({
+  src: `/fotos/realisaties/post-rail-kippengaas-premium-poorten-${name}.jpg`,
+  alt,
+  width: landscape ? 1600 : 1200,
+  height: landscape ? 1200 : 1600,
+});
+
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "post-rail-kippengaas-premium-poorten",
+    title: "Project Post & Rail met kippengaas en premium poorten",
+    summary: "Post & Rail met kippengaas om de kippen binnen te houden, en kastanje premium poorten van 120 cm aan eiken palen, geplaatst door Natuurhout.",
+    description: [
+      "Bij deze klant vervingen we de oude, versleten kippenren door een nieuwe afsluiting in Post & Rail. De zware palen met gekloofde liggers geven een stevige, landelijke afsluiting die mooi past bij de tuin.",
+      "Tegen de Post & Rail spanden we kippengaas, tot tegen de grond. Zo blijven de kippen binnen, terwijl je door het open gaas nog altijd de tuin ziet.",
+      "In de afsluiting kwamen kastanje premium poorten van 120 cm. Ze hangen aan stevige eiken palen, zodat ze recht blijven hangen en vlot open en dicht gaan.",
+    ],
+    products: [
+      { href: "/project/post-rail-2/", label: "Post & Rail" },
+      { href: "/project/franse-poorten/", label: "Kastanje premium poorten 120 cm" },
+      { href: "/project/eiken-palen/", label: "Eiken palen" },
+      { href: "/shop/kippengaas/", label: "Kippengaas" },
+    ],
+    photos: [
+      kippen("01-overzicht", "Post & Rail met kippengaas en twee kastanje premium poorten rond de kippenren", true),
+      kippen("02-poort-post-rail", "Kastanje premium poort van 120 cm aan een eiken paal, naast de Post & Rail met kippengaas", true),
+      kippen("03-poort-voorkant", "De kastanje premium poort van voren, tussen twee eiken palen"),
+      kippen("04-poort-zijkant", "Kastanje premium poort van opzij, met de schoor en de eiken poortpaal"),
+      kippen("05-kippengaas", "Kippengaas gespannen tegen de liggers van de Post & Rail, tot tegen de grond"),
+      kippen("06-plaatsing", "Tijdens de plaatsing: de Post & Rail en de poortpalen worden gezet"),
+      kippen("07-voor", "Voor de plaatsing: het oude, versleten hekwerk rond de kippenren", true),
+      kippen("08-voor-afbraak", "Voor de plaatsing: het oude hekwerk wordt afgebroken", true),
+      kippen("09-roodborstje", "Een roodborstje kwam meekijken tijdens de werken"),
+    ],
+  },
   {
     slug: "sint-niklaas-kastanje-hekwerk-poorten",
     title: "Project Sint-Niklaas – Kastanje hekwerk 1 m met poorten",
@@ -466,6 +500,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-hamme3/",
   ],
   "premium-poort": [
+    "/realisaties/post-rail-kippengaas-premium-poorten/",
     "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
     "/realisaties/menen-kastanje-poort-hekwerk/",
     "/realisaties/ninove-kastanje-hekwerk-premium-poort/",
@@ -482,11 +517,11 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-huivelde-rasterwerk-cleftfield-poort/",
     "/project/project-destelbergen/",
   ],
-  "post-rail": ["/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
+  "post-rail": ["/realisaties/post-rail-kippengaas-premium-poorten/", "/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
   robinia: ["/realisaties/lokeren-robinia-poorten-hekwerk/", "/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
   lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
-  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
+  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/post-rail-kippengaas-premium-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
   halfrond: ["/realisaties/sint-niklaas-kastanje-hekwerk-poorten/", "/realisaties/menen-kastanje-poort-hekwerk/"],
 };
 
