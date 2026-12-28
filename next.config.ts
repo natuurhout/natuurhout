@@ -81,6 +81,8 @@ const nextConfig: NextConfig = {
       ["/change-password", "/"],
       ["/lost-password", "/"],
       ["/logout", "/"],
+      // Realisatie renamed after its town (Dec 2026).
+      ["/realisaties/post-rail-kippengaas-premium-poorten", "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/"],
     ];
     return [...live301s, ...migrationSeoRedirects, ...removedProducts].map(([source, destination]) => ({
       source,

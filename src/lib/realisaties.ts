@@ -125,11 +125,11 @@ const kippen = (name: string, alt: string, landscape = false): ProjectPhoto => (
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
   {
-    slug: "post-rail-kippengaas-premium-poorten",
-    title: "Project Post & Rail met kippengaas en premium poorten",
-    summary: "Post & Rail met kippengaas om de kippen binnen te houden, en kastanje premium poorten van 120 cm aan eiken palen, geplaatst door Natuurhout.",
+    slug: "sint-gillis-waas-post-rail-kippengaas-premium-poorten",
+    title: "Project Sint-Gillis-Waas – Post & Rail met kippengaas en premium poorten",
+    summary: "Post & Rail met kippengaas om de kippen binnen te houden, en kastanje premium poorten van 120 cm aan eiken palen, geplaatst door Natuurhout in Sint-Gillis-Waas.",
     description: [
-      "Bij deze klant vervingen we de oude, versleten kippenren door een nieuwe afsluiting in Post & Rail. De zware palen met gekloofde liggers geven een stevige, landelijke afsluiting die mooi past bij de tuin.",
+      "In Sint-Gillis-Waas vervingen we de oude, versleten kippenren door een nieuwe afsluiting in Post & Rail. De zware palen met gekloofde liggers geven een stevige, landelijke afsluiting die mooi past bij de tuin.",
       "Tegen de Post & Rail spanden we kippengaas, tot tegen de grond. Zo blijven de kippen binnen, terwijl je door het open gaas nog altijd de tuin ziet.",
       "In de afsluiting kwamen kastanje premium poorten van 120 cm. Ze hangen aan stevige eiken palen, zodat ze recht blijven hangen en vlot open en dicht gaan.",
     ],
@@ -500,7 +500,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-hamme3/",
   ],
   "premium-poort": [
-    "/realisaties/post-rail-kippengaas-premium-poorten/",
+    "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/",
     "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
     "/realisaties/menen-kastanje-poort-hekwerk/",
     "/realisaties/ninove-kastanje-hekwerk-premium-poort/",
@@ -517,11 +517,11 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-huivelde-rasterwerk-cleftfield-poort/",
     "/project/project-destelbergen/",
   ],
-  "post-rail": ["/realisaties/post-rail-kippengaas-premium-poorten/", "/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
+  "post-rail": ["/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/", "/project/project-sintgilleswaas-postrail/", "/project/project-hamme5/"],
   robinia: ["/realisaties/lokeren-robinia-poorten-hekwerk/", "/realisaties/lievegem-robinia-hekwerk/", "/realisaties/menen-kastanje-poort-hekwerk/"],
   hazelaar: ["/realisaties/zele-hazelaar-hekwerk/"],
   lariks: ["/project/project-overmere/", "/project/project-overmere-2/"],
-  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/post-rail-kippengaas-premium-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
+  eiken: ["/realisaties/beveren-cleft-field-poorten/", "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/", "/realisaties/wachtebeke-dubbele-maatwerkpoort-eiken-palen/", "/realisaties/overmere-maatwerk-poorten-hekwerk/"],
   halfrond: ["/realisaties/sint-niklaas-kastanje-hekwerk-poorten/", "/realisaties/menen-kastanje-poort-hekwerk/"],
 };
 
