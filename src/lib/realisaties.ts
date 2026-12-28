@@ -115,6 +115,13 @@ const sintNiklaas = (name: string, alt: string, width = 1600, height = 1200): Pr
   height,
 });
 
+const drongen = (name: string, alt: string, landscape = false): ProjectPhoto => ({
+  src: `/fotos/realisaties/drongen-kastanje-hekwerk-180-premium-poort-${name}.jpg`,
+  alt,
+  width: landscape ? 1600 : 1200,
+  height: landscape ? 1200 : 1600,
+});
+
 const kippen = (name: string, alt: string, landscape = false): ProjectPhoto => ({
   src: `/fotos/realisaties/post-rail-kippengaas-premium-poorten-${name}.jpg`,
   alt,
@@ -124,6 +131,29 @@ const kippen = (name: string, alt: string, landscape = false): ProjectPhoto => (
 
 // Newest first.
 export const NEW_PROJECTS: NewProject[] = [
+  {
+    slug: "drongen-kastanje-hekwerk-180-premium-poort",
+    title: "Project Drongen – Kastanje hekwerk 1,80 m met premium poort",
+    summary: "Kastanje hekwerk van 1,80 m hoog met een kastanje premium poort, gesteund door schuine schoorpalen, geplaatst door Natuurhout in Drongen.",
+    description: [
+      "In Drongen plaatsten we langs het terras een kastanje hekwerk van 1,80 m hoog. Zo'n hoog hekwerk geeft privacy, maar laat toch licht en lucht door en past mooi bij de tuin.",
+      "In het hekwerk kwam een kastanje premium poort in dezelfde hoogte, met een schuine schoor die de poort recht houdt. Ze hangt aan stevige poortpalen, zodat ze vlot open en dicht gaat.",
+      "Een hekwerk van 1,80 m vangt veel wind. Daarom zetten we schuine schoorpalen tegen het hekwerk en de hoek- en eindpalen: zo blijft alles strak en recht staan, ook na een stevige storm.",
+    ],
+    products: [
+      { href: "/shop/kastanje-hekwerk-1-50m/", label: "Kastanje hekwerk 1,80 m (7/8 cm)" },
+      { href: "/project/franse-poorten/", label: "Kastanje premium poort" },
+      { href: "/project/kastanjepalen/", label: "Kastanje palen (ook als schuine schoorpalen)" },
+      { href: "/shop/beslag-hang-sluitwerk/", label: "Hang- en sluitwerk" },
+    ],
+    photos: [
+      drongen("01-overzicht", "Kastanje hekwerk van 1,80 m met kastanje premium poort langs het terras in Drongen", true),
+      drongen("02-poort-schoorpalen", "Het hekwerk met de premium poort links en de schuine schoorpalen die het hekwerk recht houden", true),
+      drongen("03-zijaanzicht", "Het kastanje hekwerk van 1,80 m van opzij, naast de achterdeur"),
+      drongen("04-poort", "De kastanje premium poort van 1,80 m, met schuine schoor"),
+      drongen("05-hekwerk-dichtbij", "Het kastanje hekwerk van dichtbij, met de palen en de draden"),
+    ],
+  },
   {
     slug: "sint-gillis-waas-post-rail-kippengaas-premium-poorten",
     title: "Project Sint-Gillis-Waas – Post & Rail met kippengaas en premium poorten",
@@ -464,6 +494,7 @@ export const getNewProject = (slug: string) => NEW_PROJECTS.find((project) => pr
 // Most telling project first within each kind.
 const PROJECTS: Record<Kind, string[]> = {
   hekwerk: [
+    "/realisaties/drongen-kastanje-hekwerk-180-premium-poort/",
     "/project/project-zele/",
     "/realisaties/sint-niklaas-kastanje-hekwerk-poorten/",
     "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
@@ -500,6 +531,7 @@ const PROJECTS: Record<Kind, string[]> = {
     "/project/project-hamme3/",
   ],
   "premium-poort": [
+    "/realisaties/drongen-kastanje-hekwerk-180-premium-poort/",
     "/realisaties/sint-gillis-waas-post-rail-kippengaas-premium-poorten/",
     "/realisaties/aalst-kastanje-hekwerk-dubbele-poort/",
     "/realisaties/menen-kastanje-poort-hekwerk/",
