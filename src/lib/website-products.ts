@@ -122,6 +122,44 @@ export const WEBSITE_PRODUCTS: Product[] = [
     publishedAt: "2026-12-29T00:00:00Z",
   },
   {
+    // Xander, 29 Dec 2026: one 90 cm roll with 3 wires, in the Sale.
+    handle: "kastanje-hekwerk-90cm-3-draden-sale",
+    title: "Kastanje hekwerk 90cm (3 draden)",
+    bodyHtml:
+      "<p>Eén rol kastanje hekwerk van 90 cm hoog, met 3 draden, rol van 5 meter. Er is er maar één: op is op.</p>",
+    options: [],
+    images: [
+      { src: "/fotos/web/sale/kastanje-hekwerk-90cm-3-draden-1.jpg", width: 1400, height: 1867, alt: "Rol kastanje hekwerk van 90 cm hoog met 3 draden in Zele" },
+      { src: "/fotos/web/sale/kastanje-hekwerk-90cm-3-draden-2.jpg", width: 1400, height: 1867, alt: "De gepunte latten van de rol kastanje hekwerk van 90 cm van bovenaf" },
+    ],
+    variants: [{ id: -900703, title: "Default Title", price: "49.00", compare_at: null, available: true }],
+    priceFrom: "49.00",
+    priceTo: "49.00",
+    available: true,
+    tags: ["Sale"],
+    shopUrl: "/shop/kastanje-hekwerk-90cm-3-draden-sale/",
+    publishedAt: "2026-12-29T00:00:00Z",
+  },
+  {
+    // Xander, 29 Dec 2026: one 90 cm roll with 2 wires at 45% off the 90cm 5m roll price (€ 79), in the Sale.
+    handle: "kastanje-hekwerk-90cm-2-draden-sale",
+    title: "Kastanje hekwerk 90cm (2 draden)",
+    bodyHtml:
+      "<p>Eén rol kastanje hekwerk van 90 cm hoog, met 2 draden, rol van 5 meter.</p><p>Met 45% korting op de gewone prijs van € 79,00. Er is er maar één: op is op.</p>",
+    options: [],
+    images: [
+      { src: "/fotos/web/sale/kastanje-hekwerk-90cm-2-draden-1.jpg", width: 1400, height: 1867, alt: "Rol kastanje hekwerk van 90 cm hoog met 2 draden in Zele" },
+      { src: "/fotos/web/sale/kastanje-hekwerk-90cm-2-draden-2.jpg", width: 1400, height: 1867, alt: "De gepunte latten van de rol kastanje hekwerk van 90 cm met 2 draden van bovenaf" },
+    ],
+    variants: [{ id: -900704, title: "Default Title", price: "43.45", compare_at: "79.00", available: true }],
+    priceFrom: "43.45",
+    priceTo: "43.45",
+    available: true,
+    tags: ["Sale"],
+    shopUrl: "/shop/kastanje-hekwerk-90cm-2-draden-sale/",
+    publishedAt: "2026-12-29T00:00:00Z",
+  },
+  {
     handle: "snelbeton",
     title: "Snelbeton 25 kg",
     bodyHtml: [

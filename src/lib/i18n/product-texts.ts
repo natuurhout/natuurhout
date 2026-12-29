@@ -114,6 +114,16 @@ export const FR_PRODUCT_TEXTS: Record<string, FrenchText> = {
     plus: [["45\u00a0% de réduction", "sur le prix normal du même rouleau. Jusqu’à épuisement."]],
     uses: ["Clôture de jardin de 1,20 m de haut", "Enclos pour poules et potager"],
   },
+  "kastanje-hekwerk-90cm-2-draden-sale": {
+    lead: "Un rouleau de ganivelles en châtaignier de 90 cm de haut, à 2 fils, rouleau de 5 m, à 45\u00a0% de réduction sur le prix normal de 79\u00a0€. Il n’y en a qu’un.",
+    plus: [["45\u00a0% de réduction", "sur le prix normal du rouleau de 90 cm. Jusqu’à épuisement."]],
+    uses: ["Clôture de jardin de 90 cm de haut", "Délimitation de parterres et d’allées"],
+  },
+  "kastanje-hekwerk-90cm-3-draden-sale": {
+    lead: "Un rouleau de ganivelles en châtaignier de 90 cm de haut, à 3 fils, rouleau de 5 m. Il n’y en a qu’un.",
+    plus: [["Pièce unique", "un seul rouleau à ce prix. Jusqu’à épuisement."]],
+    uses: ["Clôture de jardin de 90 cm de haut", "Délimitation de parterres et d’allées"],
+  },
   "kastanje-hekwerk-100cm-7-9cm": {
     lead: GREYED_LEAD,
     specs: GREYED_SPECS,

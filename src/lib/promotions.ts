@@ -27,7 +27,7 @@ export const PROMO_COLLECTION = "promos";
 export const SALE_COLLECTION = "sale";
 
 /** Sale products made on the website (src/lib/website-products.ts), not in the webshop. */
-const WEBSITE_SALE: Record<string, true> = { "kastanje-hekwerk-120cm-4-5cm-vergrijsd": true, "hazelaar-hekwerk-120cm-3-5cm-sale": true };
+const WEBSITE_SALE: Record<string, true> = { "kastanje-hekwerk-120cm-4-5cm-vergrijsd": true, "hazelaar-hekwerk-120cm-3-5cm-sale": true, "kastanje-hekwerk-90cm-3-draden-sale": true, "kastanje-hekwerk-90cm-2-draden-sale": true };
 
 /**
  * Promotions that are over: no strike-through price or percentage any more,
@@ -45,6 +45,8 @@ const ENDED: Record<string, string | null> = {
   // Website product (src/lib/website-products.ts), one roll, Dec 2026.
   "kastanje-hekwerk-120cm-4-5cm-vergrijsd": SALE_COLLECTION,
   "hazelaar-hekwerk-120cm-3-5cm-sale": SALE_COLLECTION,
+  "kastanje-hekwerk-90cm-3-draden-sale": SALE_COLLECTION,
+  "kastanje-hekwerk-90cm-2-draden-sale": SALE_COLLECTION,
 };
 
 type Promotion = {
