@@ -26,6 +26,9 @@ export const PROMO_COLLECTION = "promos";
  */
 export const SALE_COLLECTION = "sale";
 
+/** Sale products made on the website (src/lib/website-products.ts), not in the webshop. */
+const WEBSITE_SALE: Record<string, true> = { "kastanje-hekwerk-120cm-4-5cm-vergrijsd": true, "hazelaar-hekwerk-120cm-3-5cm-sale": true };
+
 /**
  * Promotions that are over: no strike-through price or percentage any more,
  * and the product moves from the promo collection to its own collection, or
@@ -39,6 +42,9 @@ const ENDED: Record<string, string | null> = {
   "kastanje-hekwerk-1-50m": null,
   "kastanje-kaderpoort": SALE_COLLECTION,
   "hazelaar-vlechtscherm-80cm-hoog-x-150cm-breed": null,
+  // Website product (src/lib/website-products.ts), one roll, Dec 2026.
+  "kastanje-hekwerk-120cm-4-5cm-vergrijsd": SALE_COLLECTION,
+  "hazelaar-hekwerk-120cm-3-5cm-sale": SALE_COLLECTION,
 };
 
 type Promotion = {
@@ -69,7 +75,8 @@ export function withPromotions(products: Product[]): Product[] {
       ...product,
       ...(SALE.includes(product.handle) && { sale: true }),
       variants: product.variants.map((variant) => {
-        if (ended) return { ...variant, compare_at: null };
+        // A Sale product of the website keeps its own "was" price (it never was a webshop promo).
+        if (ended) return product.handle in WEBSITE_SALE ? variant : { ...variant, compare_at: null };
         const promo = onPromotion(product, variant);
         if (!promo) return variant;
         return { ...variant, promo: true, compare_at: promo.normalPrice ?? null };

@@ -5,7 +5,8 @@ import type { Product } from "@/lib/catalog";
  * /shop/<handle>/ like the shop's own. They have no webshop variant to put in
  * the cart, so they are ordered on request (OrderRequestForm): every variant
  * is "available: false" with a negative id, and src/lib/made-to-order.ts says
- * how the request works.
+ * how the request works. Sale pieces (src/lib/promotions.ts) are the exception:
+ * one in stock, orderable at once, gone once sold (isSinglePiece).
  */
 
 /** Collection each website product is listed in on /shop/. */
@@ -78,6 +79,48 @@ const KADER_COMMON = [
 ].join("");
 
 export const WEBSITE_PRODUCTS: Product[] = [
+  {
+    // Xander, 29 Dec 2026: one grey roll from older stock, in the Sale.
+    handle: "kastanje-hekwerk-120cm-4-5cm-vergrijsd",
+    title: "Kastanje hekwerk 120cm (4,5/5cm) vergrijsd",
+    bodyHtml: [
+      "<p>Eén rol kastanje hekwerk van 1,20 m hoog, latafstand 4,5/5 cm, rol van 5 meter.</p>",
+      "<p>Deze rol komt uit een oudere voorraad. Het hout is daardoor natuurlijk vergrijsd, wat juist zorgt voor een mooie, landelijke uitstraling. Er is er maar één: op is op.</p>",
+    ].join(""),
+    options: [],
+    images: [
+      { src: "/fotos/web/sale/kastanje-hekwerk-120cm-vergrijsd-1.jpg", width: 1400, height: 1259, alt: "Rol vergrijsd kastanje hekwerk van 1,20 m hoog in de opslag in Zele" },
+      { src: "/fotos/web/sale/kastanje-hekwerk-120cm-vergrijsd-2.jpg", width: 1400, height: 1189, alt: "Vergrijsde latten van de rol kastanje hekwerk van dichtbij" },
+    ],
+    variants: [{ id: -900701, title: "Default Title", price: "45.00", compare_at: null, available: true }],
+    priceFrom: "45.00",
+    priceTo: "45.00",
+    available: true,
+    tags: ["Sale"],
+    shopUrl: "/shop/kastanje-hekwerk-120cm-4-5cm-vergrijsd/",
+    publishedAt: "2026-12-29T00:00:00Z",
+  },
+  {
+    // Xander, 29 Dec 2026: one roll at 45% off the hazelaar hekwerk 120cm 3/5cm price (€ 69), in the Sale.
+    handle: "hazelaar-hekwerk-120cm-3-5cm-sale",
+    title: "Hazelaar hekwerk 120cm (3/5cm)",
+    bodyHtml: [
+      "<p>Eén rol hazelaar hekwerk van 1,20 m hoog, latafstand 3/5 cm, rol van 5 meter.</p>",
+      "<p>Met 45% korting op de gewone prijs van € 69,00. Er is er maar één: op is op.</p>",
+    ].join(""),
+    options: [],
+    images: [
+      { src: "/fotos/web/sale/hazelaar-hekwerk-120cm-sale-1.jpg", width: 1400, height: 1259, alt: "Rol hazelaar hekwerk van 1,20 m hoog in Zele" },
+      { src: "/fotos/web/sale/hazelaar-hekwerk-120cm-sale-2.jpg", width: 1400, height: 1189, alt: "Rol hazelaar hekwerk van 1,20 m, latafstand 3/5 cm" },
+    ],
+    variants: [{ id: -900702, title: "Default Title", price: "37.95", compare_at: "69.00", available: true }],
+    priceFrom: "37.95",
+    priceTo: "37.95",
+    available: true,
+    tags: ["Sale"],
+    shopUrl: "/shop/hazelaar-hekwerk-120cm-3-5cm-sale/",
+    publishedAt: "2026-12-29T00:00:00Z",
+  },
   {
     handle: "snelbeton",
     title: "Snelbeton 25 kg",

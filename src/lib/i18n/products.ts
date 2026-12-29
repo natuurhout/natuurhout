@@ -10,6 +10,8 @@ export const FR_PRODUCTS: Record<string, { slug: string; title: string }> = {
   "kastanje-hekwerk-1-50m": { slug: "ganivelles-chataignier-180-cm-grisees", title: "Ganivelles en châtaignier 1,80 m (7/8 cm) – 5 mètres" },
   "kastanje-hekwerk-100cm-4-5cm": { slug: "ganivelles-chataignier-100-cm-4-5-cm-grisees", title: "Ganivelles en châtaignier 100 cm (4/5 cm)" },
   "kastanje-hekwerk-100cm-7-9cm": { slug: "ganivelles-chataignier-100-cm-7-9-cm-grisees", title: "Ganivelles en châtaignier 100 cm (7/9 cm)" },
+  "kastanje-hekwerk-120cm-4-5cm-vergrijsd": { slug: "ganivelles-chataignier-120-cm-4-5-cm-grisees", title: "Ganivelles en châtaignier 120 cm (4,5/5 cm) grisées" },
+  "hazelaar-hekwerk-120cm-3-5cm-sale": { slug: "cloture-noisetier-120-cm-3-5-cm-promo", title: "Clôture en noisetier 120 cm (3/5 cm)" },
   "post-rail-omheining": { slug: "cloture-post-rail", title: "Clôture Post & Rail" },
 
   "kastanje-poorten": { slug: "portillon-premium-chataignier", title: "Portillon premium en châtaignier" },

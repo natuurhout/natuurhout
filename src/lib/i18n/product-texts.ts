@@ -103,6 +103,17 @@ export const FR_PRODUCT_TEXTS: Record<string, FrenchText> = {
     plus: [...GREYED, ["Faible écartement (4/5 cm)", "retient bien aussi les petits animaux. Rouleau de 5 m."]],
     uses: ["Clôture de jardin de 1 m de haut", "Enclos pour poules et potager", "Délimitation de parterres et d’allées"],
   },
+  "kastanje-hekwerk-120cm-4-5cm-vergrijsd": {
+    lead: GREYED_LEAD,
+    specs: GREYED_SPECS,
+    plus: [...GREYED, ["Écartement de 4,5/5 cm", "rouleau de 1,20 m de haut et 5 m de long. Il n’y en a qu’un."]],
+    uses: ["Clôture de jardin de 1,20 m de haut", "Enclos pour poules et potager", "Délimitation de prairie"],
+  },
+  "hazelaar-hekwerk-120cm-3-5cm-sale": {
+    lead: "Un rouleau de clôture en noisetier de 1,20 m de haut, écartement de 3/5 cm, rouleau de 5 m, à 45\u00a0% de réduction sur le prix normal de 69\u00a0€. Il n’y en a qu’un.",
+    plus: [["45\u00a0% de réduction", "sur le prix normal du même rouleau. Jusqu’à épuisement."]],
+    uses: ["Clôture de jardin de 1,20 m de haut", "Enclos pour poules et potager"],
+  },
   "kastanje-hekwerk-100cm-7-9cm": {
     lead: GREYED_LEAD,
     specs: GREYED_SPECS,
