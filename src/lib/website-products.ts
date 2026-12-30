@@ -80,19 +80,20 @@ const KADER_COMMON = [
 
 export const WEBSITE_PRODUCTS: Product[] = [
   {
-    // Xander, 29 Dec 2026: one grey roll from older stock, in the Sale.
+    // Xander, 29 Dec 2026: one grey roll from older stock, in the Sale (normally € 97, Xander 30 Dec).
     handle: "kastanje-hekwerk-120cm-4-5cm-vergrijsd",
     title: "Kastanje hekwerk 120cm (4,5/5cm) vergrijsd",
     bodyHtml: [
       "<p>Eén rol kastanje hekwerk van 1,20 m hoog, latafstand 4,5/5 cm, rol van 5 meter.</p>",
       "<p>Deze rol komt uit een oudere voorraad. Het hout is daardoor natuurlijk vergrijsd, wat juist zorgt voor een mooie, landelijke uitstraling. Er is er maar één: op is op.</p>",
+      "<p>Met 54% korting op de gewone prijs van € 97,00: u bespaart € 52,00.</p>",
     ].join(""),
     options: [],
     images: [
       { src: "/fotos/web/sale/kastanje-hekwerk-120cm-vergrijsd-1.jpg", width: 1400, height: 1259, alt: "Rol vergrijsd kastanje hekwerk van 1,20 m hoog in de opslag in Zele" },
       { src: "/fotos/web/sale/kastanje-hekwerk-120cm-vergrijsd-2.jpg", width: 1400, height: 1189, alt: "Vergrijsde latten van de rol kastanje hekwerk van dichtbij" },
     ],
-    variants: [{ id: -900701, title: "Default Title", price: "45.00", compare_at: null, available: true }],
+    variants: [{ id: -900701, title: "Default Title", price: "45.00", compare_at: "97.00", available: true }],
     priceFrom: "45.00",
     priceTo: "45.00",
     available: true,
